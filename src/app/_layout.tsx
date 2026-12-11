@@ -55,6 +55,7 @@ function App() {
       <LockGate>
         <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
         <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: c.bg }, animation: Platform.OS === 'web' ? 'none' : 'fade_from_bottom' }}>
+          <Stack.Screen name="auth-callback" />
           <Stack.Protected guard={!onboarded}>
             <Stack.Screen name="onboarding" />
           </Stack.Protected>

@@ -18,7 +18,7 @@ export const syncNoticePoints: { icon: 'mail' | 'lock-closed' | 'server' | 'tras
   {
     icon: 'mail',
     title: 'Your email, only to sign in',
-    body: 'We use your email address only to send sign-in codes and to know which family you belong to. Never for marketing.',
+    body: 'We use your email address only to send sign-in links and to know which family you belong to. Never for marketing.',
   },
   {
     icon: 'people',

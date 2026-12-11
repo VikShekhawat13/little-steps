@@ -1,5 +1,6 @@
 import { base64urlnopad } from '@scure/base';
 import { getRandomBytes } from 'expo-crypto';
+import * as Linking from 'expo-linking';
 import { AppState } from 'react-native';
 import { create } from 'zustand';
 
@@ -24,8 +25,10 @@ type SyncStore = {
   syncing: boolean;
   error: string | null;
   init: () => Promise<void>;
-  sendCode: (email: string) => Promise<void>;
-  verifyCode: (email: string, code: string) => Promise<void>;
+  /** Emails a sign-in link that opens this app (littlesteps://auth-callback). */
+  sendLink: (email: string) => Promise<void>;
+  /** Finishes sign-in with the one-time code from the link. */
+  completeLink: (code: string) => Promise<void>;
   /** First phone: register the family, create the key and upload everything. */
   turnOn: () => Promise<void>;
   syncNow: () => Promise<void>;
@@ -115,23 +118,20 @@ export const useSync = create<SyncStore>((set, get) => {
       if (get().status === 'on') void get().syncNow();
     },
 
-    async sendCode(email) {
+    async sendLink(email) {
       const { error } = await supabase().auth.signInWithOtp({
         email: email.trim().toLowerCase(),
-        options: { shouldCreateUser: true },
+        options: { shouldCreateUser: true, emailRedirectTo: Linking.createURL('auth-callback') },
       });
       if (error) throw new Error(friendlyError(error));
     },
 
-    async verifyCode(email, code) {
-      const { data, error } = await supabase().auth.verifyOtp({
-        email: email.trim().toLowerCase(),
-        token: code.trim(),
-        type: 'email',
-      });
+    async completeLink(code) {
+      const { data, error } = await supabase().auth.exchangeCodeForSession(code);
       if (error) throw new Error(friendlyError(error));
       const { householdId } = await readSyncState();
-      set({ email: data.user?.email ?? email, status: householdId ? 'on' : 'signed_in', error: null });
+      set({ email: data.user?.email ?? null, status: householdId ? 'on' : 'signed_in', error: null });
+      startAutoSync();
     },
 
     async turnOn() {

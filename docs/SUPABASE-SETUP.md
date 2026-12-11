@@ -47,38 +47,29 @@ Click **Create new project** and wait ~2 minutes until it shows as healthy.
 4. Check: **Table Editor** shows `households`, `household_members`, `household_invites` and
    `records`, each with a **RLS enabled** label.
 
-## Step 4: Email sign-in with a 6-digit code
+## Step 4: Email sign-in with a link
 
-1. **Email settings**: open https://supabase.com/dashboard/project/_/auth/providers (pick your
-   project if asked), or in the left sidebar click the **Authentication** icon (people) →
-   **Sign In / Providers**. Then:
-   - **Email** provider: enabled.
-   - **Confirm email**: on.
+The app signs you in with a link in an email: tap it on your phone and the app opens, signed in.
+Supabase's **default** email templates already do this, so there is nothing to edit there
+(editing templates needs your own email sender, which you don't need).
+
+1. **Sign-in settings**: Authentication → **CONFIGURATION → Sign In / Providers**
+   (https://supabase.com/dashboard/project/_/auth/providers).
    - **Allow new users to sign up**: on for now (turn off in Step 7).
-   - Anonymous sign-ins, phone and all social providers: leave **off**.
-2. **Email templates**: open https://supabase.com/dashboard/project/_/auth/templates, or
-   Authentication → **Emails** (older dashboards: **Email Templates**). Edit **Magic link or OTP**
-   (used for returning users) and **Confirm sign up** (used the very first time an email signs in)
-   so they send a code instead of a link. For each, set:
+   - Click **Email**: *Enable Email provider* on, *Confirm email* on. Save.
+   - Phone, Anonymous and all social providers: leave **off**.
+2. **Allow the app's link**: Authentication → **CONFIGURATION → URL Configuration**
+   (https://supabase.com/dashboard/project/_/auth/url-configuration).
+   - **Site URL**: `littlesteps://auth-callback` → Save.
+   - **Redirect URLs** → *Add URL* → `littlesteps://auth-callback` → Save.
 
-   - Subject: `Your Little Steps code`
-   - Body (replace everything):
-
-     ```html
-     <h2>Your Little Steps sign-in code</h2>
-     <p>Enter this code in the app:</p>
-     <p style="font-size:28px;font-weight:bold;letter-spacing:4px">{{ .Token }}</p>
-     <p>It expires in 1 hour. If you didn't ask for it, you can ignore this email.</p>
-     ```
-
-   Save each template. (The app needs `{{ .Token }}`; there should be no link in the email.)
-3. **Authentication → URL Configuration**: nothing to change (the app doesn't use links).
-4. Optional: **Authentication → Rate Limits** — defaults are fine for two people (one code per
-   minute per email).
-
-> **Email delivery:** Supabase's built-in email sender is for testing and only sends a few emails
-> per hour. That's enough for two parents. If codes stop arriving, wait an hour, check spam, or
-> later connect a free SMTP provider (Authentication → Emails → SMTP Settings).
+> **Email delivery:** Supabase's built-in sender is for small use and only sends a few emails per
+> hour. That's enough for two parents. If an email doesn't arrive, wait a few minutes and check
+> spam.
+>
+> **If a link says it has expired straight away**, your email provider may be "pre-opening" links
+> to scan them. Ask for a new link and tap it quickly; if it keeps happening, connect your own email
+> sender (Authentication → Emails → SMTP Settings) and switch the app back to 6-digit codes.
 
 ## Step 5: Copy the two app values
 

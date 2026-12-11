@@ -48,7 +48,7 @@ use (see `AGENTS.md`). Packages are added with `npx expo install`.
 | Kick counter feel | `expo-haptics`, `expo-keep-awake` |
 | Charts | `react-native-svg` (custom heatmap and bars, no chart library) |
 | Encryption for sync | `@noble/ciphers` (XChaCha20-Poly1305), random bytes from `expo-crypto` |
-| Sync backend (0.2.0, optional) | Supabase free tier, Mumbai region, email one-time code sign-in, row-level security |
+| Sync backend (0.2.0, optional) | Supabase free tier, Mumbai region, email sign-in link, row-level security |
 | Text / languages | i18next with translation keys from day one; English only for now |
 | Tests | Jest + React Native Testing Library; Maestro for end-to-end flows |
 | Builds | EAS Build `preview` profile → APK; local Gradle build as a free fallback |
@@ -261,7 +261,11 @@ an end-to-end encrypted copy so the two parents' phones can stay in step.
 - **Backend:** Supabase free tier, Mumbai region (`ap-south-1`). Schema, row-level-security
   policies and functions: `supabase/migrations/20261211000001_init.sql`. Set-up steps:
   [`SUPABASE-SETUP.md`](SUPABASE-SETUP.md).
-- **Identity:** email one-time code (Supabase Auth, `signInWithOtp` / `verifyOtp`). The email
+- **Identity:** email sign-in link (Supabase Auth `signInWithOtp` with the PKCE flow). The link opens
+  `littlesteps://auth-callback?code=…`; `src/app/+native-intent.tsx` routes it to `src/app/auth-callback.tsx`,
+  which calls `exchangeCodeForSession`. The code only works with a verifier kept on the phone that asked
+  for the link, so a forwarded link is useless. Supabase's default email templates are used (editing
+  them needs a custom SMTP sender). The email
   address is used only to sign in and to know which family a person belongs to. The session is
   stored in Android Keystore via SecureStore (`src/lib/secureStore.ts`), never in plain storage.
 - **Server tables:** `households(id)`, `household_members(household_id, user_id, role)`,

@@ -99,8 +99,8 @@ Phone A = the phone that already has your family; phone B = your partner's phone
 | ID | Priority | Scenario | Steps | Expected |
 |---|---|---|---|---|
 | I1 | Must | Sync is off until you choose | Upgrade phone A, open More | "Backup & partner sync" row says Off. Nothing has been sent anywhere |
-| I2 | Must | Sign in with a code | More → Backup & partner sync → enter email → Send code → type the 6 digits from the email | "Turn on sync" screen with "Signed in as …" |
-| I3 | Should | Wrong or old code | Type a wrong 6-digit code | Clear message; can resend after 60 s or change email |
+| I2 | Must | Sign in with the email link | More → Backup & partner sync → enter email → Email me a sign-in link → open the email **on the same phone** → tap the link | App opens, shows "Signing you in…", then the "Turn on sync" screen with "Signed in as …" |
+| I3 | Should | Used or old link | Tap the same link a second time (or one older than an hour) | "Couldn't sign you in… Ask for a new link" with a Back button; Send again works after 60 s |
 | I4 | Must | Separate consent | On "Turn on sync", read the 5 points | "Turn on sync" button stays disabled until the checkbox is ticked |
 | I5 | Must | Turn on and recovery code | Tick, Turn on sync (fingerprint if app lock is on) | Recovery code shown (14 groups). Write it down. Status "Sync is on", 0 changes waiting |
 | I6 | Must | Server can't read data | In the Supabase dashboard, Table Editor → records | Rows exist, `payload` is unreadable text starting `v1.`; no nickname, dates or notes visible anywhere |

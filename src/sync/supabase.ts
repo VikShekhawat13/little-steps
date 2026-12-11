@@ -30,6 +30,9 @@ export function supabase(): SupabaseClient {
         autoRefreshToken: true,
         persistSession: true,
         detectSessionInUrl: false,
+        // Sign-in links carry a one-time code that only works together with a secret kept on
+        // the phone that asked for the link, so a forwarded or intercepted link is useless.
+        flowType: 'pkce',
       },
     });
     AppState.addEventListener('change', (state) => {
@@ -45,6 +48,6 @@ export function friendlyError(e: unknown): string {
   const msg = e instanceof Error ? e.message : typeof e === 'object' && e && 'message' in e ? String((e as { message: unknown }).message) : String(e);
   if (/network|fetch|Failed to fetch|timeout/i.test(msg)) return 'No internet connection. Try again when you’re online.';
   if (/rate limit|too many/i.test(msg)) return 'Too many tries. Please wait a minute and try again.';
-  if (/expired|invalid.*(otp|token)|otp/i.test(msg)) return 'That code didn’t work or has expired. Ask for a new one.';
+  if (/expired|invalid|otp|code verifier|flow state/i.test(msg)) return 'That sign-in link didn’t work or has expired. Ask for a new one and open it on this phone.';
   return msg;
 }

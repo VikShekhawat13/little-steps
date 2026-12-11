@@ -1,19 +1,23 @@
+import { Ionicons } from '@expo/vector-icons';
 import { useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { Button, Text, TextField } from '@/components/ui';
+import { Button, Card, Text, TextField } from '@/components/ui';
 import { haptic } from '@/lib/haptics';
 import { useSync } from '@/sync/store';
 import { space } from '@/theme/tokens';
+import { useTheme } from '@/theme/useTheme';
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
-/** Two steps: email → 6-digit code from the email. Calls onDone once signed in. */
-export function EmailSignIn({ onDone }: { onDone?: () => void }) {
-  const sendCode = useSync((s) => s.sendCode);
-  const verifyCode = useSync((s) => s.verifyCode);
+/**
+ * Email → sign-in link. Tapping the link in the email (on this phone) opens the app at
+ * /auth-callback, which finishes sign-in; this screen then updates by itself.
+ */
+export function EmailSignIn() {
+  const { c } = useTheme();
+  const sendLink = useSync((s) => s.sendLink);
   const [email, setEmail] = useState('');
-  const [code, setCode] = useState('');
   const [sentTo, setSentTo] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -29,27 +33,11 @@ export function EmailSignIn({ onDone }: { onDone?: () => void }) {
     setBusy(true);
     setError(null);
     try {
-      await sendCode(email);
+      await sendLink(email);
       setSentTo(email.trim().toLowerCase());
       setWait(60);
       haptic.success();
     } catch (e) {
-      setError(e instanceof Error ? e.message : String(e));
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  const verify = async () => {
-    if (!sentTo) return;
-    setBusy(true);
-    setError(null);
-    try {
-      await verifyCode(sentTo, code);
-      haptic.success();
-      onDone?.();
-    } catch (e) {
-      haptic.warning();
       setError(e instanceof Error ? e.message : String(e));
     } finally {
       setBusy(false);
@@ -69,32 +57,31 @@ export function EmailSignIn({ onDone }: { onDone?: () => void }) {
           autoComplete="email"
           autoCorrect={false}
           error={error ?? undefined}
-          hint="We’ll email you a 6-digit code. No password needed."
+          hint="We’ll email you a sign-in link. No password needed."
         />
-        <Button label="Send code" icon="mail" loading={busy} disabled={!EMAIL.test(email.trim())} onPress={() => void send()} />
+        <Button label="Email me a sign-in link" icon="mail" loading={busy} disabled={!EMAIL.test(email.trim())} onPress={() => void send()} />
       </View>
     );
   }
 
   return (
     <View style={styles.wrap}>
-      <Text tone="muted">
-        We sent a 6-digit code to <Text variant="bodyStrong">{sentTo}</Text>. It can take a minute; check spam too.
+      <Card tone="accent" style={styles.row}>
+        <Ionicons name="mail-open" size={26} color={c.accent} />
+        <View style={styles.flex}>
+          <Text variant="bodyStrong">Check your email on this phone</Text>
+          <Text variant="small" tone="muted">
+            We sent a link to {sentTo}. Open the email on this phone and tap the link. It brings you straight back here, signed in.
+          </Text>
+        </View>
+      </Card>
+      <Text variant="small" tone="muted">
+        It can take a minute; check spam too. The link works once, for 1 hour, and only on this phone.
       </Text>
-      <TextField
-        label="Code from the email"
-        value={code}
-        onChangeText={(v) => setCode(v.replace(/\D/g, '').slice(0, 6))}
-        placeholder="123456"
-        keyboardType="number-pad"
-        autoComplete="one-time-code"
-        textContentType="oneTimeCode"
-        error={error ?? undefined}
-      />
-      <Button label="Sign in" icon="log-in" loading={busy} disabled={code.length !== 6} onPress={() => void verify()} />
+      {error ? <Text tone="danger">{error}</Text> : null}
       <View style={styles.row}>
         <Button
-          label={wait > 0 ? `Resend in ${wait}s` : 'Resend code'}
+          label={wait > 0 ? `Resend in ${wait}s` : 'Send again'}
           variant="ghost"
           size="md"
           disabled={wait > 0 || busy}
@@ -107,7 +94,6 @@ export function EmailSignIn({ onDone }: { onDone?: () => void }) {
           size="md"
           onPress={() => {
             setSentTo(null);
-            setCode('');
             setError(null);
           }}
           style={styles.flex}
@@ -119,6 +105,6 @@ export function EmailSignIn({ onDone }: { onDone?: () => void }) {
 
 const styles = StyleSheet.create({
   wrap: { gap: space.md },
-  row: { flexDirection: 'row', gap: space.md },
-  flex: { flex: 1 },
+  row: { flexDirection: 'row', alignItems: 'center', gap: space.md },
+  flex: { flex: 1, gap: 2 },
 });

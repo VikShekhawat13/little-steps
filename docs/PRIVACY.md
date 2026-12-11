@@ -156,4 +156,4 @@ Full DPIA to be completed before any public release (GDPR Art. 35).
 | Date | Change |
 |---|---|
 | 2026-12-11 | Initial version: v1 personal-use design, no attachments, no task assignment, Supabase E2EE sync planned |
-| 2026-12-11 | 0.2.0: optional backup & partner sync built (email one-time code sign-in, E2EE records, separate consent, cloud erasure) |
+| 2026-12-11 | 0.2.0: optional backup & partner sync built (email sign-in link, E2EE records, separate consent, cloud erasure) |
