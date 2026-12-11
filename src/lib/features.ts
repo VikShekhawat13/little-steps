@@ -19,7 +19,7 @@ const ENABLED: Record<FeatureId, boolean> = {
   checklists: false,
   schedules: false,
   baby_logs: false,
-  sync: false,
+  sync: true, // shown only in builds with Supabase settings (see src/sync/supabase.ts)
 };
 
 export function isEnabled(id: FeatureId): boolean {

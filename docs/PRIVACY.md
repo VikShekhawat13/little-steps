@@ -35,7 +35,7 @@ obtain. Optional later: Google Play independent security review (MASVS-based).
 |---|---|
 | Data principal / data subject | The parents using the app; the baby (data entered by a parent) |
 | Data fiduciary / controller | The app publisher (personal use: the household itself) |
-| Processor (M2 only) | Supabase Inc., under its Data Processing Agreement; region **ap-south-1 (Mumbai)** |
+| Processor (only if sync is turned on) | Supabase Inc., under its Data Processing Agreement; region **ap-south-1 (Mumbai)**. Stores ciphertext and sign-in email only |
 | Others | None. No analytics, ads, crash reporting or other third parties |
 
 ---
@@ -46,7 +46,7 @@ Every field the app stores. Nothing else is collected.
 
 | Data | Example | Category | Where | Purpose |
 |---|---|---|---|---|
-| Household nickname | "Our family" | Personal | Phone (+ encrypted on server in M2) | Display |
+| Household nickname | "Our family" | Personal | Phone (+ end-to-end encrypted on server if sync is on) | Display |
 | Due date / LMP date | 2030-06-15 | **Health** | Same | Pregnancy week, schedule dates |
 | Child nickname, birth date | "Baby", 2030-06-12 | Personal (child) | Same | Baby's age, vaccine dates |
 | Kick sessions & movement events | 10 movements, 21:05, strong | **Health** | Same | Kick history and trends |
@@ -57,12 +57,14 @@ Every field the app stores. Nothing else is collected.
 | Feed / nappy / sleep / medicine logs | "Left, 15 min" | **Health** (child) | Same | After-birth tracking |
 | Mood journal | mood 3, short note | **Health** | Same | Personal journal |
 | Short notes (≤ 280 chars) | free text | May contain health data | Same | User context |
-| Consent record | notice v1, granted 2026-12-11 | Accountability | Phone only | Proof of consent |
+| Consent record | notice v1, granted 2026-12-11; separate sync consent | Accountability | Phone only | Proof of consent |
 | App settings | lock on, theme | Technical | Phone only | Preferences |
-| Device id, anonymous auth id (M2) | random UUID | Technical identifier | Phone + server | Sync routing |
+| Device id | random UUID | Technical identifier | Phone (+ server if sync is on) | Sync routing |
+| Email address (only if sync is turned on) | parent@example.com | Personal (contact) | Supabase Auth | Sign-in codes; family membership. Never marketing |
 
-**Never collected:** real names, email, phone number, location, contacts, photos, documents,
-reports, scans, lab results, device advertising ID, usage analytics.
+**Never collected:** real names, phone number, location, contacts, photos, documents,
+reports, scans, lab results, device advertising ID, usage analytics. Email is asked for only
+when a parent opts in to sync, with its own notice and consent.
 
 ---
 
@@ -89,17 +91,18 @@ reports, scans, lab results, device advertising ID, usage analytics.
 |---|---|
 | Access & portability (GDPR Art. 15, 20; DPDPA s.11) | Settings → **Export all data** (readable JSON) |
 | Correction (GDPR Art. 16; DPDPA s.12) | Edit any record in place |
-| Erasure (GDPR Art. 17; DPDPA s.12) | Settings → **Delete everything** (phone + server in M2) |
+| Erasure (GDPR Art. 17; DPDPA s.12) | Settings → **Delete everything** (phone + cloud copy + sign-in account when sync is on); Backup & partner sync → **Delete the cloud copy** |
 | Withdraw consent (GDPR Art. 7(3); DPDPA s.6(4)) | Settings → withdraw; app stops and offers deletion |
 | Grievance (DPDPA s.13) | Contact address in the privacy notice (needed before public release) |
-| Nomination (DPDPA s.14) | Partner pairing (M2) gives the other parent full access; formal process before public release |
+| Nomination (DPDPA s.14) | Partner pairing (invite QR) gives the other parent full access; formal process before public release |
 
 ---
 
 ## 6. Cross-border transfer and residency
 
-- v1: data never leaves the phone.
-- M2: encrypted data stored in Supabase **Mumbai (ap-south-1)**. The server cannot read it.
+- Without sync: data never leaves the phone.
+- With sync (optional, separate consent): end-to-end encrypted data and the sign-in email are stored
+  by Supabase in **Mumbai (ap-south-1)**. The server cannot read the family data.
 - EU users (future): separate EU-region project; Supabase DPA with Standard Contractual Clauses.
 
 ---
@@ -123,11 +126,13 @@ reports, scans, lab results, device advertising ID, usage analytics.
 | Risk | Likelihood | Mitigation | Remaining |
 |---|---|---|---|
 | Lost/stolen phone | Medium | SQLCipher, Keystore, optional app lock | Low |
-| Server breach (M2) | Low | End-to-end encryption, ciphertext only | Very low |
+| Server breach (sync on) | Low | End-to-end encryption, ciphertext only | Very low |
 | Both phones lost | Low | Recovery code + JSON export | Low |
 | Medical misinterpretation | Medium | No interpretation, fixed advice line, sourced templates | Low |
 | Sensitive text in notes | Medium | 280-char cap + hint; covered by encryption | Low |
-| Third-party SDK leakage | — | None included | None |
+| Third-party SDK leakage | — | Only `@supabase/supabase-js` (talks to our own project); no analytics/ads SDKs | None |
+| Invite QR photographed | Low | One-time token, 24 h expiry; in-app warning to show it in person only | Low |
+| Sign-in email exposed | Low | Used only for codes; delete account from the app; RLS hides other members' data | Low |
 
 Full DPIA to be completed before any public release (GDPR Art. 35).
 
@@ -151,3 +156,4 @@ Full DPIA to be completed before any public release (GDPR Art. 35).
 | Date | Change |
 |---|---|
 | 2026-12-11 | Initial version: v1 personal-use design, no attachments, no task assignment, Supabase E2EE sync planned |
+| 2026-12-11 | 0.2.0: optional backup & partner sync built (email one-time code sign-in, E2EE records, separate consent, cloud erasure) |

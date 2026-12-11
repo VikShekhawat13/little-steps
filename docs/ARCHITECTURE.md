@@ -48,7 +48,7 @@ use (see `AGENTS.md`). Packages are added with `npx expo install`.
 | Kick counter feel | `expo-haptics`, `expo-keep-awake` |
 | Charts | `react-native-svg` (custom heatmap and bars, no chart library) |
 | Encryption for sync | `@noble/ciphers` (XChaCha20-Poly1305), random bytes from `expo-crypto` |
-| Sync backend (M2) | Supabase free tier, Mumbai region, anonymous auth, row-level security |
+| Sync backend (0.2.0, optional) | Supabase free tier, Mumbai region, email one-time code sign-in, row-level security |
 | Text / languages | i18next with translation keys from day one; English only for now |
 | Tests | Jest + React Native Testing Library; Maestro for end-to-end flows |
 | Builds | EAS Build `preview` profile → APK; local Gradle build as a free fallback |
@@ -116,7 +116,8 @@ src/
     migrations/
     client.ts                opens SQLCipher DB with key from SecureStore
     write.ts                 shared write helper (sync columns + change log)
-  sync/                      SyncAdapter interface, Supabase adapter (M2), HLC clock
+  crypto/                    Family key, XChaCha20-Poly1305 seal/open, recovery & invite codes
+  sync/                      HLC clock, Supabase client, sync engine (push/pull), sync store
   crypto/                    key generation, envelope encryption, recovery code
   content/                   bundled templates (JSON) with source + version
   lib/                       dates, i18n, notifications, ids (UUIDv7), feature flags
@@ -252,30 +253,63 @@ record, content sources, app version.
 
 ---
 
-## 7. Sync (M2)
+## 7. Backup & partner sync (0.2.0)
 
-- **Backend:** Supabase free tier, Mumbai region. Schema and row-level-security policies live in
-  `supabase/` in this repo.
-- **Identity:** Supabase anonymous sign-in. No email, phone or name.
-- **Server table:**
-  `changes(id bigserial, household_id uuid, device_id uuid, hlc text, key_version int,
-  nonce bytea, ciphertext bytea, created_at timestamptz)` plus `household_member(household_id, auth_uid)`.
-  RLS: a user can read/insert only rows for households they belong to.
-- **Encryption:** a random 256-bit household key, created on the first phone, stored in
-  SecureStore. Every change is encrypted with XChaCha20-Poly1305 before upload. The server never
-  sees the key or plaintext.
-- **Pairing:** the first phone shows a QR code with household id, household key and a single-use
-  invite token. The second phone scans it in person. The key never goes through the server.
-- **Recovery code:** the household key is also shown once as a word list for the parents to write
-  down. Without it, data cannot be recovered if both phones are lost.
-- **Merge:** each field keeps the edit with the highest HLC value (last-writer-wins per field).
-- **Compaction:** the server log is periodically replaced by one encrypted snapshot and old rows
-  are deleted.
+Optional and off by default. The phone stays the source the screens read from; Supabase only holds
+an end-to-end encrypted copy so the two parents' phones can stay in step.
+
+- **Backend:** Supabase free tier, Mumbai region (`ap-south-1`). Schema, row-level-security
+  policies and functions: `supabase/migrations/20261211000001_init.sql`. Set-up steps:
+  [`SUPABASE-SETUP.md`](SUPABASE-SETUP.md).
+- **Identity:** email one-time code (Supabase Auth, `signInWithOtp` / `verifyOtp`). The email
+  address is used only to sign in and to know which family a person belongs to. The session is
+  stored in Android Keystore via SecureStore (`src/lib/secureStore.ts`), never in plain storage.
+- **Server tables:** `households(id)`, `household_members(household_id, user_id, role)`,
+  `household_invites(token_hash, …, expires_at)` and `records(id, household_id, table_name, hlc,
+  device_id, deleted, key_version, payload, server_seq)`. `payload` is ciphertext; everything
+  else is sync metadata with no personal content. RLS: members can read only their own family's
+  rows; all writes go through `security definer` functions (`create_household`, `create_invite`,
+  `join_household`, `push_records`, `delete_household`, `delete_my_account`).
+- **Encryption** (`src/crypto/`): a random 256-bit family key, created on the first phone and kept
+  in SecureStore. Each row is encrypted whole with XChaCha20-Poly1305 (`@noble/ciphers`, audited)
+  with a fresh 24-byte nonce; the table name and row id are bound in as associated data so a
+  ciphertext can't be replayed onto another row. The server never sees the key or plaintext.
+- **Pairing:** *Invite partner* shows a QR code with the family id, a one-time invite token
+  (only its SHA-256 is stored on the server, valid 24 h) and the family key. The partner scans it
+  in person; the key never passes through the server.
+- **Recovery code:** the family key as 14 groups of base32 with a checksum, shown on request
+  (behind the app lock). Restores access on a new phone after signing in with the same email.
+- **Push** (`src/sync/engine.ts`): pending `change_log` entries are collapsed per row, the current
+  row is encrypted and uploaded with `push_records`, which keeps a row only if its HLC is newer.
+- **Pull:** rows with `server_seq` above the saved cursor (minus a small look-back) are decrypted
+  and applied with `applyRemoteRow` when their HLC is newer than the local copy; unknown columns
+  from newer app versions are dropped; anything that fails to decrypt is never applied.
+- **Merge:** last-writer-wins per row by HLC (each row is small; edits to the same row on both
+  phones at the same moment are rare in a two-person family).
+- **When it runs:** 3 s after a local change, when the app comes to the front, every 2 minutes
+  while open, and on *Sync now*.
+- **Consent:** a separate, versioned sync notice and checkbox (`SYNC_NOTICE_VERSION`), recorded in
+  `consent_record`. Turning sync off or deleting the cloud copy withdraws it.
+- **Erasure:** *Delete the cloud copy* deletes the family's server rows for both parents.
+  *Delete everything* also deletes the cloud copy and the sign-in account, and refuses to run
+  half-way if the phone is offline.
 - **Free-tier note:** inactive free projects pause after about a week; daily use prevents this.
-  No automatic backups on free tier — the phones are the real copies, and the JSON export is the
-  backup.
-- **Swappable:** the app talks to a `SyncAdapter` interface (`push`, `pull`, `deleteHousehold`).
-  Firebase or a self-hosted server can replace Supabase without touching features.
+  No automatic backups on the free tier: the phones and the JSON export are the real copies.
+
+### 7.1 Secrets & keys
+
+| Secret | Where it lives | In git? |
+|---|---|---|
+| Database key (SQLCipher) | Android Keystore (SecureStore), per phone | Never |
+| Family sync key | Keystore on each parent's phone; recovery code on paper | Never |
+| Supabase sign-in session | Keystore (SecureStore) | Never |
+| Supabase URL + publishable key | `.env.local` (local) and EAS environment variables (builds) | No (template: `.env.example`) |
+| Supabase `service_role` / secret key | Supabase dashboard only. Never used by the app | Never |
+| Supabase database password | The owner's password manager | Never |
+| Android signing keystore | EAS (managed credentials) | Never |
+
+The publishable key is designed to ship inside apps: without a signed-in family member it can read
+nothing (RLS), and the data it could reach is ciphertext.
 
 ---
 
@@ -326,9 +360,9 @@ Target dates are kept outside this repository.
 | **M0 Foundation** | first | Folder structure, encrypted DB + migrations, write helper + change log, theme, onboarding (consent, household, due date), optional app lock, notifications service, export / delete everything |
 | **M1a Before birth** | second | Kick counter + trends (first), contraction timer, appointments, checklists + templates, pregnancy vaccines/tests, Today screen |
 | **M1b Birth & after** | third | Child profile, child vaccine schedule (birth doses ready on day one), feed / nappy / sleep / medicine logs, postpartum checklist, mood journal |
-| **M2 Sync** | after M1b | Supabase project, anonymous auth, QR pairing, E2E encryption, recovery code, push/pull, compaction, server deletion |
+| **M2 Sync** | 0.2.0 (pulled forward) | Supabase project, email-code sign-in, QR pairing, E2E encryption, recovery code, push/pull, server deletion. Compaction later |
 
-Until M2, one phone holds the data; the APK can be installed on both, but they do not share data yet.
+From 0.2.0 both phones can share one family through Backup & partner sync.
 
 Each milestone is done when: lint and typecheck pass, unit tests for its repositories pass, and
 it has been tried on a real Android phone via a preview APK.

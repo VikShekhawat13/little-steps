@@ -52,7 +52,7 @@ big day and the weeks after. Everything stays encrypted on the phone.
 | Kick counter with movement type, strength, notes and weekly time-of-day heatmap | 🧪 0.2.0, in testing |
 | Contraction timer, appointments with question lists, checklists, pregnancy vaccines & tests | 🔜 M1a |
 | Baby vaccines (National UIP vs Recommended IAP), feeding / nappy / sleep logs, recovery checklist | 🔜 M1b |
-| End-to-end encrypted partner sync (Supabase free tier, QR pairing) | 🔜 M2 |
+| End-to-end encrypted backup & partner sync (Supabase free tier, email code sign-in, QR pairing) | 🧪 0.2.0, in testing |
 
 ## Tech stack
 
@@ -75,7 +75,7 @@ Feature modules ── repositories ── write() helper ──► encrypted SQ
 
 - Screens never touch the database directly; every write goes through one helper that stamps
   sync metadata, appends to the change log and notifies live queries.
-- The future sync server will only ever see **ciphertext**: XChaCha20-Poly1305 with a household
+- The sync server only ever sees **ciphertext**: XChaCha20-Poly1305 with a household
   key shared phone-to-phone by QR code, never through the server.
 
 More detail: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
@@ -89,7 +89,7 @@ the rules for health data and children's data:
 - data minimisation: nicknames only, notes capped at 280 characters, no attachments or results
 - in-app rights: access/export, correction, erasure, consent withdrawal
 - encryption at rest, phone backups disabled for the app, optional biometric lock
-- planned: end-to-end encrypted sync with data residency in India
+- optional end-to-end encrypted sync with data residency in India (separate consent)
 
 Data inventory, risk assessment and incident plan: [docs/PRIVACY.md](docs/PRIVACY.md)
 
@@ -102,7 +102,8 @@ src/
   db/             encrypted client, migrations, write helper, useQuery
   features/       household, privacy, lock, settings, app boot
   lib/            dates, ids (UUIDv7), haptics, notifications
-  sync/           hybrid logical clock (sync engine in M2)
+  crypto/         family key, encryption, recovery and invite codes
+  sync/           hybrid logical clock, Supabase client, sync engine
   theme/          colour palettes, type scale, spacing
 docs/             architecture and privacy design records
 ```

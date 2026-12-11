@@ -13,6 +13,7 @@ import { useSettings, type ThemePref } from '@/features/settings/store';
 import { formatDate } from '@/lib/dates';
 import { haptic } from '@/lib/haptics';
 import { cancelByKind, requestReminderPermission, scheduleWeeklyNotes } from '@/lib/notifications';
+import { useSync } from '@/sync/store';
 import { space } from '@/theme/tokens';
 
 export default function More() {
@@ -20,6 +21,9 @@ export default function More() {
   const settings = useSettings();
   const encrypted = useBoot((s) => s.encrypted);
   const wipe = useBoot((s) => s.wipe);
+  const syncStatus = useSync((s) => s.status);
+  const syncError = useSync((s) => s.error);
+  const syncOn = syncStatus === 'on';
   const [exporting, setExporting] = useState(false);
 
   useTour('more', [
@@ -89,7 +93,9 @@ export default function More() {
     haptic.warning();
     Alert.alert(
       'Delete everything?',
-      'This permanently erases all your Little Steps data and settings from this phone. It cannot be undone. Export first if you want a copy.',
+      syncOn
+        ? 'This permanently erases all your Little Steps data and settings from this phone, deletes your family’s cloud copy and your sign-in. Your partner’s phone keeps its own data. It cannot be undone. Export first if you want a copy.'
+        : 'This permanently erases all your Little Steps data and settings from this phone. It cannot be undone. Export first if you want a copy.',
       [
         { text: 'Cancel', style: 'cancel' },
         {
@@ -97,7 +103,14 @@ export default function More() {
           style: 'destructive',
           onPress: async () => {
             if (settings.appLock && !(await authenticate('Confirm deletion'))) return;
-            await wipe();
+            try {
+              await wipe();
+            } catch (e) {
+              Alert.alert(
+                'Couldn’t delete the cloud copy',
+                `${e instanceof Error ? e.message : String(e)}\n\nNothing was deleted. Connect to the internet and try again.`
+              );
+            }
           },
         },
       ]
@@ -118,6 +131,24 @@ export default function More() {
           />
         </CoachTarget>
       </Section>
+
+      {syncStatus !== 'unconfigured' ? (
+        <Section title="Partner sync">
+          <ListRow
+            icon={syncStatus === 'on' ? 'cloud-done' : 'cloud-outline'}
+            iconTone="accent"
+            title="Backup & partner sync"
+            subtitle={
+              syncStatus === 'on'
+                ? syncError
+                  ? 'Needs attention'
+                  : 'On · end-to-end encrypted'
+                : 'Off · share with your partner\'s phone'
+            }
+            onPress={() => router.push('/settings/sync')}
+          />
+        </Section>
+      ) : null}
 
       <Section title="Preferences">
         <View style={styles.pad}>

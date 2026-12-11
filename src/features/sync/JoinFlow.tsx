@@ -1,0 +1,134 @@
+import { Ionicons } from '@expo/vector-icons';
+import { useState } from 'react';
+import { ActivityIndicator, StyleSheet, View } from 'react-native';
+
+import { Checkbox } from '@/components/Checkbox';
+import { Button, Card, Segmented, Text, TextField } from '@/components/ui';
+import { haptic } from '@/lib/haptics';
+import { useSync } from '@/sync/store';
+import { space } from '@/theme/tokens';
+import { useTheme } from '@/theme/useTheme';
+import { EmailSignIn } from './EmailSignIn';
+import { QrScanner } from './QrScanner';
+import { SyncNotice } from './SyncNotice';
+
+/**
+ * Joins an existing family on this phone: sign in with email, then scan the partner's
+ * invite QR (or, for your own new phone, type the recovery code).
+ */
+export function JoinFlow({ onJoined, replacesData }: { onJoined: () => void; replacesData: boolean }) {
+  const { c } = useTheme();
+  const status = useSync((s) => s.status);
+  const joinWithInvite = useSync((s) => s.joinWithInvite);
+  const restoreWithCode = useSync((s) => s.restoreWithCode);
+  const [mode, setMode] = useState<'qr' | 'code'>('qr');
+  const [agreed, setAgreed] = useState(false);
+  const [code, setCode] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  if (status === 'unconfigured') {
+    return <Text tone="muted">Sync isn’t set up in this build of the app.</Text>;
+  }
+
+  const run = async (fn: () => Promise<void>) => {
+    setBusy(true);
+    setError(null);
+    try {
+      await fn();
+      haptic.success();
+      onJoined();
+    } catch (e) {
+      haptic.warning();
+      setError(e instanceof Error ? e.message : String(e));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <View style={styles.wrap}>
+      <SyncNotice />
+      {replacesData ? (
+        <Card tone="secondary" style={styles.row}>
+          <Ionicons name="information-circle" size={22} color={c.secondary} />
+          <Text variant="small" style={styles.flex}>
+            Joining replaces the family details on this phone with your partner’s. Anything you entered here only will be removed.
+          </Text>
+        </Card>
+      ) : null}
+
+      <Text variant="heading">1. Sign in</Text>
+      {status === 'signed_out' ? (
+        <EmailSignIn />
+      ) : (
+        <Card tone="accent" style={styles.row}>
+          <Ionicons name="checkmark-circle" size={22} color={c.accent} />
+          <Text style={styles.flex}>Signed in</Text>
+        </Card>
+      )}
+
+      {status !== 'signed_out' ? (
+        <Checkbox checked={agreed} onChange={setAgreed} label="I agree to my family’s data syncing through an encrypted cloud copy, as described above." />
+      ) : null}
+
+      {status !== 'signed_out' && agreed ? (
+        <>
+          <Text variant="heading">2. Connect to your family</Text>
+          <Segmented
+            accessibilityLabel="How to connect"
+            value={mode}
+            onChange={(m) => {
+              setMode(m);
+              setError(null);
+            }}
+            options={[
+              { value: 'qr', label: 'Scan partner’s QR' },
+              { value: 'code', label: 'Recovery code' },
+            ]}
+          />
+          {mode === 'qr' ? (
+            <>
+              <Text variant="small" tone="muted">
+                On your partner’s phone: More → Backup & partner sync → Invite partner. Then point this camera at the code.
+              </Text>
+              <QrScanner paused={busy} onScanned={(data) => void run(() => joinWithInvite(data))} />
+            </>
+          ) : (
+            <>
+              <Text variant="small" tone="muted">
+                For your own new phone: type the recovery code you wrote down when sync was turned on.
+              </Text>
+              <TextField
+                label="Recovery code"
+                value={code}
+                onChangeText={setCode}
+                placeholder="ABCD-EFGH-…"
+                autoCapitalize="characters"
+                autoCorrect={false}
+              />
+              <Button label="Restore" icon="key" loading={busy} disabled={code.replace(/[\s-]/g, '').length < 54} onPress={() => void run(() => restoreWithCode(code))} />
+            </>
+          )}
+          {busy ? (
+            <View style={styles.row}>
+              <ActivityIndicator color={c.primary} />
+              <Text tone="muted">Connecting and downloading your family’s data…</Text>
+            </View>
+          ) : null}
+          {error ? (
+            <Text tone="danger" accessibilityLiveRegion="polite">
+              {error}
+            </Text>
+          ) : null}
+        </>
+      ) : null}
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  wrap: { gap: space.md },
+  row: { flexDirection: 'row', alignItems: 'center', gap: space.md },
+  flex: { flex: 1 },
+});

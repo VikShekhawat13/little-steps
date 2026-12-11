@@ -8,6 +8,7 @@ import { Button, Card, DateField, Screen, Segmented, Text, TextField } from '@/c
 import { useOnboardingDraft } from '@/features/app/onboardingDraft';
 import { dueDateBounds, dueDateFromLmp, pregnancyProgress } from '@/features/household/pregnancy';
 import { addDays, formatDate, today } from '@/lib/dates';
+import { syncConfigured } from '@/sync/supabase';
 import { space } from '@/theme/tokens';
 import { useTheme } from '@/theme/useTheme';
 
@@ -37,6 +38,18 @@ export default function FamilyStep() {
         <Text variant="title">Tell us a little</Text>
         <Text tone="muted">Just two things, so we can keep track of the weeks for you.</Text>
       </View>
+      {syncConfigured ? (
+        <Card onPress={() => router.push('/onboarding/join')} style={styles.preview} accessibilityLabel="My partner already uses Little Steps. Join their family.">
+          <Ionicons name="people" size={22} color={c.primary} />
+          <View style={styles.flex}>
+            <Text variant="bodyStrong">Partner already set up?</Text>
+            <Text variant="small" tone="muted">
+              Join their family instead, by scanning their invite code.
+            </Text>
+          </View>
+          <Ionicons name="chevron-forward" size={20} color={c.textMuted} />
+        </Card>
+      ) : null}
 
       <TextField
         label="What should we call you?"
@@ -46,7 +59,7 @@ export default function FamilyStep() {
         maxLength={40}
         autoCapitalize="words"
         returnKeyType="done"
-        hint="A nickname is perfect. It never leaves this phone."
+        hint="A nickname is perfect. Only your family’s phones ever see it."
       />
 
       <View style={styles.labelRow}>

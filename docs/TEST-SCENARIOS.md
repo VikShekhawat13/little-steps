@@ -1,4 +1,4 @@
-# Test scenarios: kick counter release (0.2.0)
+# Test scenarios: kick counter and partner sync release (0.2.0)
 
 Manual checks to run on a real Android phone before the release is used day to day.
 Run the **Must** scenarios on every build; **Should** ones when time allows.
@@ -11,6 +11,8 @@ Record results in the Notion tracker ("Test scenarios" database) or tick them he
 
 - Install the new APK **over** the existing 0.1.x app (don't uninstall), so scenario A1 checks the upgrade.
 - Have notifications and app lock in whatever state you normally use.
+- For section I you need both phones, both parents' email inboxes, and the Supabase project set up
+  ([SUPABASE-SETUP.md](SUPABASE-SETUP.md)).
 
 ## A. Install and upgrade
 
@@ -89,6 +91,31 @@ Record results in the Notion tracker ("Test scenarios" database) or tick them he
 | H1 | Should | Dark mode | More → Appearance → Dark, visit all kick screens | Everything readable; no white flashes or invisible text |
 | H2 | Should | Large text | Android Settings → Display → Font size at maximum, open the counting screen | Still usable; Finish and Pause reachable without scrolling issues |
 | H3 | Should | Small phone | On the smallest phone you have | Big button, chips and Finish all fit on the counting screen |
+
+## I. Backup & partner sync
+
+Phone A = the phone that already has your family; phone B = your partner's phone.
+
+| ID | Priority | Scenario | Steps | Expected |
+|---|---|---|---|---|
+| I1 | Must | Sync is off until you choose | Upgrade phone A, open More | "Backup & partner sync" row says Off. Nothing has been sent anywhere |
+| I2 | Must | Sign in with a code | More → Backup & partner sync → enter email → Send code → type the 6 digits from the email | "Turn on sync" screen with "Signed in as …" |
+| I3 | Should | Wrong or old code | Type a wrong 6-digit code | Clear message; can resend after 60 s or change email |
+| I4 | Must | Separate consent | On "Turn on sync", read the 5 points | "Turn on sync" button stays disabled until the checkbox is ticked |
+| I5 | Must | Turn on and recovery code | Tick, Turn on sync (fingerprint if app lock is on) | Recovery code shown (14 groups). Write it down. Status "Sync is on", 0 changes waiting |
+| I6 | Must | Server can't read data | In the Supabase dashboard, Table Editor → records | Rows exist, `payload` is unreadable text starting `v1.`; no nickname, dates or notes visible anywhere |
+| I7 | Must | Invite partner | Phone A: Invite partner | QR code shown with expiry time and "show in person" warning |
+| I8 | Must | Partner joins at onboarding | Phone B: fresh install → privacy → family step → "Partner already set up?" → sign in with partner's email → scan A's QR | Lands on Today with the same nickname, due date and kick history as A |
+| I9 | Must | Changes flow both ways | Log a kick on A; wait ~5 s; open Kicks on B (or Sync now). Then edit a note on B | B shows A's kick; A shows B's note after its next sync (open the app or Sync now) |
+| I10 | Must | Works offline | Airplane mode on A, log 3 kicks, then reconnect and open the app | "3 changes waiting" while offline; after reconnecting they reach B |
+| I11 | Should | Same item edited on both | Offline on both, change the same session's note differently, then go online on both | Both phones end up with the same note (the later edit) |
+| I12 | Should | Invite only works once | Scan the same QR on a third device (or again after joining) | "This invite is invalid or has expired" |
+| I13 | Should | Not-an-invite QR | Scan any other QR code | "That isn't a Little Steps invite…" and nothing changes |
+| I14 | Should | Restore with recovery code | On a spare phone: onboarding → join → sign in with A's email → Recovery code tab → type the code | Family data downloads. A wrong code says it doesn't match |
+| I15 | Must | Delete the cloud copy | Phone A: Backup & partner sync → Delete the cloud copy → confirm | Data stays on both phones. Supabase `records` is empty. B shows the "cloud copy was deleted" message on its next sync |
+| I16 | Must | Delete everything while synced | Turn sync back on, then More → Delete everything | Phone wiped to onboarding; cloud copy and A's sign-in user gone in the dashboard (Authentication → Users) |
+| I17 | Should | Delete everything offline | Airplane mode, sync on, Delete everything | "Couldn't delete the cloud copy… Nothing was deleted" and the data is still there |
+| I18 | Should | Camera permission | First scan on B, deny the camera | Explanation and "Allow camera" button; no crash |
 
 ## Automated checks (run by the developer on every change)
 

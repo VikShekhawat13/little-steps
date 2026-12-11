@@ -17,6 +17,9 @@ export default function SettingsLayout() {
     >
       <Stack.Screen name="family" options={{ title: 'Family & due date' }} />
       <Stack.Screen name="privacy" options={{ title: 'Privacy & consent' }} />
+      <Stack.Screen name="sync" options={{ title: 'Backup & partner sync' }} />
+      <Stack.Screen name="invite" options={{ title: 'Invite partner' }} />
+      <Stack.Screen name="join" options={{ title: 'Join partner’s family' }} />
     </Stack>
   );
 }

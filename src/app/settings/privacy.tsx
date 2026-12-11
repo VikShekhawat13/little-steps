@@ -21,7 +21,7 @@ export default function PrivacySettings() {
   const withdraw = () => {
     Alert.alert(
       'Withdraw consent?',
-      'Little Steps can’t work without storing what you enter, so withdrawing consent erases all your data from this phone. It cannot be undone. Export first if you want a copy.',
+      'Little Steps can’t work without storing what you enter, so withdrawing consent erases all your data from this phone (and the cloud copy, if sync is on). It cannot be undone. Export first if you want a copy.',
       [
         { text: 'Keep my data', style: 'cancel' },
         {
@@ -29,7 +29,11 @@ export default function PrivacySettings() {
           style: 'destructive',
           onPress: async () => {
             if (appLock && !(await authenticate('Confirm'))) return;
-            await wipe();
+            try {
+              await wipe();
+            } catch (e) {
+              Alert.alert('Couldn’t delete the cloud copy', `${e instanceof Error ? e.message : String(e)}\n\nNothing was deleted. Connect to the internet and try again.`);
+            }
           },
         },
       ]

@@ -9,7 +9,7 @@ export const noticeSummary: { icon: 'phone-portrait' | 'lock-closed' | 'eye-off'
   {
     icon: 'phone-portrait',
     title: 'Stays on this phone',
-    body: 'Everything you enter is saved only on this phone. Nothing is sent anywhere.',
+    body: 'Everything you enter is saved on this phone. Nothing leaves it unless you turn on encrypted partner sync.',
   },
   {
     icon: 'lock-closed',
@@ -38,17 +38,17 @@ export const noticeFull = [
     heading: 'What Little Steps stores',
     body:
       'Only what you type in: a family nickname, your due date, and (as features arrive) things like kick counts, appointments, checklists, vaccine and test dates, and short notes. ' +
-      'Some of this is health information about you and your baby. We never ask for your real name, email, phone number, location, photos, reports or test results.',
+      'Some of this is health information about you and your baby. We never ask for your real name, phone number, location, photos, reports or test results. An email address is asked for only if you turn on backup & partner sync, which has its own short notice.',
   },
   {
     heading: 'Why',
-    body: 'Only to show it back to you, remind you of things you set, and (later, if you turn it on) keep your partner’s phone in sync. Never for advertising, profiling or analytics.',
+    body: 'Only to show it back to you, remind you of things you set, and (if you turn it on) keep your partner’s phone in sync. Never for advertising, profiling or analytics.',
   },
   {
     heading: 'Where it is kept',
     body:
       'In an encrypted database on this phone. The encryption key is held by Android’s secure key store. Phone backups are turned off for this app so your data is not copied elsewhere. ' +
-      'If partner sync is added later, it will be end-to-end encrypted: the server will only ever hold data it cannot read, stored in India.',
+      'If you turn on backup & partner sync, an end-to-end encrypted copy is also kept by Supabase in Mumbai, India. The server only ever holds data it cannot read.',
   },
   {
     heading: 'Your rights',

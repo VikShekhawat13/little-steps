@@ -4,6 +4,7 @@ import { openDatabase } from '@/db/client';
 import { getHousehold } from '@/features/household/repo';
 import { deleteEverything, getCurrentConsent } from '@/features/privacy/repo';
 import { useSettings } from '@/features/settings/store';
+import { useSync } from '@/sync/store';
 
 type BootState = {
   status: 'loading' | 'ready' | 'error';
@@ -14,7 +15,7 @@ type BootState = {
   boot: () => Promise<void>;
   /** Re-reads consent / household after onboarding steps. */
   refreshGate: () => Promise<void>;
-  /** "Delete everything": wipe and start fresh at onboarding. */
+  /** "Delete everything": erase the cloud copy (if synced), wipe the phone and start fresh. Throws if the cloud copy can't be deleted. */
   wipe: () => Promise<void>;
 };
 
@@ -33,6 +34,7 @@ export const useBoot = create<BootState>((set, get) => ({
       set({ encrypted });
       await get().refreshGate();
       set({ status: 'ready' });
+      void useSync.getState().init();
     } catch (e) {
       set({ status: 'error', error: e instanceof Error ? e.message : String(e) });
     }
@@ -44,6 +46,7 @@ export const useBoot = create<BootState>((set, get) => ({
   },
 
   async wipe() {
+    await useSync.getState().eraseCloud();
     await deleteEverything();
     useSettings.getState().resetToDefaults();
     set({ hasConsent: false, hasHousehold: false });

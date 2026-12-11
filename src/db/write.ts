@@ -89,6 +89,76 @@ export async function softDeleteRow(table: SyncedTable, id: string): Promise<voi
   dbEvents.emit(table);
 }
 
+const columnCache = new Map<string, Set<string>>();
+async function tableColumns(table: SyncedTable): Promise<Set<string>> {
+  let cols = columnCache.get(table);
+  if (!cols) {
+    const { db } = getDatabase();
+    const info = await db.getAllAsync<{ name: string }>(`PRAGMA table_info(${table})`);
+    cols = new Set(info.map((c) => c.name));
+    columnCache.set(table, cols);
+  }
+  return cols;
+}
+
+/**
+ * Stores a row that arrived from the other phone (via sync). It only replaces the local
+ * copy when its clock value is newer. Not added to the change log: it came from the server.
+ * Columns this version of the app doesn't know (from a newer app) are ignored.
+ */
+export async function applyRemoteRow(table: SyncedTable, remote: Record<string, unknown>): Promise<boolean> {
+  const { db, clock } = getDatabase();
+  const known = await tableColumns(table);
+  const row: Values = {};
+  for (const [k, v] of Object.entries(remote)) {
+    if (!known.has(k)) continue;
+    row[k] = v === undefined ? null : (v as Value);
+  }
+  if (typeof row.id !== 'string' || typeof row.hlc !== 'string') return false;
+  const cols = Object.keys(row);
+  assertIdents(cols);
+  const applied = await serial(async () => {
+    const local = await db.getFirstAsync<{ hlc: string }>(`SELECT hlc FROM ${table} WHERE id = ?`, [row.id]);
+    if (local && local.hlc >= (row.hlc as string)) return false;
+    await db.runAsync(
+      `INSERT INTO ${table} (${cols.join(', ')}) VALUES (${cols.map(() => '?').join(', ')})
+       ON CONFLICT(id) DO UPDATE SET ${cols.filter((c) => c !== 'id').map((c) => `${c} = excluded.${c}`).join(', ')}`,
+      cols.map((k) => row[k])
+    );
+    return true;
+  });
+  clock.receive(row.hlc as string);
+  return applied;
+}
+
+/** Queues every synced row for upload (first sync, or after joining a family). */
+export async function enqueueAllRows(): Promise<void> {
+  const { db } = getDatabase();
+  await serial(() =>
+    db.withTransactionAsync(async () => {
+      for (const table of SYNCED_TABLES) {
+        await db.runAsync(
+          `INSERT INTO change_log (table_name, row_id, op, hlc, payload_json)
+           SELECT ?, id, CASE WHEN deleted_at IS NULL THEN 'upsert' ELSE 'delete' END, hlc, '{}' FROM ${table}`,
+          [table]
+        );
+      }
+    })
+  );
+}
+
+/** Removes all family data on this phone (not settings or consent). Used before joining or restoring a family. */
+export async function clearSyncedData(): Promise<void> {
+  const { db } = getDatabase();
+  await serial(() =>
+    db.withTransactionAsync(async () => {
+      for (const table of SYNCED_TABLES) await db.runAsync(`DELETE FROM ${table}`);
+      await db.runAsync('DELETE FROM change_log');
+    })
+  );
+  dbEvents.emit(...SYNCED_TABLES);
+}
+
 async function logChange(table: string, rowId: string, op: 'upsert' | 'delete', hlc: string, payload: Values) {
   const { db } = getDatabase();
   await db.runAsync(

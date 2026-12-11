@@ -66,3 +66,29 @@ export async function deleteEverything(): Promise<void> {
   }
   await destroyDatabase();
 }
+
+/** Separate consent for optional backup & partner sync. */
+export async function getSyncConsent(version: string): Promise<ConsentRecord | null> {
+  const { db } = getDatabase();
+  return db.getFirstAsync<ConsentRecord>(
+    'SELECT * FROM consent_record WHERE withdrawn_at IS NULL AND notice_version = ? ORDER BY granted_at DESC LIMIT 1',
+    [version]
+  );
+}
+
+export async function grantSyncConsent(version: string): Promise<void> {
+  const { db } = getDatabase();
+  await db.runAsync('INSERT INTO consent_record (id, notice_version, granted_at) VALUES (?, ?, ?)', [
+    uuidv7(),
+    version,
+    new Date().toISOString(),
+  ]);
+}
+
+export async function withdrawSyncConsent(version: string): Promise<void> {
+  const { db } = getDatabase();
+  await db.runAsync('UPDATE consent_record SET withdrawn_at = ? WHERE notice_version = ? AND withdrawn_at IS NULL', [
+    new Date().toISOString(),
+    version,
+  ]);
+}
