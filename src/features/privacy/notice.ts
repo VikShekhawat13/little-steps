@@ -1,0 +1,70 @@
+/**
+ * The privacy notice shown at first launch and in More → Privacy.
+ * Bump NOTICE_VERSION whenever the meaning changes; users are asked to agree again.
+ * Keep in step with docs/PRIVACY.md.
+ */
+export const NOTICE_VERSION = '2026-12-11';
+
+export const noticeSummary: { icon: 'phone-portrait' | 'lock-closed' | 'eye-off' | 'trash' | 'download'; title: string; body: string }[] = [
+  {
+    icon: 'phone-portrait',
+    title: 'Stays on this phone',
+    body: 'Everything you enter is saved only on this phone. Nothing is sent anywhere.',
+  },
+  {
+    icon: 'lock-closed',
+    title: 'Encrypted',
+    body: 'Your data is stored encrypted. You can also lock the app with your fingerprint or PIN.',
+  },
+  {
+    icon: 'eye-off',
+    title: 'No tracking, no ads',
+    body: 'No analytics, no advertising and no third parties. We never see your data.',
+  },
+  {
+    icon: 'download',
+    title: 'Yours to take',
+    body: 'Export a copy of everything at any time from More → Export my data.',
+  },
+  {
+    icon: 'trash',
+    title: 'Yours to delete',
+    body: 'Delete everything, instantly and permanently, from More → Delete everything.',
+  },
+];
+
+export const noticeFull = [
+  {
+    heading: 'What Little Steps stores',
+    body:
+      'Only what you type in: a family nickname, your due date, and (as features arrive) things like kick counts, appointments, checklists, vaccine and test dates, and short notes. ' +
+      'Some of this is health information about you and your baby. We never ask for your real name, email, phone number, location, photos, reports or test results.',
+  },
+  {
+    heading: 'Why',
+    body: 'Only to show it back to you, remind you of things you set, and (later, if you turn it on) keep your partner’s phone in sync. Never for advertising, profiling or analytics.',
+  },
+  {
+    heading: 'Where it is kept',
+    body:
+      'In an encrypted database on this phone. The encryption key is held by Android’s secure key store. Phone backups are turned off for this app so your data is not copied elsewhere. ' +
+      'If partner sync is added later, it will be end-to-end encrypted: the server will only ever hold data it cannot read, stored in India.',
+  },
+  {
+    heading: 'Your rights',
+    body:
+      'You can see, correct, export and delete all of your data at any time from inside the app. You can withdraw this consent at any time from More → Privacy; the app will then offer to delete everything.',
+  },
+  {
+    heading: 'About your baby’s information',
+    body: 'As the parent, you decide what to record about your child. It is never used for tracking, behavioural monitoring or advertising.',
+  },
+  {
+    heading: 'Not medical advice',
+    body: 'Little Steps is a personal tracker. It does not diagnose, interpret or advise. Always follow the guidance of your doctor or midwife.',
+  },
+  {
+    heading: 'Laws we follow',
+    body: 'Designed to meet India’s Digital Personal Data Protection Act 2023 and the EU/UK GDPR, including the rules for health data and children’s data.',
+  },
+];

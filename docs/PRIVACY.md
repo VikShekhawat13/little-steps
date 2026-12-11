@@ -1,0 +1,153 @@
+# Little Steps — Privacy & Data Governance
+
+Status: **design record, v1 (personal use)** · Last updated: 2026-12-11
+
+This document records how Little Steps stores and processes personal data, and how that maps
+to the laws it is designed to meet. It is the accountability record required by GDPR Art. 5(2)
+and Art. 30 and supports DPDPA obligations. Architecture: see [ARCHITECTURE.md](ARCHITECTURE.md).
+
+> Not legal advice. Before any public release, have the privacy notice, consent flow and this
+> document reviewed by a qualified privacy lawyer.
+
+---
+
+## 1. Regulatory alignment
+
+| Law / standard | Regulator | Applies when | Status |
+|---|---|---|---|
+| **Digital Personal Data Protection Act 2023 + DPDP Rules 2025** (India) | Data Protection Board of India | Public release in India. Personal/domestic use is exempt (s.3(c)(i)) | Designed to comply |
+| **IT Act 2000 s.43A + SPDI Rules 2011** (India) | — (being replaced by DPDPA) | Public release in India during transition | Designed to comply (health data treated as sensitive) |
+| **GDPR / UK GDPR** | EU supervisory authorities / UK ICO | Public release to EU/UK users. Household use is exempt (Art. 2(2)(c)) | Designed to comply (health = special category, Art. 9) |
+| **Medical Device Rules 2017** (India), EU MDR, US FDA | CDSCO / EU notified bodies / FDA | Only if software diagnoses or advises | **Out of scope by design**: record-only, no interpretation |
+| HIPAA (US) | HHS | Covered entities only | **Does not apply** (not a provider/insurer) |
+| FTC Health Breach Notification Rule (US) | FTC | US release while holding readable health data | Low exposure: server holds ciphertext only |
+| Washington My Health My Data Act (US) | WA Attorney General | US release | Revisit before any US release |
+| **OWASP MASVS L1** | — (security standard) | Always | Self-assessed before each release |
+
+There is **no official certification for DPDPA or GDPR compliance** that this app needs or can
+obtain. Optional later: Google Play independent security review (MASVS-based).
+
+---
+
+## 2. Roles
+
+| Role | Who |
+|---|---|
+| Data principal / data subject | The parents using the app; the baby (data entered by a parent) |
+| Data fiduciary / controller | The app publisher (personal use: the household itself) |
+| Processor (M2 only) | Supabase Inc., under its Data Processing Agreement; region **ap-south-1 (Mumbai)** |
+| Others | None. No analytics, ads, crash reporting or other third parties |
+
+---
+
+## 3. Data inventory
+
+Every field the app stores. Nothing else is collected.
+
+| Data | Example | Category | Where | Purpose |
+|---|---|---|---|---|
+| Household nickname | "Our family" | Personal | Phone (+ encrypted on server in M2) | Display |
+| Due date / LMP date | 2030-06-15 | **Health** | Same | Pregnancy week, schedule dates |
+| Child nickname, birth date | "Baby", 2030-06-12 | Personal (child) | Same | Baby's age, vaccine dates |
+| Kick sessions & movement events | 10 movements, 21:05, strong | **Health** | Same | Kick history and trends |
+| Contractions | start/end times | **Health** | Same | Timer display |
+| Appointments & questions | "Scan, 10:30, City Hospital" | **Health** (context) | Same | Calendar and reminders |
+| Checklists & items | "Pack baby clothes" | Personal | Same | Checklists |
+| Vaccine/test schedule items | "Td — done 2026-11-02" | **Health** | Same | Tracking schedules |
+| Feed / nappy / sleep / medicine logs | "Left, 15 min" | **Health** (child) | Same | After-birth tracking |
+| Mood journal | mood 3, short note | **Health** | Same | Personal journal |
+| Short notes (≤ 280 chars) | free text | May contain health data | Same | User context |
+| Consent record | notice v1, granted 2026-12-11 | Accountability | Phone only | Proof of consent |
+| App settings | lock on, theme | Technical | Phone only | Preferences |
+| Device id, anonymous auth id (M2) | random UUID | Technical identifier | Phone + server | Sync routing |
+
+**Never collected:** real names, email, phone number, location, contacts, photos, documents,
+reports, scans, lab results, device advertising ID, usage analytics.
+
+---
+
+## 4. Principles → implementation
+
+| Principle (GDPR Art. 5 / DPDPA) | Implementation |
+|---|---|
+| Lawfulness, consent (GDPR Art. 6(1)(a), 9(2)(a); DPDPA s.6) | First-launch notice in plain language; explicit opt-in for health data; stored in `consent_record` with notice version; withdrawal in Settings stops processing and offers deletion |
+| Notice (DPDPA s.5) | Itemised notice: what is stored, why, where, rights, contact. Viewable any time in Settings |
+| Purpose limitation | Data used only to show it back to the household and sync between its phones |
+| Data minimisation | Inventory above; nicknames only; 280-char notes with a hint to avoid medical detail; no attachments |
+| Accuracy | Everything is editable |
+| Storage limitation | Data kept until the user deletes it. Server change log compacted; soft-deleted rows purged after sync confirms; household deletion removes all server rows |
+| Integrity & confidentiality (GDPR Art. 32; DPDPA s.8(5)) | SQLCipher DB, keys in Android Keystore, end-to-end encryption for sync, optional app lock, `allowBackup: false`, no third-party SDKs |
+| Privacy by design and default (GDPR Art. 25) | Offline by default; sync is opt-in; most protective settings are default |
+| Children (GDPR Art. 8; DPDPA s.9) | Parent is the user and consents for the child; no tracking, behavioural monitoring or targeted ads, ever |
+| Accountability (GDPR Art. 5(2), 30) | This document, kept current with every schema change |
+
+---
+
+## 5. User rights
+
+| Right | How |
+|---|---|
+| Access & portability (GDPR Art. 15, 20; DPDPA s.11) | Settings → **Export all data** (readable JSON) |
+| Correction (GDPR Art. 16; DPDPA s.12) | Edit any record in place |
+| Erasure (GDPR Art. 17; DPDPA s.12) | Settings → **Delete everything** (phone + server in M2) |
+| Withdraw consent (GDPR Art. 7(3); DPDPA s.6(4)) | Settings → withdraw; app stops and offers deletion |
+| Grievance (DPDPA s.13) | Contact address in the privacy notice (needed before public release) |
+| Nomination (DPDPA s.14) | Partner pairing (M2) gives the other parent full access; formal process before public release |
+
+---
+
+## 6. Cross-border transfer and residency
+
+- v1: data never leaves the phone.
+- M2: encrypted data stored in Supabase **Mumbai (ap-south-1)**. The server cannot read it.
+- EU users (future): separate EU-region project; Supabase DPA with Standard Contractual Clauses.
+
+---
+
+## 7. Security incident plan
+
+1. **Detect:** Supabase dashboard alerts; user reports.
+2. **Contain:** rotate Supabase keys, disable affected accounts.
+3. **Assess:** server data is ciphertext only; check whether any household key could be exposed.
+4. **Notify:**
+   - DPDPA: inform the Data Protection Board and affected users, as the DPDP Rules require
+     (initial report without delay, detailed report within 72 hours).
+   - GDPR: supervisory authority within 72 hours unless unlikely to cause risk (Art. 33).
+     Individuals need not be notified if the data was unreadable to the attacker (Art. 34(3)(a)).
+5. **Record:** log the incident here, even if no notification was needed.
+
+---
+
+## 8. Data protection impact assessment (summary)
+
+| Risk | Likelihood | Mitigation | Remaining |
+|---|---|---|---|
+| Lost/stolen phone | Medium | SQLCipher, Keystore, optional app lock | Low |
+| Server breach (M2) | Low | End-to-end encryption, ciphertext only | Very low |
+| Both phones lost | Low | Recovery code + JSON export | Low |
+| Medical misinterpretation | Medium | No interpretation, fixed advice line, sourced templates | Low |
+| Sensitive text in notes | Medium | 280-char cap + hint; covered by encryption | Low |
+| Third-party SDK leakage | — | None included | None |
+
+Full DPIA to be completed before any public release (GDPR Art. 35).
+
+---
+
+## 9. Pre-release checklist (later, not needed for personal use)
+
+- [ ] Lawyer review of notice, consent flow and this document
+- [ ] Public privacy policy URL and grievance contact
+- [ ] Google Play Data safety form and Health apps declaration
+- [ ] Medical disclaimer in app and store listing
+- [ ] Clinician review of all bundled templates
+- [ ] OWASP MASVS L1 self-assessment recorded
+- [ ] Full DPIA
+- [ ] Decide release countries (limits which laws apply)
+
+---
+
+## 10. Change log
+
+| Date | Change |
+|---|---|
+| 2026-12-11 | Initial version: v1 personal-use design, no attachments, no task assignment, Supabase E2EE sync planned |

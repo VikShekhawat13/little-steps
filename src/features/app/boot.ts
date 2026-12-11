@@ -1,0 +1,52 @@
+import { create } from 'zustand';
+
+import { openDatabase } from '@/db/client';
+import { getHousehold } from '@/features/household/repo';
+import { deleteEverything, getCurrentConsent } from '@/features/privacy/repo';
+import { useSettings } from '@/features/settings/store';
+
+type BootState = {
+  status: 'loading' | 'ready' | 'error';
+  error: string | null;
+  encrypted: boolean;
+  hasConsent: boolean;
+  hasHousehold: boolean;
+  boot: () => Promise<void>;
+  /** Re-reads consent / household after onboarding steps. */
+  refreshGate: () => Promise<void>;
+  /** "Delete everything": wipe and start fresh at onboarding. */
+  wipe: () => Promise<void>;
+};
+
+export const useBoot = create<BootState>((set, get) => ({
+  status: 'loading',
+  error: null,
+  encrypted: false,
+  hasConsent: false,
+  hasHousehold: false,
+
+  async boot() {
+    set({ status: 'loading', error: null });
+    try {
+      const { encrypted } = await openDatabase();
+      await useSettings.getState().load();
+      set({ encrypted });
+      await get().refreshGate();
+      set({ status: 'ready' });
+    } catch (e) {
+      set({ status: 'error', error: e instanceof Error ? e.message : String(e) });
+    }
+  },
+
+  async refreshGate() {
+    const [consent, household] = await Promise.all([getCurrentConsent(), getHousehold()]);
+    set({ hasConsent: consent != null, hasHousehold: household != null });
+  },
+
+  async wipe() {
+    await deleteEverything();
+    useSettings.getState().resetToDefaults();
+    set({ hasConsent: false, hasHousehold: false });
+    await get().boot();
+  },
+}));

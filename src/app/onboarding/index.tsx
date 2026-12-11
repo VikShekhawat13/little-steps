@@ -1,0 +1,115 @@
+import { Ionicons } from '@expo/vector-icons';
+import { LinearGradient } from 'expo-linear-gradient';
+import { Redirect, router } from 'expo-router';
+import { useEffect, useState } from 'react';
+import { Animated, StyleSheet, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
+import { Button, Text } from '@/components/ui';
+import { useBoot } from '@/features/app/boot';
+import { radius, space } from '@/theme/tokens';
+import { useTheme } from '@/theme/useTheme';
+
+const highlights: { icon: keyof typeof Ionicons.glyphMap; text: string }[] = [
+  { icon: 'footsteps', text: 'Count kicks and time contractions' },
+  { icon: 'calendar', text: 'Doctor visits, vaccines and tests' },
+  { icon: 'checkbox', text: 'Checklists for the big day and after' },
+  { icon: 'lock-closed', text: 'Private, encrypted, works offline' },
+];
+
+export default function Welcome() {
+  const { c } = useTheme();
+  const insets = useSafeAreaInsets();
+  const hasConsent = useBoot((s) => s.hasConsent);
+  const [rise] = useState(() => new Animated.Value(0));
+
+  useEffect(() => {
+    Animated.spring(rise, { toValue: 1, useNativeDriver: true, friction: 7 }).start();
+  }, [rise]);
+
+  if (hasConsent) return <Redirect href="/onboarding/family" />;
+
+  return (
+    <LinearGradient colors={c.gradient} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.fill}>
+      <View style={[styles.bubble, { width: 260, height: 260, top: -60, right: -80 }]} />
+      <View style={[styles.bubble, { width: 140, height: 140, top: 220, left: -50 }]} />
+
+      <Animated.View
+        style={[
+          styles.content,
+          {
+            paddingTop: insets.top + space.xxl * 2,
+            opacity: rise,
+            transform: [{ translateY: rise.interpolate({ inputRange: [0, 1], outputRange: [30, 0] }) }],
+          },
+        ]}
+      >
+        <View style={styles.logo}>
+          <Ionicons name="heart" size={44} color="#FFFFFF" />
+        </View>
+        <Text variant="display" tone="onPrimary">
+          Little Steps
+        </Text>
+        <Text variant="heading" tone="onPrimary" style={styles.tagline}>
+          Your calm, private companion for pregnancy and the first months with baby.
+        </Text>
+
+        <View style={styles.list}>
+          {highlights.map((h) => (
+            <View key={h.text} style={styles.item}>
+              <View style={styles.itemIcon}>
+                <Ionicons name={h.icon} size={18} color="#FFFFFF" />
+              </View>
+              <Text variant="bodyStrong" tone="onPrimary" style={styles.flex}>
+                {h.text}
+              </Text>
+            </View>
+          ))}
+        </View>
+      </Animated.View>
+
+      <View style={[styles.footer, { paddingBottom: insets.bottom + space.xl }]}>
+        <Button
+          label="Let’s get started"
+          icon="arrow-forward"
+          variant="secondary"
+          onPress={() => router.push('/onboarding/privacy')}
+          style={styles.cta}
+        />
+        <Text variant="small" tone="onPrimary" align="center" style={styles.note}>
+          Takes about a minute. No sign-up, no email.
+        </Text>
+      </View>
+    </LinearGradient>
+  );
+}
+
+const styles = StyleSheet.create({
+  fill: { flex: 1 },
+  flex: { flex: 1 },
+  bubble: { position: 'absolute', borderRadius: 999, backgroundColor: 'rgba(255,255,255,0.12)' },
+  content: { flex: 1, paddingHorizontal: space.xl, gap: space.md },
+  logo: {
+    width: 80,
+    height: 80,
+    borderRadius: radius.lg,
+    backgroundColor: 'rgba(255,255,255,0.22)',
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: space.md,
+  },
+  tagline: { opacity: 0.95 },
+  list: { marginTop: space.xl, gap: space.md },
+  item: { flexDirection: 'row', alignItems: 'center', gap: space.md },
+  itemIcon: {
+    width: 36,
+    height: 36,
+    borderRadius: 12,
+    backgroundColor: 'rgba(255,255,255,0.2)',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  footer: { paddingHorizontal: space.xl, gap: space.md },
+  cta: { backgroundColor: '#FFFFFF', borderColor: '#FFFFFF' },
+  note: { opacity: 0.85 },
+});

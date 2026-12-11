@@ -1,0 +1,175 @@
+import { Ionicons } from '@expo/vector-icons';
+import { router } from 'expo-router';
+import { StyleSheet, View } from 'react-native';
+
+import { CoachTarget, useTour } from '@/components/coachmarks/Coachmarks';
+import { Card, Hero, ProgressRing, Screen, showToast, Text } from '@/components/ui';
+import { useBoot } from '@/features/app/boot';
+import { pregnancyProgress } from '@/features/household/pregnancy';
+import { useHousehold } from '@/features/household/repo';
+import { formatDate, greeting, today } from '@/lib/dates';
+import { radius, space } from '@/theme/tokens';
+import { useTheme } from '@/theme/useTheme';
+
+type IconName = keyof typeof Ionicons.glyphMap;
+
+const quickActions: { icon: IconName; label: string; tone: 'primary' | 'secondary' | 'accent' | 'warning' }[] = [
+  { icon: 'footsteps', label: 'Count kicks', tone: 'primary' },
+  { icon: 'timer', label: 'Time contractions', tone: 'secondary' },
+  { icon: 'medkit', label: 'Add a visit', tone: 'accent' },
+  { icon: 'bag-handle', label: 'Hospital bag', tone: 'warning' },
+];
+
+export default function Today() {
+  const { c } = useTheme();
+  const { data } = useHousehold();
+  const encrypted = useBoot((s) => s.encrypted);
+
+  useTour('today', [
+    {
+      target: 'today.progress',
+      icon: 'heart',
+      title: 'Your pregnancy at a glance',
+      body: 'The ring fills up as the weeks go by. It shows how far along you are and how many days are left. Change the due date any time in More.',
+    },
+    {
+      target: 'today.actions',
+      icon: 'flash',
+      title: 'Shortcuts for busy moments',
+      body: 'One tap to count kicks, time contractions, add a doctor visit or open your hospital bag list. These switch on in the next update.',
+    },
+    {
+      target: 'today.privacy',
+      icon: 'lock-closed',
+      title: 'Private by design',
+      body: 'Everything stays encrypted on this phone. Tap here any time to see exactly what is stored.',
+    },
+    {
+      icon: 'apps',
+      title: 'Find your way around',
+      body: 'Use the tabs at the bottom: Kicks, Calendar, Lists and More. Look for the “?” buttons when you want a quick explanation.',
+    },
+  ], data?.pregnancy != null);
+
+  const pregnancy = data?.pregnancy;
+  const nickname = data?.household?.nickname ?? '';
+  const p = pregnancy ? pregnancyProgress(pregnancy.due_date, today()) : null;
+  const pastDue = p != null && p.daysToGo < 0;
+
+  return (
+    <Screen
+      header={
+        <Hero>
+          <Text variant="bodyStrong" tone="onPrimary" style={styles.dim}>
+            {greeting()}
+            {nickname ? `, ${nickname}` : ''} 👋
+          </Text>
+          <Text variant="display" tone="onPrimary">
+            {p ? (pastDue ? 'Any day now!' : `Week ${p.weeks}`) : ' '}
+          </Text>
+          {p && !pastDue ? (
+            <Text variant="bodyStrong" tone="onPrimary" style={styles.dim}>
+              {p.days > 0 ? `and ${p.days} day${p.days > 1 ? 's' : ''} · ` : ''}Trimester {p.trimester}
+            </Text>
+          ) : null}
+        </Hero>
+      }
+    >
+      {p && pregnancy ? (
+        <CoachTarget id="today.progress" style={styles.overlap}>
+          <Card style={styles.progressCard} onPress={() => router.push('/settings/family')} accessibilityLabel="Pregnancy progress. Tap to edit due date.">
+            <ProgressRing size={124} stroke={12} progress={p.fraction} trackColor={c.surfaceAlt} colors={[c.gradient[0], c.gradient[2]]}>
+              <Text variant="title">{Math.round(p.fraction * 100)}%</Text>
+              <Text variant="small" tone="muted">
+                of the way
+              </Text>
+            </ProgressRing>
+            <View style={styles.stats}>
+              <Stat value={pastDue ? `${-p.daysToGo}` : `${p.daysToGo}`} label={pastDue ? 'days past due' : 'days to go'} />
+              <Stat value={formatDate(pregnancy.due_date, { year: false })} label="due date" />
+              {!pastDue ? <Stat value={formatDate(p.nextWeekStarts, { year: false })} label={`week ${p.weeks + 1} starts`} /> : null}
+            </View>
+          </Card>
+        </CoachTarget>
+      ) : null}
+
+      <View style={styles.sectionHead}>
+        <Text variant="heading">Quick actions</Text>
+      </View>
+      <CoachTarget id="today.actions" style={styles.grid}>
+        {quickActions.map((a) => {
+          const [bg, fg] = {
+            primary: [c.primarySoft, c.primary],
+            secondary: [c.secondarySoft, c.secondary],
+            accent: [c.accentSoft, c.accent],
+            warning: [c.surfaceAlt, c.warning],
+          }[a.tone];
+          return (
+            <Card
+              key={a.label}
+              style={styles.action}
+              accessibilityLabel={`${a.label}, coming in the next update`}
+              onPress={() => showToast(`${a.label} arrives in the next update`, 'time')}
+            >
+              <View style={[styles.actionIcon, { backgroundColor: bg }]}>
+                <Ionicons name={a.icon} size={24} color={fg} />
+              </View>
+              <Text variant="bodyStrong">{a.label}</Text>
+              <Text variant="label" tone="muted">
+                SOON
+              </Text>
+            </Card>
+          );
+        })}
+      </CoachTarget>
+
+      <Text variant="heading">Coming up</Text>
+      <Card style={styles.empty}>
+        <Ionicons name="sunny" size={28} color={c.warning} />
+        <View style={styles.flex}>
+          <Text variant="bodyStrong">Nothing planned yet</Text>
+          <Text variant="small" tone="muted">
+            Your doctor visits, vaccines and checklist items will appear here so you always know what’s next.
+          </Text>
+        </View>
+      </Card>
+
+      <CoachTarget id="today.privacy">
+        <Card tone="accent" style={styles.privacy} onPress={() => router.push('/settings/privacy')} accessibilityLabel="Privacy details">
+          <Ionicons name={encrypted ? 'shield-checkmark' : 'warning'} size={22} color={encrypted ? c.accent : c.warning} />
+          <Text variant="small" style={styles.flex}>
+            {encrypted
+              ? 'Private and encrypted on this phone. No ads, no tracking.'
+              : 'Development mode: data on this phone is not encrypted.'}
+          </Text>
+          <Ionicons name="chevron-forward" size={18} color={c.textMuted} />
+        </Card>
+      </CoachTarget>
+    </Screen>
+  );
+}
+
+function Stat({ value, label }: { value: string; label: string }) {
+  return (
+    <View>
+      <Text variant="heading">{value}</Text>
+      <Text variant="small" tone="muted">
+        {label}
+      </Text>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  dim: { opacity: 0.92 },
+  overlap: { marginTop: -space.xxl - space.md },
+  progressCard: { flexDirection: 'row', alignItems: 'center', gap: space.xl },
+  stats: { flex: 1, gap: space.md },
+  sectionHead: { flexDirection: 'row', alignItems: 'center', marginBottom: -space.sm },
+  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: space.md },
+  action: { width: '47.5%', gap: space.sm, padding: space.lg },
+  actionIcon: { width: 48, height: 48, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center' },
+  empty: { flexDirection: 'row', gap: space.md, alignItems: 'center' },
+  privacy: { flexDirection: 'row', alignItems: 'center', gap: space.md, paddingVertical: space.md },
+  flex: { flex: 1 },
+});

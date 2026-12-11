@@ -1,0 +1,99 @@
+import { useState } from 'react';
+import { Alert, StyleSheet, View } from 'react-native';
+
+import { StepDots } from '@/components/StepDots';
+import { Button, Card, ListRow, Screen, Text } from '@/components/ui';
+import { useBoot } from '@/features/app/boot';
+import { useOnboardingDraft } from '@/features/app/onboardingDraft';
+import { dueDateFromLmp } from '@/features/household/pregnancy';
+import { createHousehold } from '@/features/household/repo';
+import { authenticate, canUseAppLock } from '@/features/lock/lock';
+import { useSettings } from '@/features/settings/store';
+import { haptic } from '@/lib/haptics';
+import { requestReminderPermission, scheduleWeeklyNotes } from '@/lib/notifications';
+import { space } from '@/theme/tokens';
+
+export default function FinishStep() {
+  const draft = useOnboardingDraft();
+  const setSetting = useSettings((s) => s.set);
+  const refreshGate = useBoot((s) => s.refreshGate);
+  const [reminders, setReminders] = useState(true);
+  const [lock, setLock] = useState(false);
+  const [saving, setSaving] = useState(false);
+
+  const toggleLock = async (on: boolean) => {
+    if (!on) return setLock(false);
+    if (!(await canUseAppLock())) {
+      Alert.alert(
+        'Set a screen lock first',
+        'To use app lock, add a fingerprint, face unlock or PIN in your phone’s Settings → Security. You can turn app lock on later from More.'
+      );
+      return;
+    }
+    if (await authenticate('Confirm it’s you')) setLock(true);
+  };
+
+  const start = async () => {
+    setSaving(true);
+    try {
+      const dueDate = draft.dateMode === 'due' ? draft.dueDate! : dueDateFromLmp(draft.lmpDate!);
+      await createHousehold({
+        nickname: draft.nickname,
+        dueDate,
+        lmpDate: draft.dateMode === 'lmp' ? draft.lmpDate : null,
+      });
+      let remindersOn = false;
+      if (reminders) {
+        remindersOn = await requestReminderPermission();
+        if (remindersOn) await scheduleWeeklyNotes(dueDate);
+      }
+      await setSetting('remindersEnabled', remindersOn);
+      await setSetting('appLock', lock);
+      haptic.success();
+      await refreshGate(); // switches the app to the main tabs
+    } catch (e) {
+      setSaving(false);
+      Alert.alert('Could not save', e instanceof Error ? e.message : String(e));
+    }
+  };
+
+  return (
+    <Screen footer={<Button label="Start using Little Steps" icon="heart" loading={saving} onPress={start} />}>
+      <StepDots step={3} total={3} />
+      <View style={styles.head}>
+        <Text variant="title">Almost there</Text>
+        <Text tone="muted">Two optional extras. You can change both later in More.</Text>
+      </View>
+
+      <Card style={styles.card}>
+        <ListRow
+          icon="notifications"
+          title="Gentle reminders"
+          subtitle="A note when each new week begins, and later for appointments and vaccines."
+          toggle={{ value: reminders, onChange: setReminders }}
+        />
+      </Card>
+      <Card style={styles.card}>
+        <ListRow
+          icon="finger-print"
+          iconTone="secondary"
+          title="App lock"
+          subtitle="Ask for your fingerprint, face or PIN when opening the app."
+          toggle={{ value: lock, onChange: (v) => void toggleLock(v) }}
+        />
+      </Card>
+
+      <Card tone="accent">
+        <Text variant="bodyStrong">A friendly reminder</Text>
+        <Text variant="small" tone="muted">
+          Little Steps helps you keep track. It doesn’t give medical advice, so always follow your doctor or midwife.
+        </Text>
+      </Card>
+    </Screen>
+  );
+}
+
+const styles = StyleSheet.create({
+  head: { gap: space.sm },
+  card: { padding: space.xs },
+});

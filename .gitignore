@@ -39,3 +39,15 @@ yarn-error.*
 # generated native folders
 /ios
 /android
+
+# secrets — never commit (Supabase service keys, tokens, etc.)
+.env
+.env.*
+!.env.example
+*.keystore
+credentials.json
+google-services.json
+service-account*.json
+
+# local Claude Code settings
+.claude/settings.local.json

@@ -1,0 +1,74 @@
+import { create } from 'zustand';
+
+import { getDatabase } from '@/db/client';
+
+export type ThemePref = 'system' | 'light' | 'dark';
+
+export type SettingsValues = {
+  theme: ThemePref;
+  appLock: boolean;
+  /** Seconds in background before the app locks again. */
+  lockAfterSec: number;
+  remindersEnabled: boolean;
+  seenTips: string[];
+};
+
+const defaults: SettingsValues = {
+  theme: 'system',
+  appLock: false,
+  lockAfterSec: 30,
+  remindersEnabled: false,
+  seenTips: [],
+};
+
+type SettingsStore = SettingsValues & {
+  load: () => Promise<void>;
+  set: <K extends keyof SettingsValues>(key: K, value: SettingsValues[K]) => Promise<void>;
+  markTipSeen: (tourId: string) => Promise<void>;
+  resetTips: () => Promise<void>;
+  resetToDefaults: () => void;
+};
+
+/** Phone-only preferences (not synced). Stored in the encrypted database's app_setting table. */
+export const useSettings = create<SettingsStore>((setState, getState) => ({
+  ...defaults,
+
+  async load() {
+    const { db } = getDatabase();
+    const rows = await db.getAllAsync<{ key: string; value: string }>('SELECT key, value FROM app_setting');
+    const loaded: Partial<SettingsValues> = {};
+    for (const r of rows) {
+      if (r.key in defaults) {
+        try {
+          (loaded as Record<string, unknown>)[r.key] = JSON.parse(r.value);
+        } catch {
+          // ignore a corrupt value; the default is used
+        }
+      }
+    }
+    setState({ ...defaults, ...loaded });
+  },
+
+  async set(key, value) {
+    setState({ [key]: value } as Partial<SettingsValues>);
+    const { db } = getDatabase();
+    await db.runAsync(
+      'INSERT INTO app_setting (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value',
+      [key, JSON.stringify(value)]
+    );
+  },
+
+  async markTipSeen(tourId) {
+    const seen = getState().seenTips;
+    if (seen.includes(tourId)) return;
+    await getState().set('seenTips', [...seen, tourId]);
+  },
+
+  async resetTips() {
+    await getState().set('seenTips', []);
+  },
+
+  resetToDefaults() {
+    setState(defaults);
+  },
+}));

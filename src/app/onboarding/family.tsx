@@ -1,0 +1,114 @@
+import { Ionicons } from '@expo/vector-icons';
+import { router } from 'expo-router';
+import { StyleSheet, View } from 'react-native';
+
+import { HelpTip } from '@/components/coachmarks/Coachmarks';
+import { StepDots } from '@/components/StepDots';
+import { Button, Card, DateField, Screen, Segmented, Text, TextField } from '@/components/ui';
+import { useOnboardingDraft } from '@/features/app/onboardingDraft';
+import { dueDateBounds, dueDateFromLmp, pregnancyProgress } from '@/features/household/pregnancy';
+import { addDays, formatDate, today } from '@/lib/dates';
+import { space } from '@/theme/tokens';
+import { useTheme } from '@/theme/useTheme';
+
+export default function FamilyStep() {
+  const { c } = useTheme();
+  const { nickname, dateMode, dueDate, lmpDate, update } = useOnboardingDraft();
+  const now = today();
+  const bounds = dueDateBounds(now);
+
+  const effectiveDue = dateMode === 'due' ? dueDate : lmpDate ? dueDateFromLmp(lmpDate) : null;
+  const progress = effectiveDue ? pregnancyProgress(effectiveDue, now) : null;
+  const canContinue = nickname.trim().length > 0 && effectiveDue != null;
+
+  return (
+    <Screen
+      footer={
+        <Button
+          label="Continue"
+          icon="arrow-forward"
+          disabled={!canContinue}
+          onPress={() => router.push('/onboarding/finish')}
+        />
+      }
+    >
+      <StepDots step={2} total={3} />
+      <View style={styles.head}>
+        <Text variant="title">Tell us a little</Text>
+        <Text tone="muted">Just two things, so we can keep track of the weeks for you.</Text>
+      </View>
+
+      <TextField
+        label="What should we call you?"
+        placeholder="e.g. Mom & Dad, Team Bump"
+        value={nickname}
+        onChangeText={(t) => update({ nickname: t })}
+        maxLength={40}
+        autoCapitalize="words"
+        returnKeyType="done"
+        hint="A nickname is perfect. It never leaves this phone."
+      />
+
+      <View style={styles.labelRow}>
+        <Text variant="bodyStrong" style={styles.flex}>
+          When is baby due?
+        </Text>
+        <HelpTip
+          id="due-date"
+          title="Not sure of the due date?"
+          body="Your doctor usually gives it after the first scan. If you don’t have it, choose “First day of last period” and we’ll work it out (40 weeks from that day). You can change it any time in More."
+        />
+      </View>
+      <Segmented
+        accessibilityLabel="How do you want to enter the date?"
+        value={dateMode}
+        onChange={(v) => update({ dateMode: v })}
+        options={[
+          { value: 'due', label: 'I know the due date' },
+          { value: 'lmp', label: 'Last period date' },
+        ]}
+      />
+      {dateMode === 'due' ? (
+        <DateField
+          label="Due date"
+          value={dueDate}
+          onChange={(d) => update({ dueDate: d })}
+          minimumDate={bounds.min}
+          maximumDate={bounds.max}
+        />
+      ) : (
+        <DateField
+          label="First day of your last period"
+          value={lmpDate}
+          onChange={(d) => update({ lmpDate: d })}
+          minimumDate={addDays(bounds.min, -280)}
+          maximumDate={now}
+        />
+      )}
+
+      {progress && effectiveDue ? (
+        <Card tone="secondary" style={styles.preview}>
+          <Ionicons name="sparkles" size={22} color={c.secondary} />
+          <View style={styles.flex}>
+            <Text variant="bodyStrong">
+              {progress.daysToGo >= 0
+                ? `You’re ${progress.weeks} weeks${progress.days ? ` ${progress.days} days` : ''} along`
+                : 'Your due date has passed'}
+            </Text>
+            <Text variant="small" tone="muted">
+              Due {formatDate(effectiveDue, { weekday: true })}
+              {progress.daysToGo >= 0 ? ` · ${progress.daysToGo} days to go` : ''}
+            </Text>
+          </View>
+        </Card>
+      ) : null}
+    </Screen>
+  );
+}
+
+const styles = StyleSheet.create({
+  head: { gap: space.sm },
+  labelRow: { flexDirection: 'row', alignItems: 'center', gap: space.sm, marginBottom: -space.sm },
+  flex: { flex: 1 },
+  preview: { flexDirection: 'row', alignItems: 'center', gap: space.md },
+});

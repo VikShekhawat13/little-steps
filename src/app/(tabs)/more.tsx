@@ -1,0 +1,211 @@
+import Constants from 'expo-constants';
+import { router } from 'expo-router';
+import { useState } from 'react';
+import { Alert, StyleSheet, View } from 'react-native';
+
+import { CoachTarget, useTour } from '@/components/coachmarks/Coachmarks';
+import { Card, ListRow, Screen, Segmented, showToast, Text } from '@/components/ui';
+import { useBoot } from '@/features/app/boot';
+import { useHousehold } from '@/features/household/repo';
+import { authenticate, canUseAppLock } from '@/features/lock/lock';
+import { exportAllData } from '@/features/privacy/repo';
+import { useSettings, type ThemePref } from '@/features/settings/store';
+import { formatDate } from '@/lib/dates';
+import { haptic } from '@/lib/haptics';
+import { cancelByKind, requestReminderPermission, scheduleWeeklyNotes } from '@/lib/notifications';
+import { space } from '@/theme/tokens';
+
+export default function More() {
+  const { data } = useHousehold();
+  const settings = useSettings();
+  const encrypted = useBoot((s) => s.encrypted);
+  const wipe = useBoot((s) => s.wipe);
+  const [exporting, setExporting] = useState(false);
+
+  useTour('more', [
+    {
+      target: 'more.family',
+      icon: 'people',
+      title: 'Your details',
+      body: 'Change your nickname or due date here whenever you need to.',
+    },
+    {
+      target: 'more.data',
+      icon: 'shield-checkmark',
+      title: 'You’re in control',
+      body: 'Export a full copy of your data, read exactly what is stored, or delete everything. No questions asked.',
+    },
+  ]);
+
+  const toggleLock = async (on: boolean) => {
+    if (on && !(await canUseAppLock())) {
+      Alert.alert('Set a screen lock first', 'Add a fingerprint, face unlock or PIN in your phone’s Settings → Security, then try again.');
+      return;
+    }
+    if (await authenticate(on ? 'Turn on app lock' : 'Turn off app lock')) {
+      await settings.set('appLock', on);
+      showToast(on ? 'App lock is on' : 'App lock is off', on ? 'lock-closed' : 'lock-open');
+    }
+  };
+
+  const toggleReminders = async (on: boolean) => {
+    if (on) {
+      const ok = await requestReminderPermission();
+      if (!ok) {
+        Alert.alert('Notifications are off', 'Allow notifications for Little Steps in your phone’s Settings → Apps to get reminders.');
+        return;
+      }
+      if (data?.pregnancy) await scheduleWeeklyNotes(data.pregnancy.due_date);
+    } else {
+      await cancelByKind('pregnancy-week');
+    }
+    await settings.set('remindersEnabled', on);
+  };
+
+  const onExport = async () => {
+    Alert.alert(
+      'Export your data',
+      'This creates a readable file with everything you have entered. The file itself is not encrypted, so save it somewhere private.',
+      [
+        { text: 'Cancel', style: 'cancel' },
+        {
+          text: 'Export',
+          onPress: async () => {
+            setExporting(true);
+            try {
+              await exportAllData();
+            } catch (e) {
+              Alert.alert('Export failed', e instanceof Error ? e.message : String(e));
+            } finally {
+              setExporting(false);
+            }
+          },
+        },
+      ]
+    );
+  };
+
+  const onDelete = () => {
+    haptic.warning();
+    Alert.alert(
+      'Delete everything?',
+      'This permanently erases all your Little Steps data and settings from this phone. It cannot be undone. Export first if you want a copy.',
+      [
+        { text: 'Cancel', style: 'cancel' },
+        {
+          text: 'Delete everything',
+          style: 'destructive',
+          onPress: async () => {
+            if (settings.appLock && !(await authenticate('Confirm deletion'))) return;
+            await wipe();
+          },
+        },
+      ]
+    );
+  };
+
+  return (
+    <Screen>
+      <Text variant="title">More</Text>
+
+      <Section title="Your family">
+        <CoachTarget id="more.family">
+          <ListRow
+            icon="people"
+            title={data?.household?.nickname ?? 'Family'}
+            subtitle={data?.pregnancy ? `Due ${formatDate(data.pregnancy.due_date, { weekday: true })}` : undefined}
+            onPress={() => router.push('/settings/family')}
+          />
+        </CoachTarget>
+      </Section>
+
+      <Section title="Preferences">
+        <View style={styles.pad}>
+          <Text variant="small" tone="muted">
+            Appearance
+          </Text>
+          <Segmented<ThemePref>
+            accessibilityLabel="Appearance"
+            value={settings.theme}
+            onChange={(v) => void settings.set('theme', v)}
+            options={[
+              { value: 'system', label: 'Auto' },
+              { value: 'light', label: 'Light' },
+              { value: 'dark', label: 'Dark' },
+            ]}
+          />
+        </View>
+        <ListRow
+          icon="finger-print"
+          iconTone="secondary"
+          title="App lock"
+          subtitle="Fingerprint, face or PIN to open"
+          toggle={{ value: settings.appLock, onChange: (v) => void toggleLock(v) }}
+        />
+        <ListRow
+          icon="notifications"
+          title="Reminders"
+          subtitle="Weekly notes, and later visits and vaccines"
+          toggle={{ value: settings.remindersEnabled, onChange: (v) => void toggleReminders(v) }}
+        />
+      </Section>
+
+      <Section title="Help">
+        <ListRow
+          icon="bulb"
+          iconTone="accent"
+          title="Show tips again"
+          subtitle="Replay the guided tips on every screen"
+          onPress={async () => {
+            await settings.resetTips();
+            showToast('Tips will show again as you explore', 'bulb');
+            router.navigate('/');
+          }}
+        />
+      </Section>
+
+      <CoachTarget id="more.data">
+        <Section title="Your data">
+          <ListRow
+            icon="download"
+            iconTone="accent"
+            title={exporting ? 'Preparing export…' : 'Export my data'}
+            subtitle="A complete copy as a file"
+            onPress={exporting ? undefined : onExport}
+          />
+          <ListRow
+            icon="shield-checkmark"
+            iconTone="accent"
+            title="Privacy & consent"
+            subtitle="What is stored and why"
+            onPress={() => router.push('/settings/privacy')}
+          />
+          <ListRow icon="trash" title="Delete everything" subtitle="Erase all data from this phone" onPress={onDelete} danger />
+        </Section>
+      </CoachTarget>
+
+      <Text variant="small" tone="muted" align="center">
+        Little Steps {Constants.expoConfig?.version ?? ''} · {encrypted ? 'Encrypted storage on' : 'Dev build: storage not encrypted'}
+        {'\n'}Made with care for your family 💗
+      </Text>
+    </Screen>
+  );
+}
+
+function Section({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <View style={styles.section}>
+      <Text variant="label" tone="muted" style={styles.sectionTitle}>
+        {title.toUpperCase()}
+      </Text>
+      <Card style={styles.card}>{children}</Card>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  section: { gap: space.sm },
+  sectionTitle: { marginLeft: space.sm },
+  card: { padding: space.xs },
+  pad: { padding: space.md, gap: space.sm },
+});

@@ -1,0 +1,113 @@
+# Little Steps
+
+**A calm, private, offline-first companion for expecting and new parents.**
+Count kicks, keep track of doctor visits, vaccines and tests, and work through checklists for the
+big day and the weeks after. Everything stays encrypted on the phone.
+
+> Status: **in active development** (milestone M0, foundation, complete). Android first, iOS later.
+
+---
+
+## Why it's different
+
+- **Private by architecture, not by policy.** All data lives in an encrypted SQLite database
+  on the device. No accounts, no analytics, no ads, no third-party SDKs that send data.
+- **A tracking partner, not a doctor.** The app records and reminds; it never interprets or
+  diagnoses. That keeps it out of medical-device regulation and keeps parents in charge.
+- **Works with no signal.** Hospitals and 3 a.m. feeds don't come with good Wi-Fi.
+- **Designed for tired hands.** Big tap targets, haptic feedback, dark mode, and guided tips on every screen.
+
+## Features
+
+| Area | Status |
+|---|---|
+| Onboarding with plain-language privacy consent, due-date setup (direct or from last period) | ✅ |
+| Today dashboard: pregnancy progress ring, weeks, trimester, days to go | ✅ |
+| Guided first-run tips (spotlight coachmarks) and "?" help on demand | ✅ |
+| Optional app lock (fingerprint / face / device PIN) | ✅ |
+| Weekly reminders (local notifications, no server) | ✅ |
+| Export all data (JSON) · Delete everything · Withdraw consent | ✅ |
+| Light / dark / automatic themes | ✅ |
+| Kick counter with movement type, strength, notes and weekly time-of-day heatmap | 🔜 M1a |
+| Contraction timer, appointments with question lists, checklists, pregnancy vaccines & tests | 🔜 M1a |
+| Baby vaccines (National UIP vs Recommended IAP), feeding / nappy / sleep logs, recovery checklist | 🔜 M1b |
+| End-to-end encrypted partner sync (Supabase free tier, QR pairing) | 🔜 M2 |
+
+## Tech stack
+
+- **Expo SDK 58**, React Native, TypeScript (strict), **Expo Router**
+- **expo-sqlite + SQLCipher** with a 256-bit key held in Android Keystore / iOS Keychain (`expo-secure-store`)
+- Small typed repository layer, numbered migrations, and a reactive `useQuery` hook
+- Sync-ready data model from day one: UUIDv7 IDs, soft deletes, a **hybrid logical clock**, and a change-log outbox
+- Zustand for UI state, `react-native-svg` for charts, `expo-notifications`, `expo-local-authentication`, `expo-haptics`
+- Jest unit tests, ESLint (React Compiler rules), EAS Build
+
+## Architecture at a glance
+
+```
+Screens (Expo Router)
+   │
+Feature modules ── repositories ── write() helper ──► encrypted SQLite
+                                        │
+                                        └─► change log (outbox) ──► [M2] encrypt ──► Supabase (ciphertext only)
+```
+
+- Screens never touch the database directly; every write goes through one helper that stamps
+  sync metadata, appends to the change log and notifies live queries.
+- The future sync server will only ever see **ciphertext**: XChaCha20-Poly1305 with a household
+  key shared phone-to-phone by QR code, never through the server.
+
+More detail: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
+
+## Privacy & compliance
+
+Designed to meet **India's DPDP Act 2023 / DPDP Rules 2025** and the **EU/UK GDPR**, including
+the rules for health data and children's data:
+
+- explicit, versioned consent stored on the device
+- data minimisation: nicknames only, notes capped at 280 characters, no attachments or results
+- in-app rights: access/export, correction, erasure, consent withdrawal
+- encryption at rest, phone backups disabled for the app, optional biometric lock
+- planned: end-to-end encrypted sync with data residency in India
+
+Data inventory, risk assessment and incident plan: [docs/PRIVACY.md](docs/PRIVACY.md)
+
+## Project structure
+
+```
+src/
+  app/            routes (onboarding, tabs, settings)
+  components/     design system (ui/), coachmarks, shared pieces
+  db/             encrypted client, migrations, write helper, useQuery
+  features/       household, privacy, lock, settings, app boot
+  lib/            dates, ids (UUIDv7), haptics, notifications
+  sync/           hybrid logical clock (sync engine in M2)
+  theme/          colour palettes, type scale, spacing
+docs/             architecture and privacy design records
+```
+
+## Running locally
+
+```bash
+npm install
+npx expo start          # Expo Go works for UI; the database is NOT encrypted there
+npm run typecheck
+npm run lint
+npm test
+```
+
+Encrypted storage needs a real build (SQLCipher isn't in Expo Go):
+
+```bash
+npx eas-cli@latest build --platform android --profile preview   # installable APK
+```
+
+## License
+
+Copyright © 2026. **All rights reserved.** The source is public for portfolio and reference
+purposes only; see [LICENSE](LICENSE).
+
+## Disclaimer
+
+Little Steps is a personal tracking tool. It does not provide medical advice, diagnosis or
+treatment. Always follow the guidance of a qualified doctor or midwife.
