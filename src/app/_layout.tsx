@@ -61,6 +61,7 @@ function App() {
           <Stack.Protected guard={onboarded}>
             <Stack.Screen name="(tabs)" />
             <Stack.Screen name="settings" />
+            <Stack.Screen name="kick" />
           </Stack.Protected>
         </Stack>
         <ToastHost />

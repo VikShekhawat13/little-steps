@@ -4,7 +4,7 @@
 Count kicks, keep track of doctor visits, vaccines and tests, and work through checklists for the
 big day and the weeks after. Everything stays encrypted on the phone.
 
-> Status: **in active development** (milestone M0, foundation, complete). Android first, iOS later.
+> Status: **in active development** (foundation done; kick counter in testing). Android first, iOS later.
 
 ---
 
@@ -49,7 +49,7 @@ big day and the weeks after. Everything stays encrypted on the phone.
 | Weekly reminders (local notifications, no server) | ✅ |
 | Export all data (JSON) · Delete everything · Withdraw consent | ✅ |
 | Light / dark / automatic themes | ✅ |
-| Kick counter with movement type, strength, notes and weekly time-of-day heatmap | 🔜 M1a |
+| Kick counter with movement type, strength, notes and weekly time-of-day heatmap | 🧪 0.2.0, in testing |
 | Contraction timer, appointments with question lists, checklists, pregnancy vaccines & tests | 🔜 M1a |
 | Baby vaccines (National UIP vs Recommended IAP), feeding / nappy / sleep logs, recovery checklist | 🔜 M1b |
 | End-to-end encrypted partner sync (Supabase free tier, QR pairing) | 🔜 M2 |

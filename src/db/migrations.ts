@@ -58,6 +58,35 @@ export const migrations: string[] = [
 
   CREATE TABLE sync_state (key TEXT PRIMARY KEY NOT NULL, value TEXT NOT NULL);
   `,
+
+  // 2 — M1a kick counter
+  `
+  CREATE TABLE kick_session (
+    id TEXT PRIMARY KEY NOT NULL,
+    pregnancy_id TEXT NOT NULL,
+    started_at TEXT NOT NULL,
+    ended_at TEXT,
+    paused_at TEXT,
+    paused_ms INTEGER NOT NULL DEFAULT 0,
+    intensity TEXT,
+    position TEXT,
+    note TEXT,${SYNC_COLS}
+  );
+  CREATE INDEX kick_session_started ON kick_session (started_at);
+
+  CREATE TABLE movement_event (
+    id TEXT PRIMARY KEY NOT NULL,
+    pregnancy_id TEXT NOT NULL,
+    session_id TEXT,
+    at TEXT NOT NULL,
+    type TEXT,
+    intensity TEXT,
+    position TEXT,
+    note TEXT,${SYNC_COLS}
+  );
+  CREATE INDEX movement_event_at ON movement_event (at);
+  CREATE INDEX movement_event_session ON movement_event (session_id);
+  `,
 ];
 
 export async function migrate(db: SQLiteDatabase): Promise<void> {

@@ -7,23 +7,33 @@ import { Card, Hero, ProgressRing, Screen, showToast, Text } from '@/components/
 import { useBoot } from '@/features/app/boot';
 import { pregnancyProgress } from '@/features/household/pregnancy';
 import { useHousehold } from '@/features/household/repo';
-import { formatDate, greeting, today } from '@/lib/dates';
+import { openKickSession } from '@/features/kicks/actions';
+import { useKicksToday } from '@/features/kicks/repo';
+import { formatDate, formatTime, greeting, today } from '@/lib/dates';
+import { isEnabled, type FeatureId } from '@/lib/features';
 import { radius, space } from '@/theme/tokens';
 import { useTheme } from '@/theme/useTheme';
 
 type IconName = keyof typeof Ionicons.glyphMap;
 
-const quickActions: { icon: IconName; label: string; tone: 'primary' | 'secondary' | 'accent' | 'warning' }[] = [
-  { icon: 'footsteps', label: 'Count kicks', tone: 'primary' },
-  { icon: 'timer', label: 'Time contractions', tone: 'secondary' },
-  { icon: 'medkit', label: 'Add a visit', tone: 'accent' },
-  { icon: 'bag-handle', label: 'Hospital bag', tone: 'warning' },
+const quickActions: {
+  icon: IconName;
+  label: string;
+  tone: 'primary' | 'secondary' | 'accent' | 'warning';
+  feature: FeatureId;
+  run?: () => void;
+}[] = [
+  { icon: 'footsteps', label: 'Count kicks', tone: 'primary', feature: 'kicks', run: () => void openKickSession() },
+  { icon: 'timer', label: 'Time contractions', tone: 'secondary', feature: 'contractions' },
+  { icon: 'medkit', label: 'Add a visit', tone: 'accent', feature: 'appointments' },
+  { icon: 'bag-handle', label: 'Hospital bag', tone: 'warning', feature: 'checklists' },
 ];
 
 export default function Today() {
   const { c } = useTheme();
   const { data } = useHousehold();
   const encrypted = useBoot((s) => s.encrypted);
+  const kicks = useKicksToday().data;
 
   useTour('today', [
     {
@@ -36,7 +46,7 @@ export default function Today() {
       target: 'today.actions',
       icon: 'flash',
       title: 'Shortcuts for busy moments',
-      body: 'One tap to count kicks, time contractions, add a doctor visit or open your hospital bag list. These switch on in the next update.',
+      body: 'Tap Count kicks to start counting straight away. The other shortcuts (contractions, visits, hospital bag) switch on in upcoming updates.',
     },
     {
       target: 'today.privacy',
@@ -104,32 +114,51 @@ export default function Today() {
             accent: [c.accentSoft, c.accent],
             warning: [c.surfaceAlt, c.warning],
           }[a.tone];
+          const live = isEnabled(a.feature) && a.run;
           return (
             <Card
               key={a.label}
               style={styles.action}
-              accessibilityLabel={`${a.label}, coming in the next update`}
-              onPress={() => showToast(`${a.label} arrives in the next update`, 'time')}
+              accessibilityLabel={live ? a.label : `${a.label}, coming in a later update`}
+              onPress={() => (live ? a.run?.() : showToast(`${a.label} arrives in a later update`, 'time'))}
             >
               <View style={[styles.actionIcon, { backgroundColor: bg }]}>
                 <Ionicons name={a.icon} size={24} color={fg} />
               </View>
               <Text variant="bodyStrong">{a.label}</Text>
-              <Text variant="label" tone="muted">
-                SOON
+              <Text variant="label" tone={live ? 'primary' : 'muted'}>
+                {live ? (a.feature === 'kicks' && kicks?.active ? 'RUNNING · RESUME' : 'TAP TO START') : 'SOON'}
               </Text>
             </Card>
           );
         })}
       </CoachTarget>
 
-      <Text variant="heading">Coming up</Text>
+      <Text variant="heading">Today</Text>
+      {kicks && (kicks.count > 0 || kicks.active) ? (
+        <Card style={styles.empty} onPress={() => router.push('/kicks')} accessibilityLabel="Baby's movements today">
+          <Ionicons name="footsteps" size={28} color={c.primary} />
+          <View style={styles.flex}>
+            <Text variant="bodyStrong">
+              {kicks.count} movement{kicks.count === 1 ? '' : 's'} logged today
+            </Text>
+            <Text variant="small" tone="muted">
+              {kicks.active
+                ? 'A counting session is running. Tap Count kicks to resume.'
+                : kicks.lastAt
+                  ? `Last one at ${formatTime(kicks.lastAt)}`
+                  : ''}
+            </Text>
+          </View>
+          <Ionicons name="chevron-forward" size={18} color={c.textMuted} />
+        </Card>
+      ) : null}
       <Card style={styles.empty}>
         <Ionicons name="sunny" size={28} color={c.warning} />
         <View style={styles.flex}>
-          <Text variant="bodyStrong">Nothing planned yet</Text>
+          <Text variant="bodyStrong">Nothing else planned yet</Text>
           <Text variant="small" tone="muted">
-            Your doctor visits, vaccines and checklist items will appear here so you always know what’s next.
+            Doctor visits, vaccines and checklist items will appear here once those features arrive.
           </Text>
         </View>
       </Card>

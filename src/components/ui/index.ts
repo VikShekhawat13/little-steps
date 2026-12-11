@@ -9,3 +9,7 @@ export { Segmented } from './Segmented';
 export { Text } from './Text';
 export { TextField } from './TextField';
 export { showToast, ToastHost } from './Toast';
+export { ChipGroup, type ChipOption } from './ChipGroup';
+export { EmptyState } from './EmptyState';
+export { Heatmap } from './Heatmap';
+export { NOTE_MAX, NoteField } from './NoteField';

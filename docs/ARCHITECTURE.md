@@ -97,10 +97,11 @@ src/
     (tabs)/
       index.tsx              Today
       journey.tsx            pregnancy / baby timeline (vaccines, tests)
-      kicks/                 kick counter, session, trends
+      kicks.tsx              kick counter tab (start, quick log, 7-day trends)
       calendar/              appointments
       checklists/            lists and templates
       more/                  settings, export, delete, privacy, about
+    kick/                    counting session, session details, single-movement log, history
   features/
     household/               profile, due date, child profiles
     kicks/                   sessions, movement events, trends queries

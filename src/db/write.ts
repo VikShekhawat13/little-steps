@@ -1,9 +1,13 @@
 import { uuidv7 } from '@/lib/ids';
+import { createSerialQueue } from '@/lib/serial';
 import { getDatabase } from './client';
 import { dbEvents } from './events';
 
-/** Tables whose rows sync between the household's phones. */
-export const SYNCED_TABLES = ['household', 'pregnancy', 'child'] as const;
+/**
+ * Tables whose rows sync between the household's phones. Adding a table here also
+ * puts it in "Export my data" and makes it available to the shared observation helpers.
+ */
+export const SYNCED_TABLES = ['household', 'pregnancy', 'child', 'kick_session', 'movement_event'] as const;
 export type SyncedTable = (typeof SYNCED_TABLES)[number];
 
 type Value = string | number | null;
@@ -15,6 +19,9 @@ function assertIdents(names: string[]) {
 }
 
 const nowIso = () => new Date().toISOString();
+
+/** All synced writes go through one queue so transactions never overlap. */
+const serial = createSerialQueue();
 
 /**
  * The only way features write synced data. Each write sets the sync columns,
@@ -41,13 +48,13 @@ export async function insertRow(
   };
   const cols = Object.keys(row);
   assertIdents(cols);
-  await db.withTransactionAsync(async () => {
+  await serial(() => db.withTransactionAsync(async () => {
     await db.runAsync(
       `INSERT INTO ${table} (${cols.join(', ')}) VALUES (${cols.map(() => '?').join(', ')})`,
       cols.map((k) => row[k])
     );
     await logChange(table, id, 'upsert', hlc, row);
-  });
+  }));
   dbEvents.emit(table);
   return id;
 }
@@ -58,13 +65,13 @@ export async function updateRow(table: SyncedTable, id: string, patch: Values): 
   const full: Values = { ...patch, updated_at: nowIso(), hlc, device_id: deviceId };
   const cols = Object.keys(full);
   assertIdents(cols);
-  await db.withTransactionAsync(async () => {
+  await serial(() => db.withTransactionAsync(async () => {
     await db.runAsync(
       `UPDATE ${table} SET ${cols.map((c) => `${c} = ?`).join(', ')} WHERE id = ?`,
       [...cols.map((k) => full[k]), id]
     );
     await logChange(table, id, 'upsert', hlc, { id, ...full });
-  });
+  }));
   dbEvents.emit(table);
 }
 
@@ -72,13 +79,13 @@ export async function softDeleteRow(table: SyncedTable, id: string): Promise<voi
   const { db, deviceId, clock } = getDatabase();
   const hlc = clock.now();
   const ts = nowIso();
-  await db.withTransactionAsync(async () => {
+  await serial(() => db.withTransactionAsync(async () => {
     await db.runAsync(
       `UPDATE ${table} SET deleted_at = ?, updated_at = ?, hlc = ?, device_id = ? WHERE id = ?`,
       [ts, ts, hlc, deviceId, id]
     );
     await logChange(table, id, 'delete', hlc, { id, deleted_at: ts });
-  });
+  }));
   dbEvents.emit(table);
 }
 
