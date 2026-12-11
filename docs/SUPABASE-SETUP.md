@@ -49,13 +49,17 @@ Click **Create new project** and wait ~2 minutes until it shows as healthy.
 
 ## Step 4: Email sign-in with a 6-digit code
 
-1. **Authentication → Sign In / Providers**:
+1. **Email settings**: open https://supabase.com/dashboard/project/_/auth/providers (pick your
+   project if asked), or in the left sidebar click the **Authentication** icon (people) →
+   **Sign In / Providers**. Then:
    - **Email** provider: enabled.
    - **Confirm email**: on.
    - **Allow new users to sign up**: on for now (turn off in Step 7).
    - Anonymous sign-ins, phone and all social providers: leave **off**.
-2. **Authentication → Emails → Templates**. Edit **Magic Link** and **Confirm signup** so they
-   send a code instead of a link. For each, set:
+2. **Email templates**: open https://supabase.com/dashboard/project/_/auth/templates, or
+   Authentication → **Emails** (older dashboards: **Email Templates**). Edit **Magic link or OTP**
+   (used for returning users) and **Confirm sign up** (used the very first time an email signs in)
+   so they send a code instead of a link. For each, set:
 
    - Subject: `Your Little Steps code`
    - Body (replace everything):
