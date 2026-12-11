@@ -6,7 +6,7 @@ export default function KicksTab() {
       icon="footsteps"
       title="Kick counter"
       intro="Tap to count baby’s movements, add how they felt, and see when baby is most active."
-      arriving="by 3 Jan"
+      arriving="in the next update"
       features={[
         'One big button: tap for every kick, roll or flutter, with a gentle buzz',
         'Add the strength (gentle, moderate, strong), your position and a short note',

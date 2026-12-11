@@ -42,7 +42,7 @@ export default function Today() {
       target: 'today.privacy',
       icon: 'lock-closed',
       title: 'Private by design',
-      body: 'Everything stays encrypted on this phone. Tap here any time to see exactly what is stored.',
+      body: 'Everything stays encrypted on this phone. Tap the green privacy card at the bottom of this screen any time to see exactly what is stored.',
     },
     {
       icon: 'apps',

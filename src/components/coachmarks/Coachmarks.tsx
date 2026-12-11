@@ -15,6 +15,7 @@ import {
 import {
   Animated,
   Modal,
+  Platform,
   Pressable,
   StyleSheet,
   useWindowDimensions,
@@ -193,15 +194,17 @@ function CoachOverlay({
         return;
       }
       node.measureInWindow((x, y, width, height) => {
-        setRect(width > 0 && height > 0 ? { x, y, width, height } : null);
+        // A target that is scrolled out of view gets a centred tip instead of an off-screen spotlight.
+        const visible = width > 0 && height > 0 && y >= 0 && y + height <= H - 40;
+        setRect(visible ? { x, y, width, height } : null);
       });
     });
     return () => cancelAnimationFrame(frame);
-  }, [step.target, targets]);
+  }, [step.target, targets, H]);
 
   useEffect(() => {
     if (rect === undefined) return;
-    Animated.spring(fade, { toValue: 1, useNativeDriver: true, friction: 8 }).start();
+    Animated.timing(fade, { toValue: 1, duration: 220, useNativeDriver: Platform.OS !== 'web' }).start();
   }, [rect, fade]);
 
   if (rect === undefined) return null;

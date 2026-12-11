@@ -6,7 +6,7 @@ export default function CalendarTab() {
       icon="calendar"
       title="Calendar"
       intro="Doctor visits, vaccines and tests in one place, with reminders."
-      arriving="by 3 Jan"
+      arriving="in the next update"
       features={[
         'Add doctor visits with a reminder before each one',
         'Write down questions to ask, then tick them off during the visit',

@@ -28,7 +28,7 @@ export function Screen({ children, header, footer, scroll = true, noTopInset }: 
       showsVerticalScrollIndicator={false}
     >
       {header}
-      <View style={header ? styles.afterHeader : undefined}>{children}</View>
+      <View style={styles.stack}>{children}</View>
     </ScrollView>
   ) : (
     <View style={[styles.content, styles.fill, { paddingTop: top }]}>
@@ -60,6 +60,6 @@ export function Screen({ children, header, footer, scroll = true, noTopInset }: 
 const styles = StyleSheet.create({
   fill: { flex: 1 },
   content: { paddingHorizontal: space.lg, paddingBottom: space.xxl, gap: space.lg },
-  afterHeader: { gap: space.lg },
+  stack: { gap: space.lg },
   footer: { paddingHorizontal: space.lg, paddingTop: space.md, borderTopWidth: StyleSheet.hairlineWidth },
 });

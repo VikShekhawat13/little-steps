@@ -1,4 +1,5 @@
 import { Stack } from 'expo-router';
+import { Platform } from 'react-native';
 
 import { useTheme } from '@/theme/useTheme';
 
@@ -8,7 +9,7 @@ export default function OnboardingLayout() {
     <Stack
       screenOptions={{
         headerShown: false,
-        animation: 'slide_from_right',
+        animation: Platform.OS === 'web' ? 'none' : 'slide_from_right',
         contentStyle: { backgroundColor: c.bg },
       }}
     />

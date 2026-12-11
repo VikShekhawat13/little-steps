@@ -79,6 +79,6 @@ function FamilyForm({ household, pregnancy }: { household: Household; pregnancy:
 }
 
 const styles = StyleSheet.create({
-  row: { flexDirection: 'row', alignItems: 'center', gap: space.sm, marginBottom: -space.sm },
+  row: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
   flex: { flex: 1 },
 });

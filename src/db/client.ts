@@ -1,5 +1,6 @@
 import * as SecureStore from 'expo-secure-store';
 import * as SQLite from 'expo-sqlite';
+import { Platform } from 'react-native';
 
 import { randomHex, uuidv7 } from '@/lib/ids';
 import { HybridClock } from '@/sync/hlc';
@@ -22,7 +23,15 @@ export function getDatabase(): Database {
   return current;
 }
 
+let webPreviewKey: string | null = null;
+
 async function getOrCreateKey(): Promise<string> {
+  // Browser preview (development only): no secure key store exists, and SQLCipher isn't
+  // available there either, so the key is never used. Real data only lives in app builds.
+  if (Platform.OS === 'web') {
+    webPreviewKey ??= randomHex(32);
+    return webPreviewKey;
+  }
   const existing = await SecureStore.getItemAsync(KEY_NAME);
   if (existing) return existing;
   const key = randomHex(32);
@@ -82,5 +91,6 @@ export async function destroyDatabase(): Promise<void> {
   } catch (e) {
     console.warn('[db] delete failed', e);
   }
-  await SecureStore.deleteItemAsync(KEY_NAME);
+  if (Platform.OS === 'web') webPreviewKey = null;
+  else await SecureStore.deleteItemAsync(KEY_NAME);
 }

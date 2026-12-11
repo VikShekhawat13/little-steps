@@ -8,6 +8,7 @@ import { haptic } from '@/lib/haptics';
 import { radius, space } from '@/theme/tokens';
 import { useTheme } from '@/theme/useTheme';
 import { Text } from './Text';
+import { TextField } from './TextField';
 
 type Props = {
   label: string;
@@ -25,6 +26,21 @@ export function DateField({ label, value, onChange, placeholder = 'Tap to pick a
   const current = value ? parseISODate(value) : minimumDate ? parseISODate(minimumDate) : new Date();
   const min = minimumDate ? parseISODate(minimumDate) : undefined;
   const max = maximumDate ? parseISODate(maximumDate) : undefined;
+
+  if (Platform.OS === 'web') {
+    // Browser preview only: native date pickers don't exist on web.
+    return (
+      <TextField
+        label={label}
+        placeholder="YYYY-MM-DD"
+        defaultValue={value ?? ''}
+        hint={hint}
+        onChangeText={(t) => {
+          if (/^\d{4}-\d{2}-\d{2}$/.test(t)) onChange(t);
+        }}
+      />
+    );
+  }
 
   const open = () => {
     haptic.tap();

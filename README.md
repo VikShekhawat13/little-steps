@@ -8,6 +8,27 @@ big day and the weeks after. Everything stays encrypted on the phone.
 
 ---
 
+## Screenshots
+
+<p>
+  <img src="docs/screenshots/01-welcome.jpg" width="200" alt="Welcome screen" />
+  <img src="docs/screenshots/02-privacy.jpg" width="200" alt="Privacy consent" />
+  <img src="docs/screenshots/03-family.jpg" width="200" alt="Due date setup" />
+  <img src="docs/screenshots/04-extras.jpg" width="200" alt="Reminders and app lock" />
+</p>
+<p>
+  <img src="docs/screenshots/07-today.jpg" width="200" alt="Today dashboard (dark)" />
+  <img src="docs/screenshots/10-today-light.jpg" width="200" alt="Today dashboard (light)" />
+  <img src="docs/screenshots/05-guided-tip.jpg" width="200" alt="Guided tip spotlighting the progress ring" />
+  <img src="docs/screenshots/06-guided-tip-actions.jpg" width="200" alt="Guided tip on quick actions" />
+</p>
+<p>
+  <img src="docs/screenshots/08-kicks-preview.jpg" width="200" alt="Kick counter preview" />
+  <img src="docs/screenshots/09-more.jpg" width="200" alt="Settings and data controls" />
+</p>
+
+<sub>Screenshots use demo data, captured from the browser preview.</sub>
+
 ## Why it's different
 
 - **Private by architecture, not by policy.** All data lives in an encrypted SQLite database

@@ -108,7 +108,7 @@ export default function FamilyStep() {
 
 const styles = StyleSheet.create({
   head: { gap: space.sm },
-  labelRow: { flexDirection: 'row', alignItems: 'center', gap: space.sm, marginBottom: -space.sm },
+  labelRow: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
   flex: { flex: 1 },
   preview: { flexDirection: 'row', alignItems: 'center', gap: space.md },
 });

@@ -6,7 +6,7 @@ export default function ListsTab() {
       icon="checkbox"
       title="Checklists"
       intro="Ready-made lists you can edit, plus your own."
-      arriving="by 3 Jan"
+      arriving="in the next update"
       features={[
         'Hospital bag and delivery preparation',
         'Baby essentials to buy, with planned vs bought and a running total',
