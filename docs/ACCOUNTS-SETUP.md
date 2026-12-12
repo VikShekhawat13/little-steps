@@ -1,0 +1,146 @@
+# Setting up accounts (0.8.0)
+
+About 20 minutes, once, in your own browser. Do it **before** building 0.8.0. Type passwords and keys only into
+Supabase or your email provider, never into a chat, an issue or a commit.
+
+What you'll end up with: sign-in emails that reach everyone, and a page of numbers that shows how many people
+registered and how many still use the app.
+
+If you skip this, nobody is locked out: when the email can't be sent, the app offers *Continue for today*.
+
+---
+
+## Step 1: Add the accounts tables
+
+1. Supabase → your project → **SQL Editor** → **New query**.
+2. Paste all of [`supabase/migrations/20261212000001_accounts.sql`](../supabase/migrations/20261212000001_accounts.sql) and click **Run**.
+   It should say *Success. No rows returned*. Run it only once.
+
+It doesn't touch the families and backups that are already there.
+
+## Step 2: Let people sign up
+
+**Authentication → Sign In / Providers → Allow new users to sign up: on.** (An earlier version of the
+Supabase guide told you to turn this off. With accounts it must be on.)
+
+## Step 3: Connect an email sender
+
+Supabase's own sender only delivers to members of your Supabase team, two emails an hour
+([source](https://supabase.com/docs/guides/auth/auth-smtp)). Pick one:
+
+| | Good for | Needs | Limit |
+|---|---|---|---|
+| **A. A Gmail account** | Testing with family and friends | A new Gmail address for the app, with 2-Step Verification | About 500 emails a day |
+| **B. Resend** | Strangers, and the Play Store | Your own domain (costs a little per year) | Free: 100 a day, 3,000 a month |
+
+Start with A. Switch to B before other families use the app: it looks more trustworthy and lands in spam less often.
+
+**A. Gmail**
+
+1. Create a new Gmail account just for the app. People will see this address as the sender.
+2. In that Google account: turn on **2-Step Verification**, then create an **app password**
+   (https://myaccount.google.com/apppasswords). Google recommends app passwords only where nothing better works,
+   which is why this account should be used for nothing else.
+3. Supabase → **Authentication → Emails → SMTP Settings** → *Enable custom SMTP*:
+
+   | Field | Value |
+   |---|---|
+   | Sender email | the new Gmail address |
+   | Sender name | Little Steps |
+   | Host | `smtp.gmail.com` |
+   | Port | `465` |
+   | Username | the new Gmail address |
+   | Password | the app password, without spaces |
+
+**B. Resend**: add your domain at resend.com, create an API key for sending only, and use host `smtp.resend.com`,
+port `465`, username `resend`, and the key as the password.
+
+Then check **Authentication → Rate Limits**: 30 emails an hour is the usual start with your own sender. Raise it
+when you need to.
+
+## Step 4: Put a code in the emails
+
+Some email apps open links by themselves to check them, which uses the link up. The app therefore also accepts a
+code. Supabase → **Authentication → Emails → Templates**. Use the same text in **both** *Confirm sign up* (first
+time) and *Magic link or OTP* (every time after that):
+
+Subject: `Your Little Steps sign-in`
+
+```html
+<h2>Little Steps</h2>
+<p>On the phone with the app, tap:</p>
+<p><a href="{{ .ConfirmationURL }}">Sign in to Little Steps</a></p>
+<p>Or type this code in the app:</p>
+<p style="font-size:28px;letter-spacing:4px"><b>{{ .Token }}</b></p>
+<p>It works once, for one hour. If you didn't ask for it, you can ignore this email.</p>
+```
+
+## Step 5: Forget addresses that were never confirmed
+
+The privacy notice promises this. In the SQL Editor, run once:
+
+```sql
+create extension if not exists pg_cron;
+select cron.schedule('forget-unfinished-sign-ups', '17 3 * * 1', 'select reports.forget_unfinished_sign_ups()');
+```
+
+It runs every Monday at 03:17 UTC.
+
+## Step 6: Try it
+
+1. Build and install 0.8.0. In the app: **More → Create your free account**.
+2. Enter an email that is **not** in your Supabase team. The email should arrive within a minute or two.
+3. Tap the link on the phone, or type the code. You should see *You're signed in*.
+
+---
+
+## Your numbers
+
+SQL Editor → paste → **Run**. Save each as a query called "Numbers", "Weeks" and so on, to open it with one click.
+They show totals only, never an email address.
+
+```sql
+select * from reports.overview;
+```
+
+| Column | Meaning |
+|---|---|
+| `registered` | People who confirmed their email |
+| `new_last_7_days` | Of those, in the last 7 days |
+| `started_but_not_finished` | Typed an email but never confirmed it. If this is high, the emails aren't arriving |
+| `active_this_week`, `active_last_4_weeks` | Accounts that opened the app |
+| `families_with_backup`, `families_with_two_parents` | Families with sync on, and with both parents in it |
+
+```sql
+select * from reports.weekly;     -- new and active accounts, week by week
+select * from reports.retention;  -- of those who signed up in a week: how many came back 1, 4 and 12 weeks later
+select * from reports.versions;   -- which app versions are in use this week
+```
+
+### What they can and can't tell you
+
+- **People in their first 5 days without an account aren't counted.** Play Console shows installs once the app is
+  there; PostHog shows phones that agreed to share statistics.
+- Somebody who deletes their account disappears from every number, also from past weeks.
+- A week starts on Monday (UTC). An account counts once a week, however often the app is opened.
+- Until you run step 1, or when a phone is offline, nothing is counted; the app simply tries again later.
+- Reinstalling the app starts the 5 days again. That is accepted: anything stricter would need an identifier of the phone.
+
+## Before strangers use it
+
+- Move Supabase to the **Pro** plan: the free plan has no backups and pauses after a week without use.
+- Use your own domain for email (option B).
+- Put up a web page where people can ask for their account to be deleted. Google Play asks for one besides the
+  button in the app.
+- Sign in to Supabase with two-factor authentication. The list of accounts is a list of people who are expecting
+  or have a baby: treat it as sensitive.
+
+## If something doesn't work
+
+| What you see | Cause |
+|---|---|
+| "We couldn't send an email to this address" | Step 3 isn't done, or the sender's password is wrong |
+| "New accounts can't be created at the moment" | Step 2 |
+| "A lot of sign-in emails were sent just now" | The hourly limit. Authentication → Rate Limits |
+| The link says it has expired straight away | The email app opened it first. Use the code |
+| Accounts show up but nobody is active | Step 1 wasn't run, or everyone still has 0.7.0 |

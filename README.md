@@ -60,8 +60,9 @@ big day and the weeks after. Everything stays encrypted on the phone.
 | Private mood journal (never synced) and helpline numbers | 🧪 0.3.0, in testing |
 | New-parent home, nappy details, baby notes, growth, firsts, "For the doctor" summary, pausing the pregnancy view | 🧪 0.5.0, next build |
 | Weekly and monthly highlights, trends and a look ahead, worked out on the phone and never judging | 🧪 0.6.0, next build |
-| Add or correct any log later, including kick sessions with an approximate number | 🧪 0.7.0, next build |
-| Opt-in anonymous usage statistics (PostHog EU, fixed event list, no SDK) | 🧪 0.7.0, next build |
+| Add or correct any log later, including kick sessions with an approximate number | 🧪 0.7.0 |
+| Opt-in anonymous usage statistics (PostHog EU, fixed event list, no SDK) | 🧪 0.7.0 |
+| Free account after 5 days, by email link or code; owner numbers without personal data | 🧪 0.8.0, next build |
 | End-to-end encrypted backup & partner sync (Supabase free tier, email link sign-in, QR pairing) | 🧪 0.2.0, in testing |
 
 ## Tech stack

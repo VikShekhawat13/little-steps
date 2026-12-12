@@ -17,13 +17,13 @@ export default function AuthCallback() {
   const [error, setError] = useState<string | null>(params.error_description ? String(params.error_description) : null);
   const started = useRef(false);
 
-  const back = () => router.replace(onboarded ? '/settings/sync' : '/onboarding/join');
+  const back = () => router.replace(onboarded ? '/settings/account' : '/onboarding/join');
 
   useEffect(() => {
     if (started.current || !params.code) return;
     started.current = true;
     completeLink(String(params.code))
-      .then(() => router.replace(onboarded ? '/settings/sync' : '/onboarding/join'))
+      .then(() => router.replace(onboarded ? '/settings/account' : '/onboarding/join'))
       .catch((e: unknown) => setError(e instanceof Error ? e.message : String(e)));
   }, [params.code, completeLink, onboarded]);
 

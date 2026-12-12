@@ -6,6 +6,7 @@ import { CoachTarget, useTour } from '@/components/coachmarks/Coachmarks';
 import { CrayonScene } from '@/components/looks/CrayonScene';
 import { JungleScene } from '@/components/looks/JungleScene';
 import { Button, Card, ChipGroup, Hero, Screen, showToast, Text } from '@/components/ui';
+import { TrialCard } from '@/features/account/TrialCard';
 import { ago, methodLabel } from '@/features/baby/labels';
 import { toggleSleep, useBabyDay } from '@/features/baby/repo';
 import { WeekCard } from '@/features/highlights/WeekCard';
@@ -103,6 +104,7 @@ export function BabyToday({ babies, nickname }: { babies: Child[]; nickname: str
         <ChipGroup label="Showing" compact options={babies.map((b) => ({ value: b.id, label: b.nickname }))} value={baby.id} onChange={(v) => v && setPicked(v)} />
       ) : null}
 
+      <TrialCard />
       <QuickActions
         actions={[
           { icon: 'nutrition', label: 'Feed', status: 'ADD ONE', run: () => log('feed') },

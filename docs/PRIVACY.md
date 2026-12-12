@@ -35,7 +35,8 @@ obtain. Optional later: Google Play independent security review (MASVS-based).
 |---|---|
 | Data principal / data subject | The parents using the app; the baby (data entered by a parent) |
 | Data fiduciary / controller | The app publisher (personal use: the household itself) |
-| Processor (only if sync is turned on) | Supabase Inc., under its Data Processing Agreement; region **ap-south-1 (Mumbai)**. Stores ciphertext and sign-in email only |
+| Processor | Supabase Inc., under its Data Processing Agreement; region **ap-south-1 (Mumbai)**. Stores the account (email, sign-up and last sign-in time, weeks of use with app version) and, if sync is turned on, ciphertext. Nothing before a person signs in |
+| Processor | The email sender connected to Supabase (see ACCOUNTS-SETUP.md). Sees the address and the sign-in email. Name it here once chosen |
 | Processor (only if a parent turns on usage statistics) | PostHog Inc., **EU Cloud (Frankfurt)**, under its Data Processing Agreement. Receives only the events in §3a |
 | Others | None. No ads, crash reporting or other third parties |
 
@@ -65,11 +66,13 @@ Every field the app stores. Nothing else is collected.
 | App settings | lock on, theme, drawing colours | Technical | Phone only | Preferences |
 | Usage statistics waiting to be sent, random installation id (only if turned on) | `screen_viewed: lists` | Technical, anonymous | Phone, then PostHog EU | Improve the app |
 | Device id | random UUID | Technical identifier | Phone (+ server if sync is on) | Sync routing |
-| Email address (only if sync is turned on) | parent@example.com | Personal (contact) | Supabase Auth | Sign-in codes; family membership. Never marketing |
+| Account: email address, sign-up time, last sign-in (asked for after 5 days) | parent@example.com | Personal (contact). **Treated as sensitive**: an account in this app suggests a pregnancy or a baby | Supabase Auth, until deleted. Never confirmed: 30 to 37 days | Sign-in; family membership; counting. Never marketing |
+| Weeks in which an account used the app, with app version and platform | 2026-12-07, 0.8.0, android | Personal | Supabase, 13 months | Counting active accounts. Read as totals only (`reports` schema) |
+| When the days without an account began | 2026-12-12 | Technical | Phone only | The 5-day period |
 
 **Never collected:** real names, phone number, location, contacts, photos, documents,
-reports, scans, lab results, device advertising ID. Email is asked for only
-when a parent opts in to sync, with its own notice and consent.
+reports, scans, lab results, device advertising ID. An email address is
+asked for after 5 days of use, for the account; before that the app works without any contact detail.
 
 Weekly and monthly highlights, trends and the "For the doctor" screen are worked out on the phone from the
 rows above. They are not stored or sent.
@@ -188,6 +191,7 @@ Full DPIA to be completed before any public release (GDPR Art. 35).
 | Date | Change |
 |---|---|
 | 2026-12-11 | Initial version: v1 personal-use design, no attachments, no task assignment, Supabase E2EE sync planned |
+| 2026-12-12 | 0.8.0: notice 2026-12-12c (asks for consent again). An account (email only) is needed after 5 days; contractions, help numbers, export and deletion stay open without one. Weeks of use per account for 13 months, to count active accounts; not linked to the anonymous statistics. Account can be deleted on its own. **Open point:** requiring an account mainly to count people needs a legal basis that a lawyer should confirm before the app is offered to others (GDPR Art. 5(1)(c) and 6; DPDPA s.6) |
 | 2026-12-12 | 0.5.0–0.7.0: notice 2026-12-12b (asks for consent again). Nappy details, baby notes, growth, firsts, on-phone highlights, kicks added later. Optional anonymous usage statistics with separate consent; reverses the earlier "no analytics" decision. No lawyer or doctor has reviewed the app yet, so wording stays neutral and descriptive |
 | 2026-12-12 | 0.3.0: notice 2026-12-12 (asks for consent again). Visits, lists, vaccine/test schedules, contractions, baby logs and a phone-only mood journal. Bundled schedules are public information; using them sends nothing |
 | 2026-12-11 | 0.2.0: optional backup & partner sync built (email sign-in link, E2EE records, separate consent, cloud erasure) |

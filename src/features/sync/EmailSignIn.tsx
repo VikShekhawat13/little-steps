@@ -10,14 +10,23 @@ import { useTheme } from '@/theme/useTheme';
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
+type Props = {
+  /** Sending failed, or a minute has passed since the email was sent. */
+  onStuck?: () => void;
+  /** Signed in with the code. (The link opens /auth-callback instead.) */
+  onSignedIn?: () => void;
+};
+
 /**
- * Email → sign-in link. Tapping the link in the email (on this phone) opens the app at
+ * Email → sign-in link, or the number in the same email for when the link can't be opened on this phone. Tapping the link in the email (on this phone) opens the app at
  * /auth-callback, which finishes sign-in; this screen then updates by itself.
  */
-export function EmailSignIn() {
+export function EmailSignIn({ onStuck, onSignedIn }: Props) {
   const { c } = useTheme();
   const sendLink = useSync((s) => s.sendLink);
+  const verifyCode = useSync((s) => s.verifyCode);
   const [email, setEmail] = useState('');
+  const [code, setCode] = useState('');
   const [sentTo, setSentTo] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -25,9 +34,12 @@ export function EmailSignIn() {
 
   useEffect(() => {
     if (wait <= 0) return;
-    const t = setTimeout(() => setWait((w) => w - 1), 1000);
+    const t = setTimeout(() => {
+      setWait((w) => w - 1);
+      if (wait === 1) onStuck?.();
+    }, 1000);
     return () => clearTimeout(t);
-  }, [wait]);
+  }, [wait, onStuck]);
 
   const send = async () => {
     setBusy(true);
@@ -37,6 +49,21 @@ export function EmailSignIn() {
       setSentTo(email.trim().toLowerCase());
       setWait(60);
       haptic.success();
+    } catch (e) {
+      setError(e instanceof Error ? e.message : String(e));
+      onStuck?.();
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const signInWithCode = async () => {
+    setBusy(true);
+    setError(null);
+    try {
+      await verifyCode(sentTo!, code);
+      haptic.success();
+      onSignedIn?.();
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
     } finally {
@@ -78,6 +105,17 @@ export function EmailSignIn() {
       <Text variant="small" tone="muted">
         It can take a minute; check spam too. The link works once, for 1 hour, and only on this phone.
       </Text>
+      <TextField
+        label="Or type the code from the email"
+        value={code}
+        onChangeText={setCode}
+        placeholder="123456"
+        keyboardType="number-pad"
+        autoComplete="one-time-code"
+        maxLength={12}
+        hint="For when you read your email on another device. If the email has no code, use the link."
+      />
+      {code ? <Button label="Sign in with the code" loading={busy} disabled={!/^\d{6,10}$/.test(code.replace(/\s/g, ''))} onPress={() => void signInWithCode()} /> : null}
       {error ? <Text tone="danger">{error}</Text> : null}
       <View style={styles.row}>
         <Button
@@ -94,6 +132,8 @@ export function EmailSignIn() {
           size="md"
           onPress={() => {
             setSentTo(null);
+            setCode('');
+            setWait(0);
             setError(null);
           }}
           style={styles.flex}

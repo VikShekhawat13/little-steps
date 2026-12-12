@@ -1,6 +1,9 @@
 import { Ionicons } from '@expo/vector-icons';
 import { Tabs } from 'expo-router';
 
+import { Screen } from '@/components/ui';
+import { AccountView } from '@/features/account/AccountView';
+import { useAccount } from '@/features/account/useAccount';
 import { USAGE_TABS } from '@/features/analytics/events';
 import { track } from '@/features/analytics/usage';
 import { stageOf, useHousehold } from '@/features/household/repo';
@@ -24,7 +27,16 @@ const babyTab = { title: 'Baby', icon: 'happy-outline', iconActive: 'happy' } as
 export default function TabsLayout() {
   const { c } = useTheme();
   const stage = stageOf(useHousehold().data);
+  const account = useAccount();
   const shown = stage === 'parent' ? tabs.map((t) => (t.name === 'kicks' ? { ...t, ...babyTab } : t)) : tabs;
+  // Takes the place of the tabs only. A kick session or the contraction timer that is open stays open.
+  if (account.phase === 'needed') {
+    return (
+      <Screen>
+        <AccountView />
+      </Screen>
+    );
+  }
   return (
     <Tabs
       screenListeners={({ route }) => ({

@@ -2,6 +2,7 @@ import { create } from 'zustand';
 
 import { openDatabase } from '@/db/client';
 import { getHousehold } from '@/features/household/repo';
+import { startTrial } from '@/features/account/useAccount';
 import { watchUsage } from '@/features/analytics/usage';
 import { deleteEverything, getCurrentConsent } from '@/features/privacy/repo';
 import { stopPendingRefresh, watchReminders } from '@/features/reminders/reminders';
@@ -46,6 +47,7 @@ export const useBoot = create<BootState>((set, get) => ({
 
   async refreshGate() {
     const [consent, household] = await Promise.all([getCurrentConsent(), getHousehold()]);
+    if (consent && household) await startTrial();
     set({ hasConsent: consent != null, hasHousehold: household != null });
   },
 

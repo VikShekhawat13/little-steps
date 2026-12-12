@@ -1,20 +1,19 @@
 import Constants from 'expo-constants';
 import { router } from 'expo-router';
-import { useState } from 'react';
 import { Alert, StyleSheet, View } from 'react-native';
 
 import { CoachTarget, useTour } from '@/components/coachmarks/Coachmarks';
 import { LookPicker } from '@/components/looks/LookPicker';
 import { Card, ListRow, Screen, Segmented, showToast, Text } from '@/components/ui';
+import { useAccount } from '@/features/account/useAccount';
 import { useBoot } from '@/features/app/boot';
 import { setUsageStats, track, usageConfigured } from '@/features/analytics/usage';
 import { useHousehold } from '@/features/household/repo';
 import { authenticate, canUseAppLock } from '@/features/lock/lock';
-import { exportAllData } from '@/features/privacy/repo';
+import { useDataActions } from '@/features/privacy/useDataActions';
 import { refreshReminders } from '@/features/reminders/reminders';
 import { useSettings, type ThemePref } from '@/features/settings/store';
 import { formatDate } from '@/lib/dates';
-import { haptic } from '@/lib/haptics';
 import { requestReminderPermission } from '@/lib/notifications';
 import { useSync } from '@/sync/store';
 import { space } from '@/theme/tokens';
@@ -23,11 +22,11 @@ export default function More() {
   const { data } = useHousehold();
   const settings = useSettings();
   const encrypted = useBoot((s) => s.encrypted);
-  const wipe = useBoot((s) => s.wipe);
   const syncStatus = useSync((s) => s.status);
   const syncError = useSync((s) => s.error);
-  const syncOn = syncStatus === 'on';
-  const [exporting, setExporting] = useState(false);
+  const email = useSync((s) => s.email);
+  const account = useAccount();
+  const { exporting, onExport, onDelete } = useDataActions();
 
   useTour('more', [
     {
@@ -69,58 +68,6 @@ export default function More() {
     await refreshReminders();
   };
 
-  const onExport = async () => {
-    Alert.alert(
-      'Export your data',
-      'This creates a readable file with everything you have entered. The file itself is not encrypted, so save it somewhere private.',
-      [
-        { text: 'Cancel', style: 'cancel' },
-        {
-          text: 'Export',
-          onPress: async () => {
-            setExporting(true);
-            try {
-              await exportAllData();
-              track('export_made');
-            } catch (e) {
-              Alert.alert('Export failed', e instanceof Error ? e.message : String(e));
-            } finally {
-              setExporting(false);
-            }
-          },
-        },
-      ]
-    );
-  };
-
-  const onDelete = () => {
-    haptic.warning();
-    Alert.alert(
-      'Delete everything?',
-      syncOn
-        ? 'This permanently erases all your Little Steps data and settings from this phone, deletes your family’s cloud copy and your sign-in. Your partner’s phone keeps its own data. It cannot be undone. Export first if you want a copy.'
-        : 'This permanently erases all your Little Steps data and settings from this phone. It cannot be undone. Export first if you want a copy.',
-      [
-        { text: 'Cancel', style: 'cancel' },
-        {
-          text: 'Delete everything',
-          style: 'destructive',
-          onPress: async () => {
-            if (settings.appLock && !(await authenticate('Confirm deletion'))) return;
-            try {
-              await wipe();
-            } catch (e) {
-              Alert.alert(
-                'Couldn’t delete the cloud copy',
-                `${e instanceof Error ? e.message : String(e)}\n\nNothing was deleted. Connect to the internet and try again.`
-              );
-            }
-          },
-        },
-      ]
-    );
-  };
-
   return (
     <Screen>
       <Text variant="title">More</Text>
@@ -157,7 +104,19 @@ export default function More() {
       </Section>
 
       {syncStatus !== 'unconfigured' ? (
-        <Section title="Partner sync">
+        <Section title="Account & partner">
+          <ListRow
+            icon="person-circle"
+            title={account.phase === 'signed_in' ? 'Your account' : 'Create your free account'}
+            subtitle={
+              account.phase === 'signed_in'
+                ? (email ?? 'Signed in')
+                : account.phase === 'trial'
+                  ? `Try the app without one for ${account.daysLeft} more day${account.daysLeft === 1 ? '' : 's'}`
+                  : undefined
+            }
+            onPress={() => router.push('/settings/account')}
+          />
           <ListRow
             icon={syncStatus === 'on' ? 'cloud-done' : 'cloud-outline'}
             iconTone="accent"

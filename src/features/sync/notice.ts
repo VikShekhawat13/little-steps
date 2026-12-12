@@ -18,7 +18,7 @@ export const syncNoticePoints: { icon: 'mail' | 'lock-closed' | 'server' | 'tras
   {
     icon: 'mail',
     title: 'Your email, only to sign in',
-    body: 'We use your email address only to send sign-in links and to know which family you belong to. Never for marketing.',
+    body: 'It is the email of your account. It tells the server which family you belong to. Never for marketing.',
   },
   {
     icon: 'people',
@@ -28,6 +28,6 @@ export const syncNoticePoints: { icon: 'mail' | 'lock-closed' | 'server' | 'tras
   {
     icon: 'trash',
     title: 'Stop any time',
-    body: 'Turn sync off, delete the cloud copy, or delete everything (including your sign-in) from More → Backup & partner sync.',
+    body: 'Turn sync off, delete the cloud copy, or delete everything (including your account) from More.',
   },
 ];

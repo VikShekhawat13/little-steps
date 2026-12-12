@@ -291,6 +291,22 @@ record, content sources, app version.
 
 ---
 
+## 6.12 Accounts (0.8.0)
+
+- **Rule** (`src/features/account/trial.ts`, pure and tested): 5 × 24 hours without an account, then `needed`. Families
+  who update get their 5 days from the first start of 0.8.0. Stored in `app_setting` (`trialStartedAt`).
+- **Gate:** `(tabs)/_layout.tsx` shows `AccountView` in place of the tabs. Screens opened on top of them (a kick
+  session, the contraction timer, help, privacy) are never interrupted, and the clock is only read when the app
+  comes to the front.
+- **It fails open:** no server in the build, sign-in state not known yet, offline with an old session
+  (`isAuthRetryableFetchError`), or an email that can't be sent or doesn't arrive (*Continue for today*).
+- **Sign-in:** the email link (PKCE) or the code in the same email (`verifyOtp`, type `email`).
+- **Counting:** `mark_active` once a week and once per version per account. The owner reads totals from the
+  `reports` schema in the SQL editor; the API can't reach it. Set-up: [`ACCOUNTS-SETUP.md`](ACCOUNTS-SETUP.md).
+- **Account ≠ backup.** Entries stay on the phone until a parent turns on sync, which keeps its own consent.
+
+---
+
 ## 7. Backup & partner sync (0.2.0)
 
 Optional and off by default. The phone stays the source the screens read from; Supabase only holds

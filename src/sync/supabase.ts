@@ -47,7 +47,10 @@ export function supabase(): SupabaseClient {
 export function friendlyError(e: unknown): string {
   const msg = e instanceof Error ? e.message : typeof e === 'object' && e && 'message' in e ? String((e as { message: unknown }).message) : String(e);
   if (/network|fetch|Failed to fetch|timeout/i.test(msg)) return 'No internet connection. Try again when you’re online.';
+  if (/signups? (are |is )?(not allowed|disabled)/i.test(msg)) return 'New accounts can’t be created at the moment.';
+  if (/not authorized|error sending/i.test(msg)) return 'We couldn’t send an email to this address. This is a problem on our side, not yours.';
+  if (/email rate limit/i.test(msg)) return 'A lot of sign-in emails were sent just now. Please try again in an hour.';
   if (/rate limit|too many/i.test(msg)) return 'Too many tries. Please wait a minute and try again.';
-  if (/expired|invalid|otp|code verifier|flow state/i.test(msg)) return 'That sign-in link didn’t work or has expired. Ask for a new one and open it on this phone.';
+  if (/expired|invalid|otp|code verifier|flow state/i.test(msg)) return 'That link or code didn’t work or has expired. Ask for a new one and use it on this phone.';
   return msg;
 }

@@ -91,7 +91,6 @@ export default function SyncSettings() {
         />
         <Button label="My partner already uses sync: join their family" variant="secondary" icon="people" onPress={() => router.push('/settings/join')} />
         {error ? <Text tone="danger">{error}</Text> : null}
-        <Button label="Sign out" variant="ghost" onPress={() => void run('out', s.signOut)} />
       </Screen>
     );
   }
@@ -145,7 +144,7 @@ export default function SyncSettings() {
         variant="ghost"
         icon="log-out"
         onPress={async () => {
-          if (await confirm({ title: 'Sign out?', message: 'This phone stops syncing. Your data stays on this phone and in the cloud copy.', confirmLabel: 'Sign out' })) {
+          if (await confirm({ title: 'Sign out?', message: 'This phone stops syncing. Your data stays on this phone and in the cloud copy. After the first 5 days you need to sign in to use the app.', confirmLabel: 'Sign out' })) {
             void run('out', s.signOut);
           }
         }}

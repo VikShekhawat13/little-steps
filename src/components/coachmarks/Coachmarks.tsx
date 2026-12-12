@@ -51,6 +51,8 @@ type Ctx = {
   register: (id: string, ref: RefObject<ViewRef | null>) => void;
   unregister: (id: string) => void;
   start: (tourId: string | null, steps: TourStep[]) => void;
+  /** Closes a tour whose screen has gone. It isn't marked as seen, so it comes back. */
+  stop: (tourId: string) => void;
 };
 
 const CoachContext = createContext<Ctx | null>(null);
@@ -71,6 +73,7 @@ export function CoachmarkProvider({ children }: { children: ReactNode }) {
       register: (id, ref) => targets.current.set(id, ref),
       unregister: (id) => targets.current.delete(id),
       start: (tourId, steps) => setActive((cur) => cur ?? { tourId, steps, index: 0 }),
+      stop: (tourId) => setActive((cur) => (cur?.tourId === tourId ? null : cur)),
     }),
     []
   );
@@ -126,7 +129,7 @@ export function CoachTarget({ id, children, style }: { id: string; children: Rea
 
 /** Shows `steps` once per install, the first time the screen is focused. */
 export function useTour(tourId: string, steps: TourStep[], enabled = true) {
-  const { start } = useCoach();
+  const { start, stop } = useCoach();
   const seen = useSettings((s) => s.seenTips.includes(tourId));
   const stepsRef = useRef(steps);
   useEffect(() => {
@@ -137,8 +140,11 @@ export function useTour(tourId: string, steps: TourStep[], enabled = true) {
     useCallback(() => {
       if (!enabled || seen) return;
       const t = setTimeout(() => start(tourId, stepsRef.current), 700);
-      return () => clearTimeout(t);
-    }, [enabled, seen, start, tourId])
+      return () => {
+        clearTimeout(t);
+        stop(tourId);
+      };
+    }, [enabled, seen, start, stop, tourId])
   );
 }
 

@@ -7,6 +7,7 @@ import { CrayonScene } from '@/components/looks/CrayonScene';
 import { JungleScene } from '@/components/looks/JungleScene';
 import { Trail } from '@/components/looks/Trail';
 import { Button, Card, Hero, ProgressRing, Screen, Text } from '@/components/ui';
+import { TrialCard } from '@/features/account/TrialCard';
 import { addPack } from '@/features/checklists/repo';
 import { pregnancyProgress } from '@/features/household/pregnancy';
 import { stageOf, useHousehold, type Pregnancy } from '@/features/household/repo';
@@ -149,6 +150,7 @@ function PregnancyToday({ pregnancy, nickname }: { pregnancy: Pregnancy; nicknam
         </CoachTarget>
       ) : null}
 
+      <TrialCard />
       <QuickActions actions={quickActions} />
 
       {p.weeks >= 34 ? (

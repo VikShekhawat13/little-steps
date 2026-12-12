@@ -55,7 +55,7 @@ Supabase's **default** email templates already do this, so there is nothing to e
 
 1. **Sign-in settings**: Authentication → **CONFIGURATION → Sign In / Providers**
    (https://supabase.com/dashboard/project/_/auth/providers).
-   - **Allow new users to sign up**: on for now (turn off in Step 7).
+   - **Allow new users to sign up**: on for now (keep it on).
    - Click **Email**: *Enable Email provider* on, *Confirm email* on. Save.
    - Phone, Anonymous and all social providers: leave **off**.
 2. **Allow the app's link**: Authentication → **CONFIGURATION → URL Configuration**
@@ -63,13 +63,12 @@ Supabase's **default** email templates already do this, so there is nothing to e
    - **Site URL**: `littlesteps://auth-callback` → Save.
    - **Redirect URLs** → *Add URL* → `littlesteps://auth-callback` → Save.
 
-> **Email delivery:** Supabase's built-in sender is for small use and only sends a few emails per
-> hour. That's enough for two parents. If an email doesn't arrive, wait a few minutes and check
-> spam.
+> **Email delivery:** Supabase's built-in sender only delivers to members of your Supabase team, at most
+> two emails an hour. It is **not** enough for your partner or anyone else. Connect your own sender:
+> [ACCOUNTS-SETUP.md](ACCOUNTS-SETUP.md), step 3.
 >
 > **If a link says it has expired straight away**, your email provider may be "pre-opening" links
-> to scan them. Ask for a new link and tap it quickly; if it keeps happening, connect your own email
-> sender (Authentication → Emails → SMTP Settings) and switch the app back to 6-digit codes.
+> to scan them. Put a code in the email as well: [ACCOUNTS-SETUP.md](ACCOUNTS-SETUP.md), step 4.
 
 ## Step 5: Copy the two app values
 
@@ -101,11 +100,10 @@ npx -y eas-cli@latest env:create --environment preview --name EXPO_PUBLIC_SUPABA
 
 Values starting with `EXPO_PUBLIC_` are built into the app, which is intended for these two.
 
-## Step 7: After both parents have signed in
+## Step 7: Accounts (from 0.8.0)
 
-1. **Authentication → Sign In / Providers → Allow new users to sign up: off.**
-   Now nobody else can create an account in your project, even if they find the URL.
-2. **Authentication → Users** should list exactly your two emails.
+Everyone gets an account, so **Allow new users to sign up** stays **on**. Do the steps in
+[ACCOUNTS-SETUP.md](ACCOUNTS-SETUP.md): the accounts tables, an email sender, the email text and your numbers.
 
 ## Keeping it healthy
 

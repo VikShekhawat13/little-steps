@@ -1,4 +1,4 @@
-# Test scenarios (0.7.0)
+# Test scenarios (0.8.0)
 
 Manual checks to run on a real Android phone before the release is used day to day.
 Run the **Must** scenarios on every build; **Should** ones when time allows.
@@ -229,6 +229,23 @@ Phone A = the phone that already has your family; phone B = your partner's phone
 | V2 | Must | On | Turn it on, open Lists, put the app in the background | `screen_viewed` arrives within a minute, without name, date or IP |
 | V3 | Must | Off again | Turn it off, use the app | Nothing new arrives |
 | V4 | Should | Offline | Turn it on, flight mode, open Lists, go online and reopen | The event arrives later with its original time |
+
+## W. Accounts
+
+Do [ACCOUNTS-SETUP.md](ACCOUNTS-SETUP.md) first. To skip the wait, set the phone's date 6 days ahead, reopen the app, and set it back afterwards.
+
+| ID | Priority | Scenario | Steps | Expected |
+|---|---|---|---|---|
+| W1 | Must | Update from 0.7.0 | Install over it, agree to the notice | All entries there; More says 5 more days |
+| W2 | Must | Sign in with the link | More → Create your free account → an email outside your Supabase team → tap the link on the phone | "You're signed in" with your email |
+| W3 | Must | Sign in with the code | Same, but read the email on another device and type the code | Signed in |
+| W4 | Must | After 5 days | Not signed in, date 6 days ahead, reopen | The app asks to sign in. Contractions (while pregnant), help numbers, export and delete still open |
+| W5 | Must | Nothing is interrupted | Start the contraction timer or a kick session, put the app away, date 6 days ahead, return | The timer or session is still there |
+| W6 | Must | Email doesn't work | On the sign-in screen: flight mode, ask for a link, then Continue for today | The app opens; asks again the next day |
+| W7 | Must | Signed in and offline | Sign in, close the app, flight mode, wait over an hour, open | The app opens normally |
+| W8 | Must | Partner | Sign in on phone B with another email → Join my partner → scan the QR | Same family on both |
+| W9 | Must | Delete the account | More → Your account → Delete my account | Data still on the phone; the email is gone from Supabase → Authentication → Users |
+| W10 | Should | Numbers | `select * from reports.overview` | Registered and active go up after W2; down after W9 |
 
 ## Automated checks (run by the developer on every change)
 

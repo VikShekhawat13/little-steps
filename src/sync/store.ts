@@ -1,4 +1,5 @@
 import { base64urlnopad } from '@scure/base';
+import { isAuthRetryableFetchError } from '@supabase/supabase-js';
 import { getRandomBytes } from 'expo-crypto';
 import * as Linking from 'expo-linking';
 import { AppState } from 'react-native';
@@ -8,8 +9,10 @@ import { decodeInvite, encodeInvite, parseRecoveryCode } from '@/crypto/codes';
 import { forgetFamilyKey, getFamilyKey, getOrCreateFamilyKey, setFamilyKey } from '@/crypto/familyKey';
 import { dbEvents } from '@/db/events';
 import { clearSyncedData, enqueueAllRows, SYNCED_TABLES } from '@/db/write';
+import { markActive } from '@/features/account/activity';
 import { getHousehold } from '@/features/household/repo';
 import { getOptionalConsent, grantOptionalConsent, withdrawOptionalConsent } from '@/features/privacy/repo';
+import { useSettings } from '@/features/settings/store';
 import { SYNC_NOTICE_VERSION } from '@/features/sync/notice';
 import { keyOpensHousehold, pendingCount, pull, readSyncState, syncOnce, writeSyncState } from './engine';
 import { friendlyError, supabase, syncConfigured } from './supabase';
@@ -18,6 +21,8 @@ export type SyncStatus = 'unconfigured' | 'signed_out' | 'signed_in' | 'on';
 
 type SyncStore = {
   status: SyncStatus;
+  /** The saved sign-in has been looked up, so `signed_out` is certain. */
+  checked: boolean;
   email: string | null;
   householdId: string | null;
   lastSyncedAt: string | null;
@@ -29,6 +34,8 @@ type SyncStore = {
   sendLink: (email: string) => Promise<void>;
   /** Finishes sign-in with the one-time code from the link. */
   completeLink: (code: string) => Promise<void>;
+  /** Finishes sign-in with the number in the email, for when the link can't be opened on this phone. */
+  verifyCode: (email: string, code: string) => Promise<void>;
   /** First phone: register the family, create the key and upload everything. */
   turnOn: () => Promise<void>;
   syncNow: () => Promise<void>;
@@ -41,11 +48,14 @@ type SyncStore = {
   signOut: () => Promise<void>;
   /** Deletes the family's cloud copy (for everyone). Keeps the data on this phone. */
   deleteCloudCopy: () => Promise<void>;
+  /** Deletes this person's account. Keeps the data on the phone, and the family's cloud copy if a partner still uses it. */
+  deleteAccount: () => Promise<void>;
   /** Part of "Delete everything": cloud copy, sign-in account and key. Throws if offline. */
   eraseCloud: () => Promise<void>;
 };
 
 let started = false;
+let listening = false;
 let applyingRemote = false;
 let debounce: ReturnType<typeof setTimeout> | null = null;
 
@@ -53,6 +63,33 @@ export const useSync = create<SyncStore>((set, get) => {
   async function refresh() {
     const state = await readSyncState();
     set({ householdId: state.householdId, lastSyncedAt: state.lastSyncedAt, pending: await pendingCount() });
+  }
+
+  const signedIn = () => get().status === 'on' || get().status === 'signed_in';
+
+  async function welcome(email: string | null) {
+    const { householdId } = await readSyncState();
+    set({ email, status: householdId ? 'on' : 'signed_in', checked: true, error: null });
+    startAutoSync();
+    void markActive();
+  }
+
+  /** Keeps up with a sign-in that ends or is renewed by itself. Only notes it: calling Supabase in here would wait forever. */
+  function listen() {
+    if (listening) return;
+    listening = true;
+    supabase().auth.onAuthStateChange((event, session) => {
+      if (event === 'SIGNED_OUT') set({ status: 'signed_out', email: null, checked: true });
+      else if (session?.user.email) set({ email: session.user.email });
+    });
+  }
+
+  async function forgetAccount() {
+    // Local: works offline too, and leaves this person's other phone signed in.
+    await supabase().auth.signOut({ scope: 'local' }).catch(() => undefined);
+    await writeSyncState({ remote_household: null, pull_cursor: null, last_synced_at: null });
+    await useSettings.getState().set('activeMark', null);
+    set({ status: 'signed_out', email: null, householdId: null, error: null, checked: true });
   }
 
   function startAutoSync() {
@@ -67,7 +104,9 @@ export const useSync = create<SyncStore>((set, get) => {
     });
     // Catch up whenever the app comes to the front, and every 2 minutes while open.
     AppState.addEventListener('change', (s) => {
-      if (s === 'active') void get().syncNow();
+      if (s !== 'active') return;
+      void get().syncNow();
+      if (signedIn()) void markActive();
     });
     setInterval(() => {
       if (AppState.currentState === 'active') void get().syncNow();
@@ -93,6 +132,7 @@ export const useSync = create<SyncStore>((set, get) => {
 
   return {
     status: syncConfigured ? 'signed_out' : 'unconfigured',
+    checked: false,
     email: null,
     householdId: null,
     lastSyncedAt: null,
@@ -104,13 +144,18 @@ export const useSync = create<SyncStore>((set, get) => {
       if (!syncConfigured) return set({ status: 'unconfigured' });
       await refresh();
       try {
-        const { data } = await supabase().auth.getSession();
+        listen();
+        const { data, error } = await supabase().auth.getSession();
         const user = data.session?.user ?? null;
+        // Offline, an old sign-in can't be renewed. That person is still signed in.
+        const known = !!user || (!!error && isAuthRetryableFetchError(error));
         const { householdId } = await readSyncState();
         set({
           email: user?.email ?? null,
-          status: !user ? 'signed_out' : householdId ? 'on' : 'signed_in',
+          status: !known ? 'signed_out' : householdId ? 'on' : 'signed_in',
+          checked: true,
         });
+        if (user) void markActive();
       } catch (e) {
         set({ error: friendlyError(e) });
       }
@@ -129,9 +174,17 @@ export const useSync = create<SyncStore>((set, get) => {
     async completeLink(code) {
       const { data, error } = await supabase().auth.exchangeCodeForSession(code);
       if (error) throw new Error(friendlyError(error));
-      const { householdId } = await readSyncState();
-      set({ email: data.user?.email ?? null, status: householdId ? 'on' : 'signed_in', error: null });
-      startAutoSync();
+      await welcome(data.user?.email ?? null);
+    },
+
+    async verifyCode(email, code) {
+      const { data, error } = await supabase().auth.verifyOtp({
+        email: email.trim().toLowerCase(),
+        token: code.replace(/\D/g, ''),
+        type: 'email',
+      });
+      if (error) throw new Error(friendlyError(error));
+      await welcome(data.user?.email ?? null);
     },
 
     async turnOn() {
@@ -226,9 +279,16 @@ export const useSync = create<SyncStore>((set, get) => {
     },
 
     async signOut() {
-      await supabase().auth.signOut().catch(() => undefined);
-      await writeSyncState({ remote_household: null, pull_cursor: null, last_synced_at: null });
-      set({ status: 'signed_out', email: null, error: null });
+      await forgetAccount();
+      await refresh();
+    },
+
+    async deleteAccount() {
+      const { error } = await supabase().rpc('delete_my_account');
+      if (error) throw new Error(friendlyError(error));
+      await withdrawOptionalConsent(SYNC_NOTICE_VERSION);
+      await forgetFamilyKey();
+      await forgetAccount();
       await refresh();
     },
 
@@ -256,7 +316,7 @@ export const useSync = create<SyncStore>((set, get) => {
       }
       const { error } = await supabase().rpc('delete_my_account');
       if (error) throw new Error(friendlyError(error));
-      await supabase().auth.signOut().catch(() => undefined);
+      await supabase().auth.signOut({ scope: 'local' }).catch(() => undefined);
       await forgetFamilyKey();
       set({ status: 'signed_out', email: null, householdId: null, error: null });
     },

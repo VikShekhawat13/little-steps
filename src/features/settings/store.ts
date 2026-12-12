@@ -20,6 +20,11 @@ export type SettingsValues = {
   /** Optional anonymous usage statistics, and the random id they carry. See src/features/analytics. */
   usageStats: boolean;
   usageId: string | null;
+  /** When the days without an account began, and one more day when signing in failed. See src/features/account. */
+  trialStartedAt: string | null;
+  trialExtraUntil: string | null;
+  /** The last week (and version) the server was told this account is in use. */
+  activeMark: string | null;
 };
 
 const defaults: SettingsValues = {
@@ -33,6 +38,9 @@ const defaults: SettingsValues = {
   seenTips: [],
   usageStats: false,
   usageId: null,
+  trialStartedAt: null,
+  trialExtraUntil: null,
+  activeMark: null,
 };
 
 type SettingsStore = SettingsValues & {

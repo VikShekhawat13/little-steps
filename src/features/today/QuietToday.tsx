@@ -2,6 +2,7 @@ import { router } from 'expo-router';
 import { StyleSheet } from 'react-native';
 
 import { Button, Card, Hero, Screen, Text } from '@/components/ui';
+import { TrialCard } from '@/features/account/TrialCard';
 import { greeting } from '@/lib/dates';
 import { space } from '@/theme/tokens';
 import { Agenda } from './Agenda';
@@ -40,6 +41,7 @@ export function QuietToday({ nickname, paused }: { nickname: string; paused: boo
           <Button label="Our baby is here" icon="heart" variant="secondary" onPress={() => router.push('/care/baby')} />
         </Card>
       )}
+      <TrialCard />
       <Agenda hasBaby />
       <Button label="Add a visit" icon="calendar" variant="secondary" onPress={() => router.push('/care/visit-edit')} />
       <JournalCard />

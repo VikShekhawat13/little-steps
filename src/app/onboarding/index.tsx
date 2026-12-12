@@ -7,6 +7,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Button, Text } from '@/components/ui';
 import { useBoot } from '@/features/app/boot';
+import { syncConfigured } from '@/sync/supabase';
 import { radius, space } from '@/theme/tokens';
 import { useTheme } from '@/theme/useTheme';
 
@@ -79,7 +80,7 @@ export default function Welcome() {
           onPress={() => router.push('/onboarding/privacy')}
         />
         <Text variant="small" tone="onHero" align="center" style={styles.note}>
-          Takes about a minute. No sign-up, no email.
+          {syncConfigured ? 'Takes about a minute. No account needed for the first 5 days.' : 'Takes about a minute. No sign-up, no email.'}
         </Text>
       </View>
     </LinearGradient>
