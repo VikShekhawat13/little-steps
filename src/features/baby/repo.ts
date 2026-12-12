@@ -3,7 +3,7 @@ import { useQuery } from '@/db/useQuery';
 import { insertRow, softDeleteRow, updateRow } from '@/db/write';
 import { currentHouseholdId } from '@/features/household/repo';
 import { addDays, dayOf, parseISODate, today } from '@/lib/dates';
-import type { FeedMethod, LogKind, NappyMethod } from './labels';
+import type { FeedMethod, LogKind, NappyMethod, StoolColor, StoolSize, StoolTexture } from './labels';
 
 export type BabyLog = {
   id: string;
@@ -16,14 +16,17 @@ export type BabyLog = {
   name: string | null;
   dose: string | null;
   note: string | null;
+  stool_color: StoolColor | null;
+  stool_texture: StoolTexture | null;
+  stool_size: StoolSize | null;
 };
 export type BabyLogInput = Omit<BabyLog, 'id'>;
 
-const COLS = 'id, child_id, kind, at, ended_at, method, amount_ml, name, dose, note';
+const COLS = 'id, child_id, kind, at, ended_at, method, amount_ml, name, dose, note, stool_color, stool_texture, stool_size';
 const clean = (s: string | null) => s?.trim() || null;
 const tidy = (x: BabyLogInput) => ({ ...x, name: clean(x.name), dose: clean(x.dose), note: clean(x.note) });
 
-const blank = { ended_at: null, method: null, amount_ml: null, name: null, dose: null, note: null };
+const blank = { ended_at: null, method: null, amount_ml: null, name: null, dose: null, note: null, stool_color: null, stool_texture: null, stool_size: null };
 
 /** One tap: saves it as happening now. Details can be added later. */
 export async function logNow(childId: string, kind: 'feed' | 'nappy', method: FeedMethod | NappyMethod): Promise<string> {
@@ -69,15 +72,33 @@ export function useBabyDay(childId: string | undefined) {
       if (!childId) return null;
       // One extra day back: a sleep that began yesterday evening still counts towards today.
       const from = parseISODate(addDays(today(), -1)).toISOString();
-      const [recent, lastFeed, lastNappy, sleeping] = await Promise.all([
+      const [recent, lastFeed, lastNappy, sleeping, lastSleep] = await Promise.all([
         db.getAllAsync<BabyLog>(`SELECT ${COLS} FROM baby_log WHERE child_id = ? AND deleted_at IS NULL AND at >= ? ORDER BY at DESC`, [childId, from]),
         db.getFirstAsync<BabyLog>(`SELECT ${COLS} FROM baby_log WHERE child_id = ? AND kind = 'feed' AND deleted_at IS NULL ORDER BY at DESC LIMIT 1`, [childId]),
         db.getFirstAsync<BabyLog>(`SELECT ${COLS} FROM baby_log WHERE child_id = ? AND kind = 'nappy' AND deleted_at IS NULL ORDER BY at DESC LIMIT 1`, [childId]),
         runningSleep(childId),
+        db.getFirstAsync<BabyLog>(
+          `SELECT ${COLS} FROM baby_log WHERE child_id = ? AND kind = 'sleep' AND ended_at IS NOT NULL AND deleted_at IS NULL ORDER BY ended_at DESC LIMIT 1`,
+          [childId]
+        ),
       ]);
-      return { recent, lastFeed, lastNappy, sleeping };
+      return { recent, lastFeed, lastNappy, sleeping, lastSleep };
     },
     [childId, dayOf(new Date().toISOString())]
+  );
+}
+
+/** Everything logged on the days `from`..`to`, oldest first, plus the evening before (a sleep can run past midnight). */
+export function useLogsBetween(childId: string, from: string, to: string) {
+  return useQuery(
+    ['baby_log'],
+    ({ db }) =>
+      db.getAllAsync<BabyLog>(`SELECT ${COLS} FROM baby_log WHERE child_id = ? AND deleted_at IS NULL AND at >= ? AND at < ? ORDER BY at`, [
+        childId,
+        parseISODate(addDays(from, -1)).toISOString(),
+        parseISODate(addDays(to, 1)).toISOString(),
+      ]),
+    [childId, from, to]
   );
 }
 

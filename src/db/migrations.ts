@@ -183,6 +183,54 @@ export const migrations: string[] = [
   -- beginning, so nothing the other phone added before this update is missed.
   DELETE FROM sync_state WHERE key = 'pull_cursor';
   `,
+
+  // 4 — New-parent version: nappy details, baby notes, growth, firsts. Usage statistics wait here (only if turned on).
+  `
+  ALTER TABLE baby_log ADD COLUMN stool_color TEXT;
+  ALTER TABLE baby_log ADD COLUMN stool_texture TEXT;
+  ALTER TABLE baby_log ADD COLUMN stool_size TEXT;
+
+  CREATE TABLE baby_note (
+    id TEXT PRIMARY KEY NOT NULL,
+    child_id TEXT NOT NULL,
+    kind TEXT NOT NULL,
+    at TEXT NOT NULL,
+    value REAL,
+    unit TEXT,
+    minutes INTEGER,
+    note TEXT,${SYNC_COLS}
+  );
+  CREATE INDEX baby_note_at ON baby_note (at);
+
+  CREATE TABLE growth (
+    id TEXT PRIMARY KEY NOT NULL,
+    child_id TEXT NOT NULL,
+    measured_on TEXT NOT NULL,
+    weight_g INTEGER,
+    length_mm INTEGER,
+    head_mm INTEGER,
+    note TEXT,${SYNC_COLS}
+  );
+
+  CREATE TABLE milestone (
+    id TEXT PRIMARY KEY NOT NULL,
+    child_id TEXT NOT NULL,
+    title TEXT NOT NULL,
+    template_ref TEXT,
+    happened_on TEXT NOT NULL,
+    note TEXT,${SYNC_COLS}
+  );
+
+  CREATE TABLE usage_event (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    name TEXT NOT NULL,
+    props_json TEXT NOT NULL,
+    at TEXT NOT NULL
+  );
+
+  -- Read everything again: the version before this one skipped the new tables and columns.
+  DELETE FROM sync_state WHERE key = 'pull_cursor';
+  `,
 ];
 
 export async function migrate(db: SQLiteDatabase): Promise<void> {

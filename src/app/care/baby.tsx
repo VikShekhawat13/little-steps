@@ -3,9 +3,12 @@ import { useState } from 'react';
 import { Alert } from 'react-native';
 
 import { Button, Card, DateField, Screen, showToast, Text, TextField } from '@/components/ui';
+import { VaccinePicker } from '@/features/baby/VaccinePicker';
+import { welcomeBaby, type VaccineChoice } from '@/features/baby/welcome';
+import { oldestBirthDate } from '@/features/household/child';
 import { addChild, removeChild, updateChild, useHousehold, type Child } from '@/features/household/repo';
 import { confirm } from '@/lib/confirm';
-import { addDays, today } from '@/lib/dates';
+import { today } from '@/lib/dates';
 import { haptic } from '@/lib/haptics';
 import { goBackOr } from '@/lib/nav';
 
@@ -30,6 +33,7 @@ function Form({ existing, siblings }: { existing: Child | null; siblings: Child[
   // A twin most likely shares the birthday.
   const [birthDate, setBirthDate] = useState(existing?.birth_date ?? siblings[0]?.birth_date ?? today());
   const [saving, setSaving] = useState(false);
+  const [vaccines, setVaccines] = useState<VaccineChoice>(null);
   const first = !existing && siblings.length === 0;
 
   const save = async () => {
@@ -41,7 +45,8 @@ function Form({ existing, siblings }: { existing: Child | null; siblings: Child[
         goBackOr('/');
         return;
       }
-      await addChild({ nickname: name, birthDate });
+      const id = await addChild({ nickname: name, birthDate });
+      await welcomeBaby(id, vaccines, first);
       haptic.success();
       showToast(`Welcome to the world, ${name.trim()}!`, 'heart');
       router.dismissTo('/');
@@ -58,8 +63,8 @@ function Form({ existing, siblings }: { existing: Child | null; siblings: Child[
       title: `Remove ${existing.nickname}?`,
       message:
         siblings.length === 1
-          ? 'Their feeds, nappies, sleep, medicines and vaccine list are deleted too, and the app goes back to pregnancy mode.'
-          : 'Their feeds, nappies, sleep, medicines and vaccine list are deleted too.',
+          ? 'Everything logged for them (feeds, nappies, sleep, medicines, notes, growth, firsts and vaccines) is deleted too, and the app leaves baby mode.'
+          : 'Everything logged for them (feeds, nappies, sleep, medicines, notes, growth, firsts and vaccines) is deleted too.',
       confirmLabel: 'Remove',
       destructive: true,
     });
@@ -80,11 +85,12 @@ function Form({ existing, siblings }: { existing: Child | null; siblings: Child[
       {first ? (
         <Card tone="primary">
           <Text variant="heading">Congratulations, both of you 💗</Text>
-          <Text>The app now switches to baby mode: feeds, nappies, sleep and baby’s vaccines. Everything from the pregnancy is kept.</Text>
+          <Text>The app now switches to baby mode: feeds, nappies, sleep, growth and firsts. A “Home after birth” list is waiting in Lists. Everything from the pregnancy is kept.</Text>
         </Card>
       ) : null}
       <TextField label="What do you call baby?" placeholder="A nickname is fine" value={name} onChangeText={setName} maxLength={40} autoCapitalize="words" />
-      <DateField label="Birth date" value={birthDate} onChange={setBirthDate} minimumDate={addDays(today(), -366 * 6)} maximumDate={today()} />
+      <DateField label="Birth date" value={birthDate} onChange={setBirthDate} minimumDate={oldestBirthDate()} maximumDate={today()} />
+      {existing ? null : <VaccinePicker value={vaccines} onChange={setVaccines} />}
       <Text variant="small" tone="muted">
         {first ? 'Twins? Save the first baby, then add the other one from More → your family.' : 'Vaccine dates are worked out from the birth date.'}
       </Text>

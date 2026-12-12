@@ -21,7 +21,10 @@ export function refreshReminders(): Promise<void> {
       return;
     }
     const [visits, schedule, pregnancy] = await Promise.all([listAppointments(), listScheduleItems(), getActivePregnancy()]);
-    await replaceReminders('planned', planReminders(visits, schedule.items, new Date()));
+    // Nothing about a pregnancy that is over or paused.
+    const over = new Set(schedule.subjects.filter((s) => s.over).map((s) => s.id));
+    const current = schedule.items.filter((i) => !over.has(i.subject_id));
+    await replaceReminders('planned', planReminders(visits, current, new Date()));
 
     const weekly = pregnancy?.status === 'active' ? pregnancy.due_date : 'none';
     if (weekly !== weeklyFor) {

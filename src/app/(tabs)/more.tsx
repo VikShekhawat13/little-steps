@@ -129,7 +129,7 @@ export default function More() {
             subtitle={
               data?.children.length
                 ? data.children.map((x) => x.nickname).join(' & ')
-                : data?.pregnancy
+                : data?.pregnancy?.status === 'active'
                   ? `Due ${formatDate(data.pregnancy.due_date, { weekday: true })}`
                   : undefined
             }
@@ -147,7 +147,7 @@ export default function More() {
           subtitle="Emergency, ambulance, someone to talk to"
           onPress={() => router.push('/care/help')}
         />
-        {data?.children.length ? (
+        {data?.children.length && data.pregnancy ? (
           <ListRow icon="timer" iconTone="accent" title="Contraction history" onPress={() => router.push('/care/contractions')} />
         ) : null}
       </Section>

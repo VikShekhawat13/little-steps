@@ -7,54 +7,51 @@ import { CrayonScene } from '@/components/looks/CrayonScene';
 import { JungleScene } from '@/components/looks/JungleScene';
 import { Trail } from '@/components/looks/Trail';
 import { Button, Card, Hero, ProgressRing, Screen, Text } from '@/components/ui';
-import { useBoot } from '@/features/app/boot';
 import { addPack } from '@/features/checklists/repo';
 import { pregnancyProgress } from '@/features/household/pregnancy';
-import { useHousehold } from '@/features/household/repo';
+import { stageOf, useHousehold, type Pregnancy } from '@/features/household/repo';
 import { openKickSession } from '@/features/kicks/actions';
 import { useKicksToday } from '@/features/kicks/repo';
-import { Agenda, SCHEDULE_HREF } from '@/features/today/Agenda';
-import { formatAge, formatDate, greeting, today } from '@/lib/dates';
-import { radius, space } from '@/theme/tokens';
+import { Agenda } from '@/features/today/Agenda';
+import { BabyToday } from '@/features/today/BabyToday';
+import { JournalCard, PrivacyCard, QuickActions, type Action } from '@/features/today/parts';
+import { QuietToday } from '@/features/today/QuietToday';
+import { formatDate, greeting, today } from '@/lib/dates';
+import { space } from '@/theme/tokens';
 import { useTheme } from '@/theme/useTheme';
-
-type IconName = keyof typeof Ionicons.glyphMap;
-
-type Action = { icon: IconName; label: string; status: string; run: () => void };
 
 async function openHospitalBag() {
   // Adding a list that is already there changes nothing, so this also just opens it.
   router.push({ pathname: '/care/list', params: { id: await addPack('hospital_bag') } });
 }
 
+/** What Today shows depends on where the family is: expecting, with a baby, or taking a break. */
 export default function Today() {
+  const { data } = useHousehold();
+  const stage = stageOf(data);
+  if (!data || !stage) return <Screen>{null}</Screen>;
+  const nickname = data.household?.nickname ?? '';
+  if (stage === 'parent') return <BabyToday babies={data.children} nickname={nickname} />;
+  if (stage === 'pregnant') return <PregnancyToday pregnancy={data.pregnancy!} nickname={nickname} />;
+  return <QuietToday nickname={nickname} paused={stage === 'paused'} />;
+}
+
+function PregnancyToday({ pregnancy, nickname }: { pregnancy: Pregnancy; nickname: string }) {
   const { c, look } = useTheme();
   const playful = look !== 'classic';
-  const { data } = useHousehold();
-  const encrypted = useBoot((s) => s.encrypted);
   const kicks = useKicksToday().data;
 
-  const children = data?.children ?? [];
-  const hasBaby = children.length > 0;
-
-  const quickActions: Action[] = hasBaby
-    ? [
-        { icon: 'happy', label: 'Log for baby', status: 'FEED, NAPPY, SLEEP', run: () => router.navigate('/kicks') },
-        { icon: 'calendar', label: 'Add a visit', status: 'WITH REMINDER', run: () => router.push('/care/visit-edit') },
-        { icon: 'medkit', label: 'Baby’s vaccines', status: 'SEE DATES', run: () => router.navigate(SCHEDULE_HREF) },
-        { icon: 'checkbox', label: 'Our lists', status: 'OPEN', run: () => router.navigate('/lists') },
-      ]
-    : [
-        {
-          icon: 'footsteps',
-          label: 'Count kicks',
-          status: kicks?.active ? 'RUNNING · RESUME' : 'TAP TO START',
-          run: () => void openKickSession(),
-        },
-        { icon: 'timer', label: 'Time contractions', status: 'OPEN TIMER', run: () => router.push('/care/contractions') },
-        { icon: 'medkit', label: 'Add a visit', status: 'WITH REMINDER', run: () => router.push('/care/visit-edit') },
-        { icon: 'bag-handle', label: 'Hospital bag', status: 'OPEN LIST', run: () => void openHospitalBag() },
-      ];
+  const quickActions: Action[] = [
+    {
+      icon: 'footsteps',
+      label: 'Count kicks',
+      status: kicks?.active ? 'RUNNING · RESUME' : 'TAP TO START',
+      run: () => void openKickSession(),
+    },
+    { icon: 'timer', label: 'Time contractions', status: 'OPEN TIMER', run: () => router.push('/care/contractions') },
+    { icon: 'medkit', label: 'Add a visit', status: 'WITH REMINDER', run: () => router.push('/care/visit-edit') },
+    { icon: 'bag-handle', label: 'Hospital bag', status: 'OPEN LIST', run: () => void openHospitalBag() },
+  ];
 
   useTour(
     'today',
@@ -85,44 +82,20 @@ export default function Today() {
         body: 'Use the tabs at the bottom: Kicks, Calendar, Lists and More. Look for the “?” buttons when you want a quick explanation.',
       },
     ],
-    data?.pregnancy != null && !hasBaby,
   );
 
-  useTour(
-    'today-baby',
-    [
-      {
-        icon: 'heart',
-        title: 'Welcome to baby mode',
-        body: 'The Kicks tab is now the Baby tab, for feeds, nappies, sleep and medicine. Everything from the pregnancy is still here.',
-      },
-      {
-        target: 'today.actions',
-        icon: 'medkit',
-        title: 'Baby’s vaccines',
-        body: 'Add the National (UIP) or Recommended (IAP) list once. The dates follow from baby’s birthday.',
-      },
-    ],
-    hasBaby,
-  );
-
-  const pregnancy = data?.pregnancy;
-  const nickname = data?.household?.nickname ?? '';
-  const progress = pregnancy ? pregnancyProgress(pregnancy.due_date, today()) : null;
-  // After the birth the countdown is over.
-  const p = hasBaby ? null : progress;
-  const weeks = hasBaby ? 40 : p?.weeks;
-  const pastDue = p != null && p.daysToGo < 0;
+  const p = pregnancyProgress(pregnancy.due_date, today());
+  const pastDue = p.daysToGo < 0;
 
   return (
     <Screen
       header={
         <Hero
           scene={
-            weeks != null && look === 'jungle' ? (
-              <JungleScene key={weeks} weeks={weeks} />
-            ) : weeks != null && look === 'crayon' ? (
-              <CrayonScene weeks={weeks} />
+            look === 'jungle' ? (
+              <JungleScene key={p.weeks} weeks={p.weeks} />
+            ) : look === 'crayon' ? (
+              <CrayonScene weeks={p.weeks} />
             ) : undefined
           }
         >
@@ -131,14 +104,9 @@ export default function Today() {
             {nickname ? `, ${nickname}` : ''} 👋
           </Text>
           <Text variant="display" tone="onHero">
-            {hasBaby ? children.map((x) => x.nickname).join(' & ') : p ? (pastDue ? 'Any day now!' : `Week ${p.weeks}`) : ' '}
+            {pastDue ? 'Any day now!' : `Week ${p.weeks}`}
           </Text>
-          {hasBaby ? (
-            <Text variant="bodyStrong" tone="onHero" style={styles.dim}>
-              {formatAge(children[0].birth_date)}
-            </Text>
-          ) : null}
-          {p && !pastDue ? (
+          {!pastDue ? (
             <Text variant="bodyStrong" tone="onHero" style={styles.dim}>
               {p.days > 0 ? `and ${p.days} day${p.days > 1 ? 's' : ''} · ` : ''}Trimester {p.trimester}
             </Text>
@@ -146,7 +114,7 @@ export default function Today() {
         </Hero>
       }
     >
-      {p && pregnancy && playful ? (
+      {playful ? (
         <CoachTarget id="today.progress" style={styles.overlap}>
           <Card style={styles.trailCard}>
             <View style={styles.trailHead}>
@@ -159,7 +127,7 @@ export default function Today() {
           </Card>
         </CoachTarget>
       ) : null}
-      {p && pregnancy && !playful ? (
+      {!playful ? (
         <CoachTarget id="today.progress" style={styles.overlap}>
           <Card
             style={styles.progressCard}
@@ -181,31 +149,9 @@ export default function Today() {
         </CoachTarget>
       ) : null}
 
-      <View style={styles.sectionHead}>
-        <Text variant="heading">Quick actions</Text>
-      </View>
-      <CoachTarget id="today.actions" style={styles.grid}>
-        {quickActions.map((a, i) => {
-          const [bg, fg] = c.tiles[i];
-          // The playful looks colour the whole tile; Classic only colours the icon.
-          const ink = playful ? { color: fg } : null;
-          return (
-            <Card key={a.label} style={[styles.action, playful && { backgroundColor: bg }]} accessibilityLabel={a.label} onPress={a.run}>
-              <View style={[styles.actionIcon, playful ? styles.actionIconBare : { backgroundColor: bg }]}>
-                <Ionicons name={a.icon} size={playful ? 32 : 24} color={fg} />
-              </View>
-              <Text variant="bodyStrong" style={ink}>
-                {a.label}
-              </Text>
-              <Text variant="label" tone="primary" style={ink}>
-                {a.status}
-              </Text>
-            </Card>
-          );
-        })}
-      </CoachTarget>
+      <QuickActions actions={quickActions} />
 
-      {!hasBaby && p && p.weeks >= 34 ? (
+      {p.weeks >= 34 ? (
         <Card tone="primary" style={styles.row} onPress={() => router.push('/care/baby')} accessibilityLabel="Baby is here. Switch to baby mode">
           <Text variant="title">👶</Text>
           <View style={styles.flex}>
@@ -216,28 +162,9 @@ export default function Today() {
         </Card>
       ) : null}
 
-      <Agenda hasBaby={hasBaby} />
-
-      <Card style={styles.row} onPress={() => router.push('/care/journal')} accessibilityLabel="Mood journal">
-        <Ionicons name="heart-circle" size={30} color={c.primary} />
-        <View style={styles.flex}>
-          <Text variant="bodyStrong">How are you, really?</Text>
-          <Text variant="small" tone="muted">
-            A private line or two in your mood journal
-          </Text>
-        </View>
-        <Ionicons name="chevron-forward" size={18} color={c.textMuted} />
-      </Card>
-
-      <CoachTarget id="today.privacy">
-        <Card tone="accent" style={styles.privacy} onPress={() => router.push('/settings/privacy')} accessibilityLabel="Privacy details">
-          <Ionicons name={encrypted ? 'shield-checkmark' : 'warning'} size={22} color={encrypted ? c.accent : c.warning} />
-          <Text variant="small" style={styles.flex}>
-            {encrypted ? 'Private and encrypted on this phone. No ads, no tracking.' : 'Development mode: data on this phone is not encrypted.'}
-          </Text>
-          <Ionicons name="chevron-forward" size={18} color={c.textMuted} />
-        </Card>
-      </CoachTarget>
+      <Agenda hasBaby={false} />
+      <JournalCard />
+      <PrivacyCard />
     </Screen>
   );
 }
@@ -260,12 +187,6 @@ const styles = StyleSheet.create({
   trailCard: { gap: space.xs },
   trailHead: { flexDirection: 'row', alignItems: 'center' },
   stats: { flex: 1, gap: space.md },
-  sectionHead: { flexDirection: 'row', alignItems: 'center', marginBottom: -space.sm },
-  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: space.md },
-  action: { width: '47.5%', gap: space.sm, padding: space.lg },
-  actionIcon: { width: 48, height: 48, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center' },
-  actionIconBare: { width: 36, height: 36, alignItems: 'flex-start' },
   row: { flexDirection: 'row', gap: space.md, alignItems: 'center' },
-  privacy: { flexDirection: 'row', alignItems: 'center', gap: space.md, paddingVertical: space.md },
   flex: { flex: 1 },
 });

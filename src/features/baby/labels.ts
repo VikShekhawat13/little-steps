@@ -1,4 +1,11 @@
 import type { ChipOption } from '@/components/ui';
+import { formatDuration } from '@/lib/dates';
+
+/** "just now", "2 h 5 min ago" */
+export const ago = (at: string, now: number) => {
+  const ms = now - Date.parse(at);
+  return ms < 60_000 ? 'just now' : `${formatDuration(Math.floor(ms / 60_000) * 60_000)} ago`;
+};
 
 export type LogKind = 'feed' | 'nappy' | 'sleep' | 'medicine';
 export type FeedMethod = 'breast_left' | 'breast_right' | 'bottle' | 'pump' | 'solids';
@@ -34,3 +41,67 @@ const FEED_LABEL: Record<FeedMethod, string> = {
 
 export const methodLabel = (m: string | null) =>
   m ? (FEED_LABEL[m as FeedMethod] ?? NAPPY_OPTIONS.find((o) => o.value === m)?.label ?? null) : null;
+
+/** What parents see, in plain words. Recorded as it is; the app never comments on a choice. */
+export type StoolColor = 'yellow' | 'green' | 'brown' | 'black' | 'red' | 'pale';
+export type StoolTexture = 'watery' | 'runny' | 'seedy' | 'soft' | 'thick' | 'hard' | 'slimy';
+export type StoolSize = 'smear' | 'small' | 'medium' | 'large';
+
+export const COLOR_OPTIONS: readonly ChipOption<StoolColor>[] = [
+  { value: 'yellow', label: 'Yellow', emoji: '🟡' },
+  { value: 'green', label: 'Green', emoji: '🟢' },
+  { value: 'brown', label: 'Brown', emoji: '🟤' },
+  { value: 'black', label: 'Black', emoji: '⚫' },
+  { value: 'red', label: 'Red', emoji: '🔴' },
+  { value: 'pale', label: 'White or grey', emoji: '⚪' },
+];
+export const TEXTURE_OPTIONS: readonly ChipOption<StoolTexture>[] = [
+  { value: 'watery', label: 'Watery' },
+  { value: 'runny', label: 'Runny' },
+  { value: 'seedy', label: 'Seedy' },
+  { value: 'soft', label: 'Soft' },
+  { value: 'thick', label: 'Thick' },
+  { value: 'hard', label: 'Hard' },
+  { value: 'slimy', label: 'Slimy' },
+];
+export const SIZE_OPTIONS: readonly ChipOption<StoolSize>[] = [
+  { value: 'smear', label: 'Just a smear' },
+  { value: 'small', label: 'Small' },
+  { value: 'medium', label: 'Medium' },
+  { value: 'large', label: 'Large' },
+];
+
+const labelIn = (options: readonly ChipOption<string>[], value: string | null) => options.find((o) => o.value === value)?.label ?? null;
+export const stoolLabels = (x: { stool_color: string | null; stool_texture: string | null; stool_size: string | null }) =>
+  [labelIn(COLOR_OPTIONS, x.stool_color), labelIn(TEXTURE_OPTIONS, x.stool_texture), labelIn(SIZE_OPTIONS, x.stool_size)].filter((s): s is string => !!s);
+
+export type NoteKind = 'temperature' | 'spit_up' | 'crying' | 'skin' | 'cord' | 'movement' | 'other';
+export const NOTE_KIND: Record<NoteKind, { label: string; emoji: string; minutes?: boolean; hint: string }> = {
+  temperature: { label: 'Temperature', emoji: '🌡️', hint: 'e.g. measured under the arm' },
+  spit_up: { label: 'Spit-up', emoji: '🤱', hint: 'e.g. a little, after the morning feed' },
+  crying: { label: 'Crying', emoji: '😢', minutes: true, hint: 'e.g. settled when carried' },
+  skin: { label: 'Skin', emoji: '🔎', hint: 'e.g. small red spots on the cheeks' },
+  cord: { label: 'Cord stump', emoji: '🩹', hint: 'e.g. dry, fell off today' },
+  movement: { label: 'Tummy time & moving', emoji: '🤸', minutes: true, hint: 'e.g. pushed up on both arms' },
+  other: { label: 'Something else', emoji: '📝', hint: 'Anything you want to remember or ask about' },
+};
+export const NOTE_KINDS = Object.keys(NOTE_KIND) as NoteKind[];
+export const noteKind = (k: string) => NOTE_KIND[k as NoteKind] ?? NOTE_KIND.other;
+
+/** A diary of happy moments. No ages on purpose: every baby has their own order and pace. */
+export const FIRSTS = [
+  { ref: 'smile', label: 'First smile', emoji: '😊' },
+  { ref: 'laugh', label: 'First laugh', emoji: '😄' },
+  { ref: 'bath', label: 'First bath', emoji: '🛁' },
+  { ref: 'outing', label: 'First outing', emoji: '🌳' },
+  { ref: 'head', label: 'Held head up', emoji: '💪' },
+  { ref: 'roll', label: 'Rolled over', emoji: '🔄' },
+  { ref: 'sit', label: 'Sat up', emoji: '🪑' },
+  { ref: 'crawl', label: 'Crawled', emoji: '🐾' },
+  { ref: 'tooth', label: 'First tooth', emoji: '🦷' },
+  { ref: 'solids', label: 'First solid food', emoji: '🥣' },
+  { ref: 'stand', label: 'Stood up', emoji: '🧍' },
+  { ref: 'steps', label: 'First steps', emoji: '👣' },
+  { ref: 'word', label: 'First word', emoji: '💬' },
+] as const;
+export const firstEmoji = (ref: string | null) => FIRSTS.find((f) => f.ref === ref)?.emoji ?? '⭐';

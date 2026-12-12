@@ -5,7 +5,9 @@ import { StyleSheet, View } from 'react-native';
 import { HelpTip } from '@/components/coachmarks/Coachmarks';
 import { StepDots } from '@/components/StepDots';
 import { Button, Card, DateField, Screen, Segmented, Text, TextField } from '@/components/ui';
+import { VaccinePicker } from '@/features/baby/VaccinePicker';
 import { useOnboardingDraft } from '@/features/app/onboardingDraft';
+import { oldestBirthDate } from '@/features/household/child';
 import { dueDateBounds, dueDateFromLmp, pregnancyProgress } from '@/features/household/pregnancy';
 import { addDays, formatDate, today } from '@/lib/dates';
 import { syncConfigured } from '@/sync/supabase';
@@ -14,13 +16,14 @@ import { useTheme } from '@/theme/useTheme';
 
 export default function FamilyStep() {
   const { c } = useTheme();
-  const { nickname, dateMode, dueDate, lmpDate, update } = useOnboardingDraft();
+  const { stage, nickname, dateMode, dueDate, lmpDate, babyName, birthDate, vaccines, update } = useOnboardingDraft();
+  const parent = stage === 'parent';
   const now = today();
   const bounds = dueDateBounds(now);
 
   const effectiveDue = dateMode === 'due' ? dueDate : lmpDate ? dueDateFromLmp(lmpDate) : null;
   const progress = effectiveDue ? pregnancyProgress(effectiveDue, now) : null;
-  const canContinue = nickname.trim().length > 0 && effectiveDue != null;
+  const canContinue = nickname.trim().length > 0 && (parent ? babyName.trim().length > 0 && birthDate != null : effectiveDue != null);
 
   return (
     <Screen
@@ -36,7 +39,7 @@ export default function FamilyStep() {
       <StepDots step={2} total={3} />
       <View style={styles.head}>
         <Text variant="title">Tell us a little</Text>
-        <Text tone="muted">Just two things, so we can keep track of the weeks for you.</Text>
+        <Text tone="muted">A few things, so the app shows what you need right now.</Text>
       </View>
       {syncConfigured ? (
         <Card onPress={() => router.push('/onboarding/join')} style={styles.preview} accessibilityLabel="My partner already uses Little Steps. Join their family.">
@@ -62,59 +65,90 @@ export default function FamilyStep() {
         hint="A nickname is perfect. Only your family’s phones ever see it."
       />
 
-      <View style={styles.labelRow}>
-        <Text variant="bodyStrong" style={styles.flex}>
-          When is baby due?
-        </Text>
-        <HelpTip
-          id="due-date"
-          title="Not sure of the due date?"
-          body="Your doctor usually gives it after the first scan. If you don’t have it, choose “First day of last period” and we’ll work it out (40 weeks from that day). You can change it any time in More."
+      <View style={styles.head}>
+        <Text variant="bodyStrong">Where are you right now?</Text>
+        <Segmented
+          accessibilityLabel="Where are you right now?"
+          value={stage}
+          onChange={(v) => update({ stage: v })}
+          options={[
+            { value: 'pregnant', label: 'We’re expecting' },
+            { value: 'parent', label: 'Our baby is here' },
+          ]}
         />
       </View>
-      <Segmented
-        accessibilityLabel="How do you want to enter the date?"
-        value={dateMode}
-        onChange={(v) => update({ dateMode: v })}
-        options={[
-          { value: 'due', label: 'I know the due date' },
-          { value: 'lmp', label: 'Last period date' },
-        ]}
-      />
-      {dateMode === 'due' ? (
-        <DateField
-          label="Due date"
-          value={dueDate}
-          onChange={(d) => update({ dueDate: d })}
-          minimumDate={bounds.min}
-          maximumDate={bounds.max}
-        />
-      ) : (
-        <DateField
-          label="First day of your last period"
-          value={lmpDate}
-          onChange={(d) => update({ lmpDate: d })}
-          minimumDate={addDays(bounds.min, -280)}
-          maximumDate={now}
-        />
-      )}
 
-      {progress && effectiveDue ? (
-        <Card tone="secondary" style={styles.preview}>
-          <Ionicons name="sparkles" size={22} color={c.secondary} />
-          <View style={styles.flex}>
-            <Text variant="bodyStrong">
-              {progress.daysToGo >= 0
-                ? `You’re ${progress.weeks} weeks${progress.days ? ` ${progress.days} days` : ''} along`
-                : 'Your due date has passed'}
+      {parent ? (
+        <>
+          <TextField
+            label="What do you call baby?"
+            placeholder="A nickname is fine"
+            value={babyName}
+            onChangeText={(t) => update({ babyName: t })}
+            maxLength={40}
+            autoCapitalize="words"
+            hint="Twins? Add the other one later in More → your family."
+          />
+          <DateField label="Birth date" value={birthDate} onChange={(d) => update({ birthDate: d })} minimumDate={oldestBirthDate()} maximumDate={now} />
+          <VaccinePicker value={vaccines} onChange={(v) => update({ vaccines: v })} />
+        </>
+      ) : (
+        <>
+          <View style={styles.labelRow}>
+            <Text variant="bodyStrong" style={styles.flex}>
+              When is baby due?
             </Text>
-            <Text variant="small" tone="muted">
-              Due {formatDate(effectiveDue, { weekday: true })}
-              {progress.daysToGo >= 0 ? ` · ${progress.daysToGo} days to go` : ''}
-            </Text>
+            <HelpTip
+              id="due-date"
+              title="Not sure of the due date?"
+              body="Your doctor usually gives it after the first scan. If you don’t have it, choose “First day of last period” and we’ll work it out (40 weeks from that day). You can change it any time in More."
+            />
           </View>
-        </Card>
-      ) : null}
+          <Segmented
+            accessibilityLabel="How do you want to enter the date?"
+            value={dateMode}
+            onChange={(v) => update({ dateMode: v })}
+            options={[
+              { value: 'due', label: 'I know the due date' },
+              { value: 'lmp', label: 'Last period date' },
+            ]}
+          />
+          {dateMode === 'due' ? (
+            <DateField
+              label="Due date"
+              value={dueDate}
+              onChange={(d) => update({ dueDate: d })}
+              minimumDate={bounds.min}
+              maximumDate={bounds.max}
+            />
+          ) : (
+            <DateField
+              label="First day of your last period"
+              value={lmpDate}
+              onChange={(d) => update({ lmpDate: d })}
+              minimumDate={addDays(bounds.min, -280)}
+              maximumDate={now}
+            />
+          )}
+
+          {progress && effectiveDue ? (
+            <Card tone="secondary" style={styles.preview}>
+              <Ionicons name="sparkles" size={22} color={c.secondary} />
+              <View style={styles.flex}>
+                <Text variant="bodyStrong">
+                  {progress.daysToGo >= 0
+                    ? `You’re ${progress.weeks} weeks${progress.days ? ` ${progress.days} days` : ''} along`
+                    : 'Your due date has passed'}
+                </Text>
+                <Text variant="small" tone="muted">
+                  Due {formatDate(effectiveDue, { weekday: true })}
+                  {progress.daysToGo >= 0 ? ` · ${progress.daysToGo} days to go` : ''}
+                </Text>
+              </View>
+            </Card>
+          ) : null}
+        </>
+      )}
     </Screen>
   );
 }

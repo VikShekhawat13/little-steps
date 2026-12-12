@@ -4,7 +4,7 @@ import { insertRow, softDeleteRow, softDeleteRows, updateRow } from '@/db/write'
 import { uuidv7 } from '@/lib/ids';
 
 export type Household = { id: string; nickname: string; region: string };
-export type Pregnancy = { id: string; lmp_date: string | null; due_date: string; status: 'active' | 'delivered' };
+export type Pregnancy = { id: string; lmp_date: string | null; due_date: string; status: 'active' | 'delivered' | 'paused' };
 
 export type Child = { id: string; nickname: string; birth_date: string; pregnancy_id: string | null };
 
@@ -22,17 +22,24 @@ export async function getActivePregnancy(): Promise<Pregnancy | null> {
   );
 }
 
-export async function createHousehold(input: { nickname: string; dueDate: string; lmpDate: string | null }) {
+/** A family starts with a pregnancy, or with a baby who is already here. */
+export async function createHousehold(
+  input: { nickname: string } & ({ dueDate: string; lmpDate: string | null } | { baby: { nickname: string; birthDate: string } })
+): Promise<{ householdId: string; childId: string | null }> {
   // A household row belongs to itself.
   const householdId = uuidv7();
   await insertRow('household', householdId, { nickname: input.nickname.trim(), region: 'IN' }, householdId);
-  await insertRow('pregnancy', householdId, {
-    lmp_date: input.lmpDate,
-    due_date: input.dueDate,
-    status: 'active',
-  });
-  return householdId;
+  if ('baby' in input) return { householdId, childId: await addChild(input.baby) };
+  await addPregnancy(input.dueDate, input.lmpDate);
+  return { householdId, childId: null };
 }
+
+export async function addPregnancy(dueDate: string, lmpDate: string | null = null) {
+  await insertRow('pregnancy', await currentHouseholdId(), { lmp_date: lmpDate, due_date: dueDate, status: 'active' });
+}
+
+/** Hides the countdown, weeks and week notes without deleting anything, or brings them back. */
+export const setPregnancyPaused = (id: string, paused: boolean) => updateRow('pregnancy', id, { status: paused ? 'paused' : 'active' });
 
 export async function updateHouseholdNickname(id: string, nickname: string) {
   await updateRow('household', id, { nickname: nickname.trim() });
@@ -65,7 +72,7 @@ export async function addChild(input: { nickname: string; birthDate: string }): 
     birth_date: input.birthDate,
     pregnancy_id: pregnancy?.id ?? null,
   });
-  if (pregnancy?.status === 'active') {
+  if (pregnancy && pregnancy.status !== 'delivered') {
     await updateRow('pregnancy', pregnancy.id, { status: 'delivered', delivered_at: input.birthDate });
   }
   return id;
@@ -78,8 +85,8 @@ export async function updateChild(id: string, input: { nickname: string; birthDa
 /** Removes a baby added by mistake, with everything logged for them. With no baby left, the pregnancy opens again. */
 export async function removeChild(id: string) {
   const { db } = getDatabase();
-  for (const table of ['baby_log', 'schedule_item'] as const) {
-    const column = table === 'baby_log' ? 'child_id' : 'subject_id';
+  for (const table of ['baby_log', 'baby_note', 'growth', 'milestone', 'schedule_item'] as const) {
+    const column = table === 'schedule_item' ? 'subject_id' : 'child_id';
     const rows = await db.getAllAsync<{ id: string }>(`SELECT id FROM ${table} WHERE ${column} = ? AND deleted_at IS NULL`, [id]);
     await softDeleteRows(table, rows.map((r) => r.id));
   }
@@ -88,6 +95,15 @@ export async function removeChild(id: string) {
   if (pregnancy && (await listChildren()).length === 0) {
     await updateRow('pregnancy', pregnancy.id, { status: 'active', delivered_at: null });
   }
+}
+
+/** What the app is for right now. Decides the home screen and the second tab. */
+export type Stage = 'pregnant' | 'parent' | 'paused' | 'none';
+export function stageOf(data: { pregnancy: Pregnancy | null; children: Child[] } | undefined): Stage | null {
+  if (!data) return null;
+  if (data.children.length) return 'parent';
+  if (!data.pregnancy) return 'none';
+  return data.pregnancy.status === 'paused' ? 'paused' : 'pregnant';
 }
 
 export function useHousehold() {

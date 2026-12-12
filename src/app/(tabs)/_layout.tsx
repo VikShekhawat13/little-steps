@@ -1,7 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { Tabs } from 'expo-router';
 
-import { useHousehold } from '@/features/household/repo';
+import { stageOf, useHousehold } from '@/features/household/repo';
 import { haptic } from '@/lib/haptics';
 import { fonts } from '@/theme/tokens';
 import { useTheme } from '@/theme/useTheme';
@@ -21,8 +21,8 @@ const babyTab = { title: 'Baby', icon: 'happy-outline', iconActive: 'happy' } as
 
 export default function TabsLayout() {
   const { c } = useTheme();
-  const hasBaby = !!useHousehold().data?.children.length;
-  const shown = hasBaby ? tabs.map((t) => (t.name === 'kicks' ? { ...t, ...babyTab } : t)) : tabs;
+  const stage = stageOf(useHousehold().data);
+  const shown = stage === 'parent' ? tabs.map((t) => (t.name === 'kicks' ? { ...t, ...babyTab } : t)) : tabs;
   return (
     <Tabs
       screenListeners={{ tabPress: () => void haptic.tap() }}
@@ -41,6 +41,8 @@ export default function TabsLayout() {
           name={t.name}
           options={{
             title: t.title,
+            // No kick counter while the pregnancy view is paused.
+            href: t.name === 'kicks' && (stage === 'paused' || stage === 'none') ? null : undefined,
             tabBarIcon: ({ color, focused, size }) => (
               <Ionicons name={focused ? t.iconActive : t.icon} size={size} color={color as string} />
             ),

@@ -2,6 +2,7 @@ export { Button } from './Button';
 export { Card } from './Card';
 export { DateField, TimeField } from './DateField';
 export { Hero } from './Hero';
+export { LineChart } from './LineChart';
 export { ListRow } from './ListRow';
 export { ProgressRing } from './ProgressRing';
 export { Screen } from './Screen';

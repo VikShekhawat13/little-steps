@@ -5,6 +5,7 @@ import { LookPicker } from '@/components/looks/LookPicker';
 import { StepDots } from '@/components/StepDots';
 import { Button, Card, ListRow, Screen, Text } from '@/components/ui';
 import { useBoot } from '@/features/app/boot';
+import { welcomeBaby } from '@/features/baby/welcome';
 import { useOnboardingDraft } from '@/features/app/onboardingDraft';
 import { dueDateFromLmp } from '@/features/household/pregnancy';
 import { createHousehold } from '@/features/household/repo';
@@ -38,12 +39,16 @@ export default function FinishStep() {
   const start = async () => {
     setSaving(true);
     try {
-      const dueDate = draft.dateMode === 'due' ? draft.dueDate! : dueDateFromLmp(draft.lmpDate!);
-      await createHousehold({
-        nickname: draft.nickname,
-        dueDate,
-        lmpDate: draft.dateMode === 'lmp' ? draft.lmpDate : null,
-      });
+      if (draft.stage === 'parent') {
+        const { childId } = await createHousehold({ nickname: draft.nickname, baby: { nickname: draft.babyName, birthDate: draft.birthDate! } });
+        await welcomeBaby(childId!, draft.vaccines, true);
+      } else {
+        await createHousehold({
+          nickname: draft.nickname,
+          dueDate: draft.dateMode === 'due' ? draft.dueDate! : dueDateFromLmp(draft.lmpDate!),
+          lmpDate: draft.dateMode === 'lmp' ? draft.lmpDate : null,
+        });
+      }
       let remindersOn = false;
       if (reminders) {
         remindersOn = await requestReminderPermission();
@@ -73,7 +78,11 @@ export default function FinishStep() {
         <ListRow
           icon="notifications"
           title="Gentle reminders"
-          subtitle="A note when each new week begins, and later for appointments and vaccines."
+          subtitle={
+            draft.stage === 'parent'
+              ? 'For your visits and baby’s vaccine dates.'
+              : 'A note when each new week begins, and for your visits and vaccines.'
+          }
           toggle={{ value: reminders, onChange: setReminders }}
         />
       </Card>

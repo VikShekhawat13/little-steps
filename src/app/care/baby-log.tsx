@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { Alert, StyleSheet, View } from 'react-native';
 
 import { Button, ChipGroup, DateField, NoteField, Screen, showToast, Text, TextField, TimeField } from '@/components/ui';
-import { FEED_OPTIONS, KIND, NAPPY_OPTIONS, type FeedMethod, type LogKind, type NappyMethod } from '@/features/baby/labels';
+import { COLOR_OPTIONS, FEED_OPTIONS, KIND, NAPPY_OPTIONS, SIZE_OPTIONS, TEXTURE_OPTIONS, type FeedMethod, type LogKind, type NappyMethod } from '@/features/baby/labels';
 import { createLog, deleteLog, updateLog, useBabyLog, type BabyLog } from '@/features/baby/repo';
 import { useHousehold } from '@/features/household/repo';
 import { confirm } from '@/lib/confirm';
@@ -38,11 +38,15 @@ function Form({ existing, kind, childId }: { existing: BabyLog | null; kind: Log
   const [name, setName] = useState(existing?.name ?? '');
   const [dose, setDose] = useState(existing?.dose ?? '');
   const [note, setNote] = useState(existing?.note ?? '');
+  const [color, setColor] = useState(existing?.stool_color ?? null);
+  const [texture, setTexture] = useState(existing?.stool_texture ?? null);
+  const [size, setSize] = useState(existing?.stool_size ?? null);
   const [saving, setSaving] = useState(false);
 
   const breast = method === 'breast_left' || method === 'breast_right';
   const hasAmount = kind === 'feed' && (method === 'bottle' || method === 'pump');
   const hasMinutes = kind === 'sleep' || (kind === 'feed' && breast);
+  const hasStool = kind === 'nappy' && (method === 'dirty' || method === 'both');
   const missing = kind === 'medicine' ? !name.trim() : kind === 'sleep' ? !existing && !minutes : !method;
 
   const save = async () => {
@@ -67,6 +71,9 @@ function Form({ existing, kind, childId }: { existing: BabyLog | null; kind: Log
         name: kind === 'medicine' ? name : null,
         dose: kind === 'medicine' ? dose : null,
         note,
+        stool_color: hasStool ? color : null,
+        stool_texture: hasStool ? texture : null,
+        stool_size: hasStool ? size : null,
       };
       if (existing) await updateLog(existing.id, input);
       else await createLog(input);
@@ -103,6 +110,16 @@ function Form({ existing, kind, childId }: { existing: BabyLog | null; kind: Log
       {kind === 'nappy' ? (
         <ChipGroup<NappyMethod> label="What was it?" options={NAPPY_OPTIONS} value={method as NappyMethod | null} onChange={setMethod} />
       ) : null}
+      {hasStool ? (
+        <>
+          <ChipGroup label="Colour (optional)" options={COLOR_OPTIONS} value={color} onChange={setColor} compact />
+          <ChipGroup label="Texture (optional)" options={TEXTURE_OPTIONS} value={texture} onChange={setTexture} compact />
+          <ChipGroup label="How much (optional)" options={SIZE_OPTIONS} value={size} onChange={setSize} compact />
+          <Text variant="small" tone="muted">
+            This is your own record. You can show it at any visit.
+          </Text>
+        </>
+      ) : null}
       {kind === 'medicine' ? (
         <>
           <TextField label="Name" placeholder="e.g. Vitamin D drops" value={name} onChangeText={setName} maxLength={80} />
@@ -137,7 +154,7 @@ function Form({ existing, kind, childId }: { existing: BabyLog | null; kind: Log
       {hasAmount ? (
         <TextField label="Amount in ml (optional)" placeholder="e.g. 60" value={amount} onChangeText={(t) => setAmount(digits(t, 4))} keyboardType="number-pad" />
       ) : null}
-      <NoteField value={note} onChangeText={setNote} placeholder="e.g. fell asleep halfway" />
+      <NoteField value={note} onChangeText={setNote} placeholder={kind === 'nappy' ? 'Anything you want to remember' : 'e.g. fell asleep halfway'} />
       {existing ? <Button label="Delete" icon="trash" variant="danger" size="md" onPress={() => void remove()} /> : null}
     </Screen>
   );

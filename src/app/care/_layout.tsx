@@ -27,6 +27,13 @@ export default function CareLayout() {
       <Stack.Screen name="baby" options={{ title: 'Baby’s details' }} />
       <Stack.Screen name="baby-log" options={{ title: 'Baby log' }} />
       <Stack.Screen name="baby-history" options={{ title: 'Baby history' }} />
+      <Stack.Screen name="baby-note" options={{ title: 'Baby note' }} />
+      <Stack.Screen name="baby-notes" options={{ title: 'Baby notes' }} />
+      <Stack.Screen name="growth" options={{ title: 'Growth' }} />
+      <Stack.Screen name="growth-edit" options={{ title: 'Measurement' }} />
+      <Stack.Screen name="firsts" options={{ title: 'Firsts' }} />
+      <Stack.Screen name="first-edit" options={{ title: 'A happy moment' }} />
+      <Stack.Screen name="doctor" options={{ title: 'For the doctor' }} />
       <Stack.Screen name="journal" options={{ title: 'Mood journal' }} />
       <Stack.Screen name="help" options={{ title: 'Help numbers' }} />
     </Stack>

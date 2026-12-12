@@ -4,15 +4,16 @@ import { useState, type ReactNode } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { CoachTarget, useTour } from '@/components/coachmarks/Coachmarks';
-import { Button, Card, ChipGroup, EmptyState, Hero, Screen, showToast, Text } from '@/components/ui';
+import { Button, Card, ChipGroup, EmptyState, Hero, ListRow, Screen, showToast, Text } from '@/components/ui';
 import type { Child } from '@/features/household/repo';
-import { dayOf, formatAge, formatDuration, formatStopwatch, formatTime, today } from '@/lib/dates';
+import { dayOf, formatAge, formatDuration, formatStopwatch, formatTime, parseISODate, today } from '@/lib/dates';
 import { haptic } from '@/lib/haptics';
 import { useNow } from '@/lib/useNow';
 import { radius, space } from '@/theme/tokens';
 import { useTheme } from '@/theme/useTheme';
-import { LogRow } from './components';
-import { FEED_OPTIONS, methodLabel, NAPPY_OPTIONS, type FeedMethod, type LogKind, type NappyMethod } from './labels';
+import { LogRow, NoteRow } from './components';
+import { useBabyNotes } from './notes';
+import { ago, FEED_OPTIONS, methodLabel, NAPPY_OPTIONS, type FeedMethod, type LogKind, type NappyMethod } from './labels';
 import { logNow, toggleSleep, useBabyDay } from './repo';
 import { daySummary } from './stats';
 
@@ -23,12 +24,17 @@ export function BabyHome({ babies }: { babies: Child[] }) {
   const [picked, setPicked] = useState<string | null>(null);
   const baby = babies.find((b) => b.id === picked) ?? babies[0];
   const { data } = useBabyDay(baby.id);
+  const notes = useBabyNotes(baby.id, parseISODate(today()).toISOString()).data ?? [];
   const sleeping = data?.sleeping ?? null;
   const now = useNow(sleeping ? 1000 : 30_000);
   const sum = daySummary(data?.recent ?? [], today(), now);
-  const todayLogs = (data?.recent ?? []).filter((x) => dayOf(x.at) === today());
+  const todayRows = [
+    ...(data?.recent ?? []).filter((x) => dayOf(x.at) === today()).map((x) => ({ at: x.at, row: <LogRow key={x.id} log={x} /> })),
+    ...notes.map((x) => ({ at: x.at, row: <NoteRow key={x.id} note={x} /> })),
+  ].sort((a, b) => b.at.localeCompare(a.at));
+  const open = (pathname: '/care/baby-notes' | '/care/growth' | '/care/firsts' | '/care/doctor') => router.push({ pathname, params: { child: baby.id } });
 
-  useTour('baby', [
+  useTour('baby-2', [
     {
       target: 'baby.feed',
       icon: 'flash',
@@ -45,7 +51,13 @@ export function BabyHome({ babies }: { babies: Child[] }) {
       target: 'baby.today',
       icon: 'create',
       title: 'Fix or add details',
-      body: 'Tap any line to change the time, add an amount or a note, or delete it.',
+      body: 'Tap any line to change the time, add an amount, nappy colour or a note, or delete it.',
+    },
+    {
+      target: 'baby.more',
+      icon: 'star',
+      title: 'Growth, firsts and notes',
+      body: 'Keep measurements, happy moments and anything you noticed. “For the doctor” puts the last week on one screen.',
     },
   ]);
 
@@ -146,20 +158,26 @@ export function BabyHome({ babies }: { babies: Child[] }) {
             onPress={() => router.push({ pathname: '/care/baby-history', params: { child: baby.id } })}
           />
         </View>
-        {todayLogs.length ? (
-          <Card style={styles.list}>
-            {todayLogs.map((x) => (
-              <LogRow key={x.id} log={x} />
-            ))}
-          </Card>
+        {todayRows.length ? (
+          <Card style={styles.list}>{todayRows.map((x) => x.row)}</Card>
         ) : (
-          <EmptyState icon="time-outline" title="Nothing logged today" body="Feeds, nappies, sleep and medicine will show here." />
+          <EmptyState icon="time-outline" title="Nothing logged today" body="Feeds, nappies, sleep, medicine and notes will show here." />
         )}
+      </CoachTarget>
+
+      <CoachTarget id="baby.more" style={styles.section}>
+        <Text variant="heading">More about {baby.nickname}</Text>
+        <Card style={styles.list}>
+          <ListRow icon="document-text" title="Baby notes" subtitle="Temperature, spit-up, skin, moving and more" onPress={() => open('/care/baby-notes')} />
+          <ListRow icon="resize" iconTone="secondary" title="Growth" subtitle="Weight, length and head size" onPress={() => open('/care/growth')} />
+          <ListRow icon="star" iconTone="accent" title="Firsts" subtitle="First smile, first laugh, first steps" onPress={() => open('/care/firsts')} />
+          <ListRow icon="medkit" title="For the doctor" subtitle="The last 7 days on one screen" onPress={() => open('/care/doctor')} />
+        </Card>
       </CoachTarget>
 
       <View style={styles.section}>
         <Button label="Baby’s details" icon="happy" variant="ghost" onPress={() => router.push({ pathname: '/care/baby', params: { id: baby.id } })} />
-        <Button label="Kick counter history" icon="footsteps" variant="ghost" onPress={() => router.push('/kick/history')} />
+        {baby.pregnancy_id ? <Button label="Kick counter history" icon="footsteps" variant="ghost" onPress={() => router.push('/kick/history')} /> : null}
       </View>
       <Text variant="small" tone="muted" align="center">
         This shows what you logged, not what is normal. If you are worried about your baby, call your doctor.
@@ -168,10 +186,6 @@ export function BabyHome({ babies }: { babies: Child[] }) {
   );
 }
 
-const ago = (at: string, now: number) => {
-  const ms = now - Date.parse(at);
-  return ms < 60_000 ? 'just now' : `${formatDuration(Math.floor(ms / 60_000) * 60_000)} ago`;
-};
 const sideOf = (method: string | null) => (method ? ` · ${methodLabel(method)}` : '');
 
 function QuickCard({ emoji, title, sub, onMore, children }: { emoji: string; title: string; sub: string; onMore: () => void; children: ReactNode }) {

@@ -2,6 +2,7 @@ import { getDatabase } from '@/db/client';
 import { useQuery } from '@/db/useQuery';
 import { insertRow, softDeleteRow, softDeleteRows, updateRow } from '@/db/write';
 import { currentHouseholdId } from '@/features/household/repo';
+import { parseISODate, today } from '@/lib/dates';
 
 export type AppointmentKind = 'checkup' | 'scan' | 'vaccine' | 'class' | 'baby' | 'other';
 export const APPOINTMENT_KINDS: readonly { value: AppointmentKind; label: string; emoji: string }[] = [
@@ -87,5 +88,16 @@ export function useAppointment(id: string) {
       return { appointment, questions: appointment ? await listQuestions(id) : [] };
     },
     [id]
+  );
+}
+
+/** Questions not asked yet, for visits from today on. */
+export function useOpenQuestions() {
+  return useQuery(['appointment', 'appointment_question'], ({ db }) =>
+    db.getAllAsync<Question>(
+      `SELECT q.id, q.text, q.asked, q.sort FROM appointment_question q JOIN appointment a ON a.id = q.appointment_id
+       WHERE q.deleted_at IS NULL AND a.deleted_at IS NULL AND q.asked = 0 AND a.starts_at >= ? ORDER BY a.starts_at, q.sort`,
+      [parseISODate(today()).toISOString()]
+    )
   );
 }

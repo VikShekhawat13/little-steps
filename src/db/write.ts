@@ -20,6 +20,9 @@ export const SYNCED_TABLES = [
   'checklist_item',
   'schedule_item',
   'baby_log',
+  'baby_note',
+  'growth',
+  'milestone',
 ] as const;
 export type SyncedTable = (typeof SYNCED_TABLES)[number];
 
@@ -164,7 +167,7 @@ async function tableColumns(table: SyncedTable): Promise<Set<string>> {
 
 /**
  * Stores a row that arrived from the other phone (via sync). It only replaces the local
- * copy when its clock value is newer. Not added to the change log: it came from the server.
+ * copy when its clock value is not older. Not added to the change log: it came from the server.
  * Columns this version of the app doesn't know (from a newer app) are ignored.
  */
 export async function applyRemoteRow(table: SyncedTable, remote: Record<string, unknown>): Promise<boolean> {
@@ -180,7 +183,8 @@ export async function applyRemoteRow(table: SyncedTable, remote: Record<string, 
   assertIdents(cols);
   const applied = await serial(async () => {
     const local = await db.getFirstAsync<{ hlc: string }>(`SELECT hlc FROM ${table} WHERE id = ?`, [row.id]);
-    if (local && local.hlc >= (row.hlc as string)) return false;
+    // The same write is stored again: an older app version may have dropped columns it didn't know.
+    if (local && local.hlc > (row.hlc as string)) return false;
     await db.runAsync(
       `INSERT INTO ${table} (${cols.join(', ')}) VALUES (${cols.map(() => '?').join(', ')})
        ON CONFLICT(id) DO UPDATE SET ${cols.filter((c) => c !== 'id').map((c) => `${c} = excluded.${c}`).join(', ')}`,
