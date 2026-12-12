@@ -36,7 +36,7 @@ export default function FamilyStep() {
         />
       }
     >
-      <StepDots step={2} total={3} />
+      <StepDots step={syncConfigured ? 3 : 2} total={syncConfigured ? 4 : 3} />
       <View style={styles.head}>
         <Text variant="title">Tell us a little</Text>
         <Text tone="muted">A few things, so the app shows what you need right now.</Text>

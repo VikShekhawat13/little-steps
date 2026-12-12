@@ -52,7 +52,7 @@ export const noticeFull = [
   {
     heading: 'Your account',
     body:
-      'You can use the app for 5 days without an account. After that it asks you to sign in with your email address. Time contractions, help numbers, export and delete always work without one. ' +
+      'You can use the app for 5 days without an account. After that it asks you to sign in with your email address. The contraction timer, help numbers, export and delete always work without one. ' +
       'We keep your email address, the day you signed up, the last sign-in, and for 13 months in which weeks you used the app and with which version. We use this to sign you in, to keep your backup and your family apart from others, and to count how many people use the app. For those counts we only look at totals. ' +
       'Because this is an app for pregnancy and babies, having an account already says something personal about you. So we never give the list to anyone, and never use it for advertising. ' +
       'Accounts are kept by Supabase in Mumbai, India, until you delete yours under More → Your account. An address that was typed in but never confirmed is deleted after about a month. The emails are sent for us by an email service, which sees your address but not what you write in the app.',

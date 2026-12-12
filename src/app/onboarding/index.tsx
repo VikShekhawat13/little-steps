@@ -31,7 +31,7 @@ export default function Welcome() {
 
   // Already set up, but the privacy notice changed: only ask to agree again.
   if (hasHousehold) return <Redirect href="/onboarding/privacy" />;
-  if (hasConsent) return <Redirect href="/onboarding/family" />;
+  if (hasConsent) return <Redirect href={syncConfigured ? '/onboarding/account' : '/onboarding/family'} />;
 
   return (
     <LinearGradient colors={c.gradient} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.fill}>
@@ -80,7 +80,7 @@ export default function Welcome() {
           onPress={() => router.push('/onboarding/privacy')}
         />
         <Text variant="small" tone="onHero" align="center" style={styles.note}>
-          {syncConfigured ? 'Takes about a minute. No account needed for the first 5 days.' : 'Takes about a minute. No sign-up, no email.'}
+          {syncConfigured ? 'Takes about a minute. Sign up now, or try it for 5 days first.' : 'Takes about a minute. No sign-up, no email.'}
         </Text>
       </View>
     </LinearGradient>

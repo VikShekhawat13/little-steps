@@ -105,7 +105,7 @@ Phone A = the phone that already has your family; phone B = your partner's phone
 | I5 | Must | Turn on and recovery code | Tick, Turn on sync (fingerprint if app lock is on) | Recovery code shown (14 groups). Write it down. Status "Sync is on", 0 changes waiting |
 | I6 | Must | Server can't read data | In the Supabase dashboard, Table Editor → records | Rows exist, `payload` is unreadable text starting `v1.`; no nickname, dates or notes visible anywhere |
 | I7 | Must | Invite partner | Phone A: Invite partner | QR code shown with expiry time and "show in person" warning |
-| I8 | Must | Partner joins at onboarding | Phone B: fresh install → privacy → family step → "Partner already set up?" → sign in with partner's email → scan A's QR | Lands on Today with the same nickname, due date and kick history as A |
+| I8 | Must | Partner joins at onboarding | Phone B: fresh install → privacy → family step → "Partner already set up?" → sign in with partner's email → (after the link: "I already have a family here") → scan A's QR | Lands on Today with the same nickname, due date and kick history as A |
 | I9 | Must | Changes flow both ways | Log a kick on A; wait ~5 s; open Kicks on B (or Sync now). Then edit a note on B | B shows A's kick; A shows B's note after its next sync (open the app or Sync now) |
 | I10 | Must | Works offline | Airplane mode on A, log 3 kicks, then reconnect and open the app | "3 changes waiting" while offline; after reconnecting they reach B |
 | I11 | Should | Same item edited on both | Offline on both, change the same session's note differently, then go online on both | Both phones end up with the same note (the later edit) |
@@ -245,6 +245,8 @@ Do [ACCOUNTS-SETUP.md](ACCOUNTS-SETUP.md) first. To skip the wait, set the phone
 | W7 | Must | Signed in and offline | Sign in, close the app, flight mode, wait over an hour, open | The app opens normally |
 | W8 | Must | Partner | Sign in on phone B with another email → Join my partner → scan the QR | Same family on both |
 | W9 | Must | Delete the account | More → Your account → Delete my account | Data still on the phone; the email is gone from Supabase → Authentication → Users |
+| W11 | Must | Sign up at first start | Fresh install → agree → enter your email → tap the link | "You're signed in", then Set up my family. No 5-day notice afterwards |
+| W12 | Must | Try it first | Fresh install → agree → Try it for 5 days first | Setup continues without an email; More says 5 more days |
 | W10 | Should | Numbers | `select * from reports.overview` | Registered and active go up after W2; down after W9 |
 
 ## Automated checks (run by the developer on every change)

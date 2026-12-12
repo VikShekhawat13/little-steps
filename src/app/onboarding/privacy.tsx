@@ -12,6 +12,7 @@ import { noticeChanges, noticeFull, noticeSummary } from '@/features/privacy/not
 import { grantConsent } from '@/features/privacy/repo';
 import { useSettings } from '@/features/settings/store';
 import { haptic } from '@/lib/haptics';
+import { syncConfigured } from '@/sync/supabase';
 import { space } from '@/theme/tokens';
 import { useTheme } from '@/theme/useTheme';
 
@@ -32,7 +33,7 @@ export default function PrivacyStep() {
       if (usageConfigured) await setUsageStats(share);
       await refreshGate();
       haptic.success();
-      if (!returning) router.push('/onboarding/family'); // otherwise the app opens by itself
+      if (!returning) router.push(syncConfigured ? '/onboarding/account' : '/onboarding/family'); // otherwise the app opens by itself
     } finally {
       setSaving(false);
     }
@@ -44,7 +45,7 @@ export default function PrivacyStep() {
         <Button label="Agree and continue" icon="arrow-forward" disabled={!agreed} loading={saving} onPress={onContinue} />
       }
     >
-      {returning ? null : <StepDots step={1} total={3} />}
+      {returning ? null : <StepDots step={1} total={syncConfigured ? 4 : 3} />}
       <View style={styles.head}>
         <Text variant="title">{returning ? 'Our privacy notice has changed' : 'Your privacy comes first'}</Text>
         <Text tone="muted">

@@ -15,6 +15,7 @@ import { refreshReminders } from '@/features/reminders/reminders';
 import { useSettings } from '@/features/settings/store';
 import { haptic } from '@/lib/haptics';
 import { requestReminderPermission } from '@/lib/notifications';
+import { syncConfigured } from '@/sync/supabase';
 import { space } from '@/theme/tokens';
 
 export default function FinishStep() {
@@ -68,7 +69,7 @@ export default function FinishStep() {
 
   return (
     <Screen footer={<Button label="Start using Little Steps" icon="heart" loading={saving} onPress={start} />}>
-      <StepDots step={3} total={3} />
+      <StepDots step={syncConfigured ? 4 : 3} total={syncConfigured ? 4 : 3} />
       <View style={styles.head}>
         <Text variant="title">Almost there</Text>
         <Text tone="muted">Pick a look and two optional extras. You can change them any time in More.</Text>

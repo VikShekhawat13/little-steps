@@ -93,7 +93,7 @@ Rules:
 src/
   app/                       routes only
     _layout.tsx              providers, lock gate, onboarding gate
-    onboarding/              consent → household setup → optional app lock
+    onboarding/              consent → sign up or try first → household setup → optional app lock
     (tabs)/
       index.tsx              Today
       journey.tsx            pregnancy / baby timeline (vaccines, tests)
@@ -300,6 +300,7 @@ record, content sources, app version.
   comes to the front.
 - **It fails open:** no server in the build, sign-in state not known yet, offline with an old session
   (`isAuthRetryableFetchError`), or an email that can't be sent or doesn't arrive (*Continue for today*).
+- **At first start** the parent chooses: sign up now, or try it for 5 days (`onboarding/account.tsx`).
 - **Sign-in:** the email link (PKCE) or the code in the same email (`verifyOtp`, type `email`).
 - **Counting:** `mark_active` once a week and once per version per account. The owner reads totals from the
   `reports` schema in the SQL editor; the API can't reach it. Set-up: [`ACCOUNTS-SETUP.md`](ACCOUNTS-SETUP.md).
