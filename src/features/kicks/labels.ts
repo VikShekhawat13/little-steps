@@ -18,9 +18,9 @@ export const INTENSITY_OPTIONS: readonly ChipOption<Intensity>[] = [
 ];
 
 export const POSITION_OPTIONS: readonly ChipOption<Position>[] = [
-  { value: 'left_side', label: 'Left side' },
-  { value: 'right_side', label: 'Right side' },
-  { value: 'back', label: 'On my back' },
+  { value: 'left_side', label: 'Lying on my left side' },
+  { value: 'right_side', label: 'Lying on my right side' },
+  { value: 'back', label: 'Lying on my back' },
   { value: 'sitting', label: 'Sitting' },
   { value: 'standing', label: 'Standing' },
   { value: 'after_meal', label: 'After a meal' },

@@ -126,7 +126,7 @@ function Detail({
 
       <Text variant="heading">How did it feel?</Text>
       <ChipGroup label="Overall strength" options={INTENSITY_OPTIONS} value={intensity} onChange={setIntensity} />
-      <ChipGroup label="Your position" options={POSITION_OPTIONS} value={position} onChange={setPosition} compact />
+      <ChipGroup label="What were you doing?" options={POSITION_OPTIONS} value={position} onChange={setPosition} compact />
       <NoteField value={note} onChangeText={setNote} />
 
       <Text variant="heading">Timeline</Text>

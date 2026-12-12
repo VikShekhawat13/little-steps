@@ -96,7 +96,7 @@ function MovementForm({ existing }: { existing: Movement | null }) {
       )}
       <ChipGroup label="Type" options={TYPE_OPTIONS} value={type} onChange={setType} />
       <ChipGroup label="Strength" options={INTENSITY_OPTIONS} value={intensity} onChange={setIntensity} />
-      <ChipGroup label="Your position" options={POSITION_OPTIONS} value={position} onChange={setPosition} compact />
+      <ChipGroup label="What were you doing?" options={POSITION_OPTIONS} value={position} onChange={setPosition} compact />
       <NoteField value={note} onChangeText={setNote} />
       {existing ? (
         <View style={styles.danger}>

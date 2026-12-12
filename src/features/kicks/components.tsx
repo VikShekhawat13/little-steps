@@ -69,7 +69,7 @@ export function QuickLogRow({ m }: { m: Movement }) {
           {typeLabel(m.type) ?? 'Movement'} · {relativeDay(dayOf(m.at))}, {formatTime(m.at)}
         </Text>
         {meta.length || m.note ? (
-          <Text variant="small" tone="muted" numberOfLines={1}>
+          <Text variant="small" tone="muted" numberOfLines={2}>
             {[...meta, m.note ? `“${m.note}”` : null].filter(Boolean).join(' · ')}
           </Text>
         ) : null}

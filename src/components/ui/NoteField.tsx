@@ -7,7 +7,7 @@ export function NoteField({
   value,
   onChangeText,
   label = 'Note (optional)',
-  placeholder = 'e.g. after lunch, lying on my left side',
+  placeholder = 'e.g. after lunch, while resting',
 }: {
   value: string;
   onChangeText: (v: string) => void;
