@@ -1,6 +1,6 @@
 # Little Steps — Privacy & Data Governance
 
-Status: **design record, v1 (personal use)** · Last updated: 2026-12-11
+Status: **design record, v1 (personal use)** · Last updated: 2026-12-12
 
 This document records how Little Steps stores and processes personal data, and how that maps
 to the laws it is designed to meet. It is the accountability record required by GDPR Art. 5(2)
@@ -52,12 +52,12 @@ Every field the app stores. Nothing else is collected.
 | Kick sessions & movement events | 10 movements, 21:05, strong | **Health** | Same | Kick history and trends |
 | Contractions | start/end times | **Health** | Same | Timer display |
 | Appointments & questions | "Scan, 10:30, City Hospital" | **Health** (context) | Same | Calendar and reminders |
-| Checklists & items | "Pack baby clothes" | Personal | Same | Checklists |
+| Checklists & items, with optional quantity and price | "Pack baby clothes", 2, ₹500 | Personal | Same | Checklists |
 | Vaccine/test schedule items | "Td — done 2026-11-02" | **Health** | Same | Tracking schedules |
 | Feed / nappy / sleep / medicine logs | "Left, 15 min" | **Health** (child) | Same | After-birth tracking |
-| Mood journal | mood 3, short note | **Health** | Same | Personal journal |
+| Mood journal | mood 3, short note | **Health** | **Phone only. Never synced**, not even encrypted; included in the export | Personal journal, private from the partner |
 | Short notes (≤ 280 chars) | free text | May contain health data | Same | User context |
-| Consent record | notice v1, granted 2026-12-11; separate sync consent | Accountability | Phone only | Proof of consent |
+| Consent record | notice version, date granted; separate sync consent | Accountability | Phone only | Proof of consent |
 | App settings | lock on, theme, drawing colours | Technical | Phone only | Preferences |
 | Device id | random UUID | Technical identifier | Phone (+ server if sync is on) | Sync routing |
 | Email address (only if sync is turned on) | parent@example.com | Personal (contact) | Supabase Auth | Sign-in codes; family membership. Never marketing |
@@ -73,11 +73,12 @@ when a parent opts in to sync, with its own notice and consent.
 | Principle (GDPR Art. 5 / DPDPA) | Implementation |
 |---|---|
 | Lawfulness, consent (GDPR Art. 6(1)(a), 9(2)(a); DPDPA s.6) | First-launch notice in plain language; explicit opt-in for health data; stored in `consent_record` with notice version; withdrawal in Settings stops processing and offers deletion |
-| Notice (DPDPA s.5) | Itemised notice: what is stored, why, where, rights, contact. Viewable any time in Settings |
+| Notice (DPDPA s.5) | Itemised notice: what is stored, why, where, rights, contact. Viewable any time in Settings. When the notice changes, the app explains what changed and asks again |
 | Purpose limitation | Data used only to show it back to the household and sync between its phones |
 | Data minimisation | Inventory above; nicknames only; 280-char notes with a hint to avoid medical detail; no attachments |
 | Accuracy | Everything is editable |
 | Storage limitation | Data kept until the user deletes it. Server change log compacted; soft-deleted rows purged after sync confirms; household deletion removes all server rows |
+| Reminders | Scheduled on the phone, no push server. Text on the lock screen stays generic: no visit type, place or vaccine name |
 | Integrity & confidentiality (GDPR Art. 32; DPDPA s.8(5)) | SQLCipher DB, keys in Android Keystore, end-to-end encryption for sync, optional app lock, `allowBackup: false`, no third-party SDKs |
 | Privacy by design and default (GDPR Art. 25) | Offline by default; sync is opt-in; most protective settings are default |
 | Children (GDPR Art. 8; DPDPA s.9) | Parent is the user and consents for the child; no tracking, behavioural monitoring or targeted ads, ever |
@@ -127,7 +128,7 @@ when a parent opts in to sync, with its own notice and consent.
 |---|---|---|---|
 | Lost/stolen phone | Medium | SQLCipher, Keystore, optional app lock | Low |
 | Server breach (sync on) | Low | End-to-end encryption, ciphertext only | Very low |
-| Both phones lost | Low | Recovery code + JSON export | Low |
+| Both phones lost | Low | Recovery code + JSON export. The mood journal is not in the cloud copy, so it is lost with its phone | Low |
 | Medical misinterpretation | Medium | No interpretation, fixed advice line, sourced templates | Low |
 | Sensitive text in notes | Medium | 280-char cap + hint; covered by encryption | Low |
 | Third-party SDK leakage | — | Only `@supabase/supabase-js` (talks to our own project); no analytics/ads SDKs | None |
@@ -156,4 +157,5 @@ Full DPIA to be completed before any public release (GDPR Art. 35).
 | Date | Change |
 |---|---|
 | 2026-12-11 | Initial version: v1 personal-use design, no attachments, no task assignment, Supabase E2EE sync planned |
+| 2026-12-12 | 0.3.0: notice 2026-12-12 (asks for consent again). Visits, lists, vaccine/test schedules, contractions, baby logs and a phone-only mood journal. Bundled schedules are public information; using them sends nothing |
 | 2026-12-11 | 0.2.0: optional backup & partner sync built (email sign-in link, E2EE records, separate consent, cloud erasure) |

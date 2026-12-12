@@ -1,0 +1,59 @@
+import { dbEvents } from '@/db/events';
+import { listAppointments } from '@/features/appointments/repo';
+import { getActivePregnancy } from '@/features/household/repo';
+import { listScheduleItems } from '@/features/schedules/repo';
+import { useSettings } from '@/features/settings/store';
+import { cancelByKind, replaceReminders, scheduleWeeklyNotes } from '@/lib/notifications';
+import { createSerialQueue } from '@/lib/serial';
+import { planReminders } from './plan';
+
+const serial = createSerialQueue();
+const WATCHED = ['appointment', 'schedule_item', 'pregnancy', 'child'];
+let weeklyFor: string | null = null;
+
+/** Sets this phone's notifications to match the data, or clears them when reminders are off. */
+export function refreshReminders(): Promise<void> {
+  return serial(async () => {
+    if (!useSettings.getState().remindersEnabled) {
+      weeklyFor = null;
+      await cancelByKind('pregnancy-week');
+      await replaceReminders('planned', []);
+      return;
+    }
+    const [visits, schedule, pregnancy] = await Promise.all([listAppointments(), listScheduleItems(), getActivePregnancy()]);
+    await replaceReminders('planned', planReminders(visits, schedule.items, new Date()));
+
+    const weekly = pregnancy?.status === 'active' ? pregnancy.due_date : 'none';
+    if (weekly !== weeklyFor) {
+      if (weekly === 'none') await cancelByKind('pregnancy-week');
+      else await scheduleWeeklyNotes(weekly);
+      weeklyFor = weekly;
+    }
+  });
+}
+
+let timer: ReturnType<typeof setTimeout> | null = null;
+let watching = false;
+
+/** Keeps notifications right whenever a date changes, also when the change came from the other phone. */
+export function watchReminders() {
+  const soon = () => {
+    if (timer) clearTimeout(timer);
+    timer = setTimeout(() => {
+      refreshReminders().catch((e) => console.warn('[reminders] refresh failed', e));
+    }, 800);
+  };
+  soon();
+  if (watching) return;
+  watching = true;
+  dbEvents.subscribe((changed) => {
+    if (WATCHED.some((t) => changed.has(t))) soon();
+  });
+}
+
+/** Call before erasing data, so a pending refresh doesn't look for a database that is gone. */
+export function stopPendingRefresh() {
+  if (timer) clearTimeout(timer);
+  timer = null;
+  weeklyFor = null;
+}

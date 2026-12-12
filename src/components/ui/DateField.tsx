@@ -3,7 +3,7 @@ import DateTimePicker, { DateTimePickerAndroid } from '@react-native-community/d
 import { useState } from 'react';
 import { Platform, Pressable, StyleSheet, View } from 'react-native';
 
-import { formatDate, parseISODate, toISODate } from '@/lib/dates';
+import { formatDate, formatTime, parseISODate, timeOf, today, toISODate, toTimestamp } from '@/lib/dates';
 import { haptic } from '@/lib/haptics';
 import { radius, space } from '@/theme/tokens';
 import { useTheme } from '@/theme/useTheme';
@@ -96,6 +96,74 @@ export function DateField({ label, value, onChange, placeholder = 'Tap to pick a
           accentColor={c.primary}
           onChange={(_, date) => {
             if (date) onChange(toISODate(date));
+          }}
+        />
+      ) : null}
+    </View>
+  );
+}
+
+/** A clock time, as local 'HH:MM'. */
+export function TimeField({ label, value, onChange }: { label: string; value: string; onChange: (time: string) => void }) {
+  const { c } = useTheme();
+  const [iosOpen, setIosOpen] = useState(false);
+  const current = new Date(toTimestamp(today(), value));
+  const shown = formatTime(current.toISOString());
+
+  if (Platform.OS === 'web') {
+    return (
+      <TextField
+        label={label}
+        placeholder="HH:MM"
+        defaultValue={value}
+        onChangeText={(t) => {
+          if (/^([01]\d|2[0-3]):[0-5]\d$/.test(t)) onChange(t);
+        }}
+      />
+    );
+  }
+
+  const open = () => {
+    haptic.tap();
+    if (Platform.OS === 'android') {
+      DateTimePickerAndroid.open({
+        value: current,
+        mode: 'time',
+        is24Hour: false,
+        onChange: (event, date) => {
+          if (event.type === 'set' && date) onChange(timeOf(date.toISOString()));
+        },
+      });
+    } else {
+      setIosOpen((o) => !o);
+    }
+  };
+
+  return (
+    <View style={styles.wrap}>
+      <Text variant="small" tone="muted">
+        {label}
+      </Text>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={`${label}: ${shown}`}
+        accessibilityHint="Opens a time picker"
+        onPress={open}
+        style={({ pressed }) => [styles.field, { backgroundColor: c.surface, borderColor: c.primary }, pressed && { opacity: 0.85 }]}
+      >
+        <Ionicons name="time" size={22} color={c.primary} />
+        <Text variant="bodyStrong" style={styles.flex}>
+          {shown}
+        </Text>
+        <Ionicons name="chevron-down" size={18} color={c.textMuted} />
+      </Pressable>
+      {Platform.OS === 'ios' && iosOpen ? (
+        <DateTimePicker
+          value={current}
+          mode="time"
+          display="spinner"
+          onChange={(_, date) => {
+            if (date) onChange(timeOf(date.toISOString()));
           }}
         />
       ) : null}

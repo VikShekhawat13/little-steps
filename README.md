@@ -4,7 +4,7 @@
 Count kicks, keep track of doctor visits, vaccines and tests, and work through checklists for the
 big day and the weeks after. Everything stays encrypted on the phone.
 
-> Status: **in active development** (foundation done; kick counter in testing). Android first, iOS later.
+> Status: **in active development** (all planned features built; 0.3.0 in testing). Android first, iOS later.
 
 ---
 
@@ -49,11 +49,14 @@ big day and the weeks after. Everything stays encrypted on the phone.
 | Weekly reminders (local notifications, no server) | ✅ |
 | Export all data (JSON) · Delete everything · Withdraw consent | ✅ |
 | Light / dark / automatic themes | ✅ |
-| Three looks to choose from: Classic, Little Jungle, Crayon Box (interactive scenes that grow with the weeks) | 🧪 next build |
+| Three looks to choose from: Classic, Little Jungle, Crayon Box (interactive scenes that grow with the weeks) | 🧪 0.3.0, in testing |
 | Kick counter with movement type, strength, notes and weekly time-of-day heatmap | 🧪 0.2.0, in testing |
-| Contraction timer, appointments with question lists, checklists, pregnancy vaccines & tests | 🔜 M1a |
-| Baby vaccines (National UIP vs Recommended IAP), feeding / nappy / sleep logs, recovery checklist | 🔜 M1b |
-| End-to-end encrypted backup & partner sync (Supabase free tier, email code sign-in, QR pairing) | 🧪 0.2.0, in testing |
+| Contraction timer, doctor visits with question lists and reminders | 🧪 0.3.0, in testing |
+| Checklists: birth plan, hospital bag, baby essentials (with quantities and costs), paperwork, recovery, your own | 🧪 0.3.0, in testing |
+| Vaccines & tests with suggested dates: pregnancy, and baby's National (UIP) and Recommended (IAP) lists | 🧪 0.3.0, in testing |
+| Baby mode after birth, twins included: one-tap feed / nappy / sleep / medicine log and history | 🧪 0.3.0, in testing |
+| Private mood journal (never synced) and helpline numbers | 🧪 0.3.0, in testing |
+| End-to-end encrypted backup & partner sync (Supabase free tier, email link sign-in, QR pairing) | 🧪 0.2.0, in testing |
 
 ## Tech stack
 
@@ -71,7 +74,7 @@ Screens (Expo Router)
    │
 Feature modules ── repositories ── write() helper ──► encrypted SQLite
                                         │
-                                        └─► change log (outbox) ──► [M2] encrypt ──► Supabase (ciphertext only)
+                                        └─► change log (outbox) ──► encrypt ──► Supabase (ciphertext only)
 ```
 
 - Screens never touch the database directly; every write goes through one helper that stamps
@@ -101,7 +104,8 @@ src/
   app/            routes (onboarding, tabs, settings)
   components/     design system (ui/), looks (scenes and artwork), coachmarks, shared pieces
   db/             encrypted client, migrations, write helper, useQuery
-  features/       household, privacy, lock, settings, app boot
+  features/       one folder per feature: kicks, contractions, visits, lists, schedules, baby, journal…
+  content/        ready-made lists and schedules, each with its source and version
   lib/            dates, ids (UUIDv7), haptics, notifications
   crypto/         family key, encryption, recovery and invite codes
   sync/           hybrid logical clock, Supabase client, sync engine

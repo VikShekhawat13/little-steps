@@ -21,12 +21,15 @@ export default function Welcome() {
   const { c } = useTheme();
   const insets = useSafeAreaInsets();
   const hasConsent = useBoot((s) => s.hasConsent);
+  const hasHousehold = useBoot((s) => s.hasHousehold);
   const [rise] = useState(() => new Animated.Value(0));
 
   useEffect(() => {
     Animated.spring(rise, { toValue: 1, useNativeDriver: true, friction: 7 }).start();
   }, [rise]);
 
+  // Already set up, but the privacy notice changed: only ask to agree again.
+  if (hasHousehold) return <Redirect href="/onboarding/privacy" />;
   if (hasConsent) return <Redirect href="/onboarding/family" />;
 
   return (

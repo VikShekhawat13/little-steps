@@ -1,4 +1,4 @@
-import { formatDuration, formatHour, formatStopwatch, formatTime, relativeDay } from '../dates';
+import { addAge, dayOf, formatAge, formatDuration, formatHour, formatStopwatch, formatTime, relativeDay, timeOf, toTimestamp } from '../dates';
 
 describe('time formatting', () => {
   it('formats durations for people', () => {
@@ -31,5 +31,31 @@ describe('time formatting', () => {
   it('says today and yesterday', () => {
     expect(relativeDay('2030-01-10', '2030-01-10')).toBe('Today');
     expect(relativeDay('2030-01-09', '2030-01-10')).toBe('Yesterday');
+  });
+});
+
+describe('ages', () => {
+  it('adds weeks, months and years by the calendar', () => {
+    expect(addAge('2030-01-31', 'P6W')).toBe('2030-03-14');
+    expect(addAge('2030-01-31', 'P1M')).toBe('2030-02-28');
+    expect(addAge('2028-02-29', 'P1Y')).toBe('2029-02-28');
+    expect(addAge('2030-11-30', 'P9M')).toBe('2031-08-30');
+    expect(() => addAge('2030-01-01', '6 weeks')).toThrow();
+  });
+
+  it('says a baby’s age the way parents do', () => {
+    expect(formatAge('2030-01-10', '2030-01-10')).toBe('Born today');
+    expect(formatAge('2030-01-10', '2030-01-11')).toBe('1 day');
+    expect(formatAge('2030-01-10', '2030-01-24')).toBe('2 weeks');
+    expect(formatAge('2030-01-10', '2030-04-09')).toBe('12 weeks');
+    expect(formatAge('2030-01-10', '2030-04-10')).toBe('3 months');
+    expect(formatAge('2030-01-10', '2031-03-09')).toBe('1 year 1 month');
+    expect(formatAge('2030-01-31', '2030-04-30')).toBe('3 months');
+  });
+
+  it('joins and splits a local day and time', () => {
+    const ts = toTimestamp('2030-05-06', '07:05');
+    expect(timeOf(ts)).toBe('07:05');
+    expect(dayOf(ts)).toBe('2030-05-06');
   });
 });

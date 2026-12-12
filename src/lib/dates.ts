@@ -18,6 +18,52 @@ export function addDays(iso: string, days: number): string {
   return toISODate(d);
 }
 
+/** Adds an age like 'P6W', 'P9M' or 'P5Y'. Months and years follow the calendar (31 Jan + 1 month = end of Feb). */
+export function addAge(iso: string, age: string): string {
+  const m = /^P(\d+)([DWMY])$/.exec(age);
+  if (!m) throw new Error(`Bad age: ${age}`);
+  const n = Number(m[1]);
+  if (m[2] === 'D') return addDays(iso, n);
+  if (m[2] === 'W') return addDays(iso, n * 7);
+  const d = parseISODate(iso);
+  const months = m[2] === 'Y' ? n * 12 : n;
+  const target = new Date(d.getFullYear(), d.getMonth() + months, 1);
+  const last = new Date(target.getFullYear(), target.getMonth() + 1, 0).getDate();
+  target.setDate(Math.min(d.getDate(), last));
+  return toISODate(target);
+}
+
+/** A baby's age in the way parents say it: "3 days", "5 weeks", "4 months", "1 year 2 months". */
+export function formatAge(birthDate: string, on: string = today()): string {
+  const plural = (n: number, unit: string) => `${n} ${unit}${n === 1 ? '' : 's'}`;
+  const days = daysBetween(birthDate, on);
+  if (days < 0) return 'Not born yet';
+  if (days === 0) return 'Born today';
+  if (days < 14) return plural(days, 'day');
+  const a = parseISODate(birthDate);
+  const b = parseISODate(on);
+  let months = (b.getFullYear() - a.getFullYear()) * 12 + b.getMonth() - a.getMonth();
+  if (addAge(birthDate, `P${Math.max(0, months)}M`) > on) months -= 1;
+  if (months < 3) return plural(Math.floor(days / 7), 'week');
+  if (months < 12) return plural(months, 'month');
+  const rest = months % 12;
+  return plural(Math.floor(months / 12), 'year') + (rest ? ` ${plural(rest, 'month')}` : '');
+}
+
+/** Joins a local day and a local clock time ('HH:MM') into a timestamp. */
+export function toTimestamp(day: string, time: string): string {
+  const [h, m] = time.split(':').map(Number);
+  const d = parseISODate(day);
+  d.setHours(h, m, 0, 0);
+  return d.toISOString();
+}
+
+/** Local 'HH:MM' of a timestamp. */
+export function timeOf(isoTimestamp: string): string {
+  const d = new Date(isoTimestamp);
+  return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+}
+
 /** Whole calendar days from `a` to `b` (positive if b is later). DST-safe. */
 export function daysBetween(a: string, b: string): number {
   const [ay, am, ad] = a.split('-').map(Number);
@@ -56,6 +102,7 @@ export function relativeDay(iso: string, ref: string = today()): string {
   const diff = daysBetween(iso, ref);
   if (diff === 0) return 'Today';
   if (diff === 1) return 'Yesterday';
+  if (diff === -1) return 'Tomorrow';
   return formatDate(iso, { weekday: true, year: false });
 }
 

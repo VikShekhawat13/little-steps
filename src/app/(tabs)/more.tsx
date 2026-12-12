@@ -10,10 +10,11 @@ import { useBoot } from '@/features/app/boot';
 import { useHousehold } from '@/features/household/repo';
 import { authenticate, canUseAppLock } from '@/features/lock/lock';
 import { exportAllData } from '@/features/privacy/repo';
+import { refreshReminders } from '@/features/reminders/reminders';
 import { useSettings, type ThemePref } from '@/features/settings/store';
 import { formatDate } from '@/lib/dates';
 import { haptic } from '@/lib/haptics';
-import { cancelByKind, requestReminderPermission, scheduleWeeklyNotes } from '@/lib/notifications';
+import { requestReminderPermission } from '@/lib/notifications';
 import { useSync } from '@/sync/store';
 import { space } from '@/theme/tokens';
 
@@ -32,7 +33,7 @@ export default function More() {
       target: 'more.family',
       icon: 'people',
       title: 'Your details',
-      body: 'Change your nickname or due date here whenever you need to.',
+      body: 'Change your nickname or due date here, and tell the app when baby has arrived.',
     },
     {
       target: 'more.data',
@@ -60,11 +61,9 @@ export default function More() {
         Alert.alert('Notifications are off', 'Allow notifications for Little Steps in your phone’s Settings → Apps to get reminders.');
         return;
       }
-      if (data?.pregnancy) await scheduleWeeklyNotes(data.pregnancy.due_date);
-    } else {
-      await cancelByKind('pregnancy-week');
     }
     await settings.set('remindersEnabled', on);
+    await refreshReminders();
   };
 
   const onExport = async () => {
@@ -127,10 +126,30 @@ export default function More() {
           <ListRow
             icon="people"
             title={data?.household?.nickname ?? 'Family'}
-            subtitle={data?.pregnancy ? `Due ${formatDate(data.pregnancy.due_date, { weekday: true })}` : undefined}
+            subtitle={
+              data?.children.length
+                ? data.children.map((x) => x.nickname).join(' & ')
+                : data?.pregnancy
+                  ? `Due ${formatDate(data.pregnancy.due_date, { weekday: true })}`
+                  : undefined
+            }
             onPress={() => router.push('/settings/family')}
           />
         </CoachTarget>
+      </Section>
+
+      <Section title="For you">
+        <ListRow icon="heart-circle" title="Mood journal" subtitle="Only on this phone, only for you" onPress={() => router.push('/care/journal')} />
+        <ListRow
+          icon="call"
+          iconTone="secondary"
+          title="Help numbers"
+          subtitle="Emergency, ambulance, someone to talk to"
+          onPress={() => router.push('/care/help')}
+        />
+        {data?.children.length ? (
+          <ListRow icon="timer" iconTone="accent" title="Contraction history" onPress={() => router.push('/care/contractions')} />
+        ) : null}
       </Section>
 
       {syncStatus !== 'unconfigured' ? (
@@ -186,7 +205,7 @@ export default function More() {
         <ListRow
           icon="notifications"
           title="Reminders"
-          subtitle="Weekly notes, and later visits and vaccines"
+          subtitle="Visits, vaccines and weekly notes"
           toggle={{ value: settings.remindersEnabled, onChange: (v) => void toggleReminders(v) }}
         />
       </Section>

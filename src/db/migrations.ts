@@ -87,6 +87,102 @@ export const migrations: string[] = [
   CREATE INDEX movement_event_at ON movement_event (at);
   CREATE INDEX movement_event_session ON movement_event (session_id);
   `,
+
+  // 3 — M1: contractions, appointments, checklists, vaccines & tests, baby logs, mood journal
+  `
+  CREATE TABLE contraction (
+    id TEXT PRIMARY KEY NOT NULL,
+    pregnancy_id TEXT NOT NULL,
+    started_at TEXT NOT NULL,
+    ended_at TEXT,
+    note TEXT,${SYNC_COLS}
+  );
+  CREATE INDEX contraction_started ON contraction (started_at);
+
+  CREATE TABLE appointment (
+    id TEXT PRIMARY KEY NOT NULL,
+    starts_at TEXT NOT NULL,
+    kind TEXT NOT NULL,
+    title TEXT NOT NULL,
+    place TEXT,
+    note TEXT,
+    reminder_minutes INTEGER,${SYNC_COLS}
+  );
+  CREATE INDEX appointment_starts ON appointment (starts_at);
+
+  CREATE TABLE appointment_question (
+    id TEXT PRIMARY KEY NOT NULL,
+    appointment_id TEXT NOT NULL,
+    text TEXT NOT NULL,
+    asked INTEGER NOT NULL DEFAULT 0,
+    sort INTEGER NOT NULL DEFAULT 0,${SYNC_COLS}
+  );
+  CREATE INDEX appointment_question_parent ON appointment_question (appointment_id);
+
+  CREATE TABLE checklist (
+    id TEXT PRIMARY KEY NOT NULL,
+    title TEXT NOT NULL,
+    kind TEXT NOT NULL,
+    template_ref TEXT,
+    sort INTEGER NOT NULL DEFAULT 0,${SYNC_COLS}
+  );
+
+  CREATE TABLE checklist_item (
+    id TEXT PRIMARY KEY NOT NULL,
+    checklist_id TEXT NOT NULL,
+    text TEXT NOT NULL,
+    done INTEGER NOT NULL DEFAULT 0,
+    done_at TEXT,
+    due_date TEXT,
+    quantity INTEGER,
+    price REAL,
+    sort INTEGER NOT NULL DEFAULT 0,${SYNC_COLS}
+  );
+  CREATE INDEX checklist_item_parent ON checklist_item (checklist_id);
+
+  CREATE TABLE schedule_item (
+    id TEXT PRIMARY KEY NOT NULL,
+    subject TEXT NOT NULL,
+    subject_id TEXT NOT NULL,
+    kind TEXT NOT NULL,
+    name TEXT NOT NULL,
+    category TEXT NOT NULL,
+    due_after TEXT,
+    when_label TEXT,
+    due_date TEXT,
+    status TEXT NOT NULL DEFAULT 'planned',
+    done_date TEXT,
+    note TEXT,
+    template_ref TEXT,
+    sort INTEGER NOT NULL DEFAULT 0,${SYNC_COLS}
+  );
+  CREATE INDEX schedule_item_subject ON schedule_item (subject_id);
+
+  CREATE TABLE baby_log (
+    id TEXT PRIMARY KEY NOT NULL,
+    child_id TEXT NOT NULL,
+    kind TEXT NOT NULL,
+    at TEXT NOT NULL,
+    ended_at TEXT,
+    method TEXT,
+    amount_ml INTEGER,
+    name TEXT,
+    dose TEXT,
+    note TEXT,${SYNC_COLS}
+  );
+  CREATE INDEX baby_log_at ON baby_log (at);
+
+  CREATE TABLE journal_entry (
+    id TEXT PRIMARY KEY NOT NULL,
+    at TEXT NOT NULL,
+    mood INTEGER,
+    note TEXT,${SYNC_COLS}
+  );
+
+  -- An older app skips records of tables it doesn't know. Start the download again from the
+  -- beginning, so nothing the other phone added before this update is missed.
+  DELETE FROM sync_state WHERE key = 'pull_cursor';
+  `,
 ];
 
 export async function migrate(db: SQLiteDatabase): Promise<void> {

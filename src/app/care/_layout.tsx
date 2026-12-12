@@ -1,0 +1,34 @@
+import { Stack } from 'expo-router';
+import { Platform } from 'react-native';
+
+import { fonts } from '@/theme/tokens';
+import { useTheme } from '@/theme/useTheme';
+
+/** Everything that opens on top of the tabs: visits, lists, vaccines, baby logs, journal and help. */
+export default function CareLayout() {
+  const { c } = useTheme();
+  return (
+    <Stack
+      screenOptions={{
+        headerShadowVisible: false,
+        headerStyle: { backgroundColor: c.bg },
+        headerTintColor: c.primary,
+        headerTitleStyle: { fontFamily: fonts.heavy, color: c.text },
+        contentStyle: { backgroundColor: c.bg },
+        animation: Platform.OS === 'web' ? 'none' : 'default',
+      }}
+    >
+      <Stack.Screen name="contractions" options={{ title: 'Contraction timer' }} />
+      <Stack.Screen name="visit" options={{ title: 'Visit' }} />
+      <Stack.Screen name="visit-edit" options={{ title: 'Visit details' }} />
+      <Stack.Screen name="vaccine" options={{ title: 'Vaccine or test' }} />
+      <Stack.Screen name="list" options={{ title: 'Checklist' }} />
+      <Stack.Screen name="list-item" options={{ title: 'Item' }} />
+      <Stack.Screen name="baby" options={{ title: 'Baby’s details' }} />
+      <Stack.Screen name="baby-log" options={{ title: 'Baby log' }} />
+      <Stack.Screen name="baby-history" options={{ title: 'Baby history' }} />
+      <Stack.Screen name="journal" options={{ title: 'Mood journal' }} />
+      <Stack.Screen name="help" options={{ title: 'Help numbers' }} />
+    </Stack>
+  );
+}

@@ -98,9 +98,10 @@ src/
       index.tsx              Today
       journey.tsx            pregnancy / baby timeline (vaccines, tests)
       kicks.tsx              kick counter tab (start, quick log, 7-day trends)
-      calendar/              appointments
-      checklists/            lists and templates
-      more/                  settings, export, delete, privacy, about
+      calendar.tsx           doctor visits, and vaccines & tests (?tab=schedule)
+      lists.tsx              checklists and ready-made lists
+      more.tsx               settings, export, delete, privacy, about
+    care/                    contraction timer, visit, vaccine, list, baby log, journal, help
     kick/                    counting session, session details, single-movement log, history
   features/
     household/               profile, due date, child profiles
@@ -109,17 +110,19 @@ src/
     appointments/
     checklists/
     schedules/               vaccines + tests (from content templates)
-    logs/                    feeding, nappy, sleep, baby medicine (M1b)
+    baby/                    feeding, nappy, sleep, medicine; baby home
+    journal/                 mood journal (phone only)
+    reminders/               plans all local reminders from the data
+    today/                   "Today and coming up" list
     observations/            shared "timestamped event" pattern used by kicks and logs
   db/
-    schema/                  one file per feature's tables
-    migrations/
+    migrations.ts            numbered migrations, one string each
     client.ts                opens SQLCipher DB with key from SecureStore
     write.ts                 shared write helper (sync columns + change log)
   crypto/                    Family key, XChaCha20-Poly1305 seal/open, recovery & invite codes
   sync/                      HLC clock, Supabase client, sync engine (push/pull), sync store
   crypto/                    key generation, envelope encryption, recovery code
-  content/                   bundled templates (JSON) with source + version
+  content/                   bundled templates (TypeScript) with source + version
   lib/                       dates, i18n, notifications, ids (UUIDv7), feature flags
   components/                shared UI
 ```
@@ -160,7 +163,7 @@ export section. New features plug in without editing others.
   - `session_id` is null for a quick-logged single movement
 
 **Contractions**
-- `contraction(id, started_at, ended_at?, note≤280)` — interval and duration are calculated, not stored
+- `contraction(id, pregnancy_id, started_at, ended_at?, note≤280)` — interval and duration are calculated, not stored
 
 **Appointments**
 - `appointment(id, starts_at, place?, kind, title, note≤280, reminder_minutes?)`
@@ -168,38 +171,42 @@ export section. New features plug in without editing others.
 
 **Checklists**
 - `checklist(id, title, kind, template_ref?, sort)`
-  - `kind`: delivery_prep | hospital_bag | baby_essentials | paperwork | postpartum_care | custom
-- `checklist_item(id, checklist_id, text≤280, done, done_at?, due_date?, quantity?, price?,
-  purchase_state?: planned|bought, sort)`
+  - `kind`: birth_plan | hospital_bag | baby_essentials | paperwork | recovery | custom
+- `checklist_item(id, checklist_id, text≤280, done, done_at?, due_date?, quantity?, price?, sort)`
+  - on the shopping list "done" means bought
 
 **Vaccines & tests (schedules)**
 - `schedule_item(id, subject: pregnancy|child, subject_id, kind: vaccine|test, name,
-  category?: national_uip|recommended_iap|custom, due_date?, due_week?, status: planned|done|skipped,
-  done_date?, note≤280, template_ref?)` — **no result fields**
+  category, due_after?, when_label?, due_date?, status, done_date?, note≤280, template_ref?, sort)`
+  — **no result fields**
+  - Suggested dates are not stored. They are worked out when shown, from `due_after` (an ISO
+    period such as `P6W`) plus the last-period date or birth date, so they follow a corrected date.
+    A date the parent picks (`due_date`) always wins.
 
-**After birth (M1b)** — all use the shared observation pattern
-- `feed_event(id, child_id, started_at, ended_at?, method: breast_left|breast_right|bottle|pump, amount_ml?, note≤280)`
-- `nappy_event(id, child_id, at, kind: wet|dirty|both, note≤280)`
-- `sleep_event(id, child_id, started_at, ended_at?, note≤280)`
-- `medicine_event(id, child_id, at, name, dose_text, note≤280)` — what parents gave, as typed
-- `journal_entry(id, at, mood?: 1-5, note≤280)` — mother's recovery / mood journal, no scoring
+Rows added from a ready-made list or schedule get an id derived from the family and the template
+entry. Both phones adding the same list therefore end up with one copy. Known limit: if both add it
+*before* their first sync, the later copy wins, including its ticks.
+
+**After birth (M1b)**
+- `baby_log(id, child_id, kind, at, ended_at?, method?, amount_ml?, name?, dose?, note≤280)` — one
+  table for feeds, nappies, sleep and medicine. A sleep with no `ended_at` is still running.
+- `journal_entry(id, at, mood?: 1-5, note≤280)` — mood journal, no scoring. **Private table**: never
+  written to the change log, so never synced. It is still exported and erased.
 
 **Sync (M2)**
 - `change_log(seq, table_name, row_id, op: upsert|delete, hlc, payload_json, pushed_at?)`
 - `sync_state(key, value)` — last pulled server sequence, device id, key version
 
+> **Rule for migrations that add synced tables:** also run
+> `DELETE FROM sync_state WHERE key = 'pull_cursor'`. An older app skips records of tables it doesn't
+> know, so after the update it must download from the start again or it would miss them.
+
 ### 5.3 Content templates (bundled, not personal data)
 
-`src/content/<region>/<pack>.json`, for example `IN/uip-child-vaccines.json`:
-
-```json
-{ "pack": "IN-UIP-CHILD", "version": "2026.12", "source": "<official source + date>",
-  "items": [ { "ref": "bcg", "name": "BCG", "category": "national_uip", "dueOffsetDays": 0 } ] }
-```
-
-Packs planned for v1: pregnancy vaccines (IN), pregnancy tests (common list), child vaccines
-(UIP + IAP), hospital bag, delivery prep, baby essentials, paperwork (leave, insurance,
-birth registration within 21 days, baby's documents), postpartum care.
+`src/content/schedules.ts` (pregnancy vaccines, pregnancy tests, child UIP, child IAP),
+`checklists.ts` (birth plan, hospital bag, baby essentials, paperwork, recovery) and
+`helplines.ts`. Each schedule pack carries its version and sources. The two child packs stay
+separate and every item is tagged, so a parent always sees which schedule it comes from.
 Applying a template copies its items into the user's tables; the user can then edit or delete
 anything. Every pack shows its source and version in the app and must be checked against the
 official source before use.
@@ -211,6 +218,11 @@ official source before use.
 ### 6.1 Today
 Upcoming appointments, schedule items due in the next 14 days, unfinished checklist items with
 due dates, active kick session or contraction timer, pregnancy week (or baby's age after birth).
+After birth the Kicks tab becomes the Baby tab.
+
+Reminders (visits, vaccines, weekly) are planned again from the data after every change and every
+sync, so each phone reminds about what is currently true. Text is generic on purpose. Android may
+deliver them a few minutes late, because the app does not ask for the exact-alarm permission.
 
 ### 6.2 Kick counter
 - **Session screen:** large tap target; each tap = one `movement_event` with exact time + haptic tick.
@@ -235,7 +247,7 @@ reminder.
 
 ### 6.5 Checklists
 Templates (above) plus fully custom lists. Baby essentials adds quantity, optional price and
-planned/bought state with a simple total.
+a simple total of planned and bought.
 
 ### 6.6 Vaccines & tests
 Pregnancy and child schedules from templates. Child vaccine due dates are calculated from the

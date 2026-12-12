@@ -1,4 +1,4 @@
-import { getRandomBytes } from 'expo-crypto';
+import { CryptoDigestAlgorithm, digestStringAsync, getRandomBytes } from 'expo-crypto';
 
 const hex = (bytes: Uint8Array) =>
   Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
@@ -16,6 +16,13 @@ export function uuidv7(now: number = Date.now(), random: Uint8Array = getRandomB
   bytes[8] = 0x80 | (bytes[8] & 0x3f); // RFC 4122 variant
   const h = hex(bytes);
   return `${h.slice(0, 8)}-${h.slice(8, 12)}-${h.slice(12, 16)}-${h.slice(16, 20)}-${h.slice(20)}`;
+}
+
+/** The same UUID every time for the same text. Lets two phones create the same ready-made row. */
+export async function stableId(text: string): Promise<string> {
+  const h = await digestStringAsync(CryptoDigestAlgorithm.SHA256, text);
+  const variant = ((parseInt(h[16], 16) & 0x3) | 0x8).toString(16);
+  return `${h.slice(0, 8)}-${h.slice(8, 12)}-8${h.slice(13, 16)}-${variant}${h.slice(17, 20)}-${h.slice(20, 32)}`;
 }
 
 export function randomHex(byteCount: number): string {

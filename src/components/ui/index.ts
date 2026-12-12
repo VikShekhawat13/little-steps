@@ -1,6 +1,6 @@
 export { Button } from './Button';
 export { Card } from './Card';
-export { DateField } from './DateField';
+export { DateField, TimeField } from './DateField';
 export { Hero } from './Hero';
 export { ListRow } from './ListRow';
 export { ProgressRing } from './ProgressRing';
@@ -13,3 +13,5 @@ export { ChipGroup, type ChipOption } from './ChipGroup';
 export { EmptyState } from './EmptyState';
 export { Heatmap } from './Heatmap';
 export { NOTE_MAX, NoteField } from './NoteField';
+export { CheckRow } from './CheckRow';
+export { AddField } from './AddField';

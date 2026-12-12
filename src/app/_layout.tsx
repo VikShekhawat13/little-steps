@@ -63,6 +63,7 @@ function App() {
             <Stack.Screen name="(tabs)" />
             <Stack.Screen name="settings" />
             <Stack.Screen name="kick" />
+            <Stack.Screen name="care" />
           </Stack.Protected>
         </Stack>
         <ToastHost />

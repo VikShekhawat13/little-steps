@@ -63,6 +63,18 @@ export async function scheduleWeeklyNotes(dueDate: string): Promise<void> {
   }
 }
 
+/** Swaps all notifications of one kind for a new set. */
+export async function replaceReminders(kind: string, reminders: { at: Date; title: string; body: string }[]): Promise<void> {
+  if (Platform.OS === 'web') return;
+  await cancelByKind(kind);
+  for (const r of reminders) {
+    await Notifications.scheduleNotificationAsync({
+      content: { title: r.title, body: r.body, data: { kind } },
+      trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: r.at, channelId: REMINDER_CHANNEL },
+    });
+  }
+}
+
 export async function cancelByKind(kind: string): Promise<void> {
   if (Platform.OS === 'web') return;
   const all = await Notifications.getAllScheduledNotificationsAsync();

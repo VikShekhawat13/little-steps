@@ -4,6 +4,8 @@ import { StyleSheet, View } from 'react-native';
 
 import { CoachTarget, HelpTip, useTour } from '@/components/coachmarks/Coachmarks';
 import { Button, Card, EmptyState, Heatmap, Hero, Screen, Text } from '@/components/ui';
+import { BabyHome } from '@/features/baby/BabyHome';
+import { useHousehold } from '@/features/household/repo';
 import { openKickSession } from '@/features/kicks/actions';
 import { QuickLogRow, SafetyNote, SessionRow } from '@/features/kicks/components';
 import { SAFETY_LINE } from '@/features/kicks/labels';
@@ -14,7 +16,14 @@ import { useNow } from '@/lib/useNow';
 import { space } from '@/theme/tokens';
 import { useTheme } from '@/theme/useTheme';
 
-export default function KicksTab() {
+/** The second tab: kicks until the birth, then the baby. */
+export default function KicksOrBaby() {
+  const { data } = useHousehold();
+  if (!data) return null;
+  return data.children.length ? <BabyHome babies={data.children} /> : <KicksHome />;
+}
+
+function KicksHome() {
   const { c } = useTheme();
   const { data } = useKickOverview();
   const day = today();

@@ -7,7 +7,7 @@ import { Checkbox } from '@/components/Checkbox';
 import { StepDots } from '@/components/StepDots';
 import { Button, Card, Screen, Text } from '@/components/ui';
 import { useBoot } from '@/features/app/boot';
-import { noticeFull, noticeSummary } from '@/features/privacy/notice';
+import { noticeChanges, noticeFull, noticeSummary } from '@/features/privacy/notice';
 import { grantConsent } from '@/features/privacy/repo';
 import { haptic } from '@/lib/haptics';
 import { space } from '@/theme/tokens';
@@ -19,6 +19,8 @@ export default function PrivacyStep() {
   const [showFull, setShowFull] = useState(false);
   const [saving, setSaving] = useState(false);
   const refreshGate = useBoot((s) => s.refreshGate);
+  /** Already using the app; the notice has changed since they agreed. */
+  const returning = useBoot((s) => s.hasHousehold);
 
   const onContinue = async () => {
     setSaving(true);
@@ -26,7 +28,7 @@ export default function PrivacyStep() {
       await grantConsent();
       await refreshGate();
       haptic.success();
-      router.push('/onboarding/family');
+      if (!returning) router.push('/onboarding/family'); // otherwise the app opens by itself
     } finally {
       setSaving(false);
     }
@@ -38,10 +40,14 @@ export default function PrivacyStep() {
         <Button label="Agree and continue" icon="arrow-forward" disabled={!agreed} loading={saving} onPress={onContinue} />
       }
     >
-      <StepDots step={1} total={3} />
+      {returning ? null : <StepDots step={1} total={3} />}
       <View style={styles.head}>
-        <Text variant="title">Your privacy comes first</Text>
-        <Text tone="muted">Here’s how Little Steps looks after what you share. In short: it’s yours, and only yours.</Text>
+        <Text variant="title">{returning ? 'Our privacy notice has changed' : 'Your privacy comes first'}</Text>
+        <Text tone="muted">
+          {returning
+            ? `${noticeChanges} Everything you saved is still here.`
+            : 'Here’s how Little Steps looks after what you share. In short: it’s yours, and only yours.'}
+        </Text>
       </View>
 
       <View style={styles.list}>

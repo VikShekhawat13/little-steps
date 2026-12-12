@@ -4,7 +4,7 @@ import * as Sharing from 'expo-sharing';
 import { Platform } from 'react-native';
 
 import { destroyDatabase, getDatabase } from '@/db/client';
-import { SYNCED_TABLES } from '@/db/write';
+import { PRIVATE_TABLES, SYNCED_TABLES } from '@/db/write';
 import { uuidv7 } from '@/lib/ids';
 import { today } from '@/lib/dates';
 import { NOTICE_VERSION } from './notice';
@@ -32,7 +32,7 @@ export async function grantConsent(): Promise<void> {
 export async function exportAllData(): Promise<void> {
   const { db } = getDatabase();
   const data: Record<string, unknown[]> = {};
-  for (const table of [...SYNCED_TABLES, 'consent_record', 'app_setting']) {
+  for (const table of [...SYNCED_TABLES, ...PRIVATE_TABLES, 'consent_record', 'app_setting']) {
     data[table] = await db.getAllAsync(`SELECT * FROM ${table}`);
   }
   const payload = {

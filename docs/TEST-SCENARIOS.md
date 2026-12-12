@@ -1,4 +1,4 @@
-# Test scenarios: kick counter and partner sync release (0.2.0)
+# Test scenarios (0.3.0)
 
 Manual checks to run on a real Android phone before the release is used day to day.
 Run the **Must** scenarios on every build; **Should** ones when time allows.
@@ -9,7 +9,7 @@ Record results in the Notion tracker ("Test scenarios" database) or tick them he
 
 ## Before you start
 
-- Install the new APK **over** the existing 0.1.x app (don't uninstall), so scenario A1 checks the upgrade.
+- Install the new APK **over** the existing app, on both phones (don't uninstall), so scenario A1 checks the upgrade.
 - Have notifications and app lock in whatever state you normally use.
 - For section I you need both phones, both parents' email inboxes, and the Supabase project set up
   ([SUPABASE-SETUP.md](SUPABASE-SETUP.md)).
@@ -18,7 +18,7 @@ Record results in the Notion tracker ("Test scenarios" database) or tick them he
 
 | ID | Priority | Scenario | Steps | Expected |
 |---|---|---|---|---|
-| A1 | Must | Upgrade keeps your data | Install 0.2.0 over 0.1.x, open the app | No onboarding. Nickname, due date and week shown as before |
+| A1 | Must | Upgrade keeps your data | Install 0.3.0 over the old version, open the app | The privacy page explains what changed and asks you to agree once. Then Today, with the nickname, due date, week and kicks as before |
 | A2 | Should | Fresh install still works | On a second phone (or after Delete everything) go through onboarding | Finishes on Today; Kicks tab works |
 
 ## B. Counting session
@@ -65,7 +65,7 @@ Record results in the Notion tracker ("Test scenarios" database) or tick them he
 | ID | Priority | Scenario | Steps | Expected |
 |---|---|---|---|---|
 | E1 | Must | Today summary | After logging movements, open Today | "N movements logged today · Last one at <time>"; tapping it opens Kicks |
-| E2 | Should | Other shortcuts | Tap Time contractions / Add a visit / Hospital bag | Each says it arrives in a later update; nothing breaks |
+| E2 | Should | Other shortcuts | Tap Time contractions / Add a visit / Hospital bag | Opens the contraction timer, a new visit, and the hospital bag list |
 
 ## F. Guided tips
 
@@ -130,6 +130,65 @@ Phone A = the phone that already has your family; phone B = your partner's phone
 | J7 | Should | Each phone its own theme | With sync on, choose different themes on the two phones | Each phone keeps its own |
 | J8 | Should | No animations | Android Settings → Accessibility → Remove animations, reopen the app | Scenes stay still; taps still work |
 
+## K. Contraction timer
+
+| ID | Priority | Scenario | Steps | Expected |
+|---|---|---|---|---|
+| K1 | Must | Time a few | Today → Time contractions: start, stop, wait, start, stop | Each shows how long it lasted and the time since the one before |
+| K2 | Must | Survives closing | Start one, force-close the app, reopen | Still running with the right time |
+| K3 | Should | Fix a mistake | Delete one from the list | List and averages update |
+
+## L. Doctor visits
+
+| ID | Priority | Scenario | Steps | Expected |
+|---|---|---|---|---|
+| L1 | Must | Add a visit | Calendar → Add a visit; pick type, date, time, place | Shows in Calendar and on Today |
+| L2 | Must | Reminder arrives | Add a visit about 70 minutes away with a 1-hour reminder, lock the phone | A reminder within a few minutes of the hour. It doesn't name the visit type or place |
+| L3 | Must | Change or delete | Move that visit to another day, or delete it | No reminder at the old time |
+| L4 | Should | Questions | Add two questions, tick one | Ticks stay; unticked ones are easy to find |
+
+## M. Lists
+
+| ID | Priority | Scenario | Steps | Expected |
+|---|---|---|---|---|
+| M1 | Must | Ready-made list | Lists → add Hospital bag; tick, add, edit and delete items | Progress updates and stays after a restart |
+| M2 | Should | Shopping totals | Baby essentials: set quantity and price, tick some | Total and amount bought are right |
+| M3 | Should | Your own list | Make, rename and delete a list | Asks before deleting |
+
+## N. Vaccines & tests
+
+| ID | Priority | Scenario | Steps | Expected |
+|---|---|---|---|---|
+| N1 | Must | Pregnancy lists | Calendar → Vaccines & tests → add both lists | Dates match your weeks. Compare with your doctor's plan |
+| N2 | Must | Tick and correct | Tick one, open it, change the date done | Saved; no place to enter a result |
+| N3 | Must | Baby lists | After P1, add National (UIP) and Recommended (IAP) | Every item is tagged; birth doses are dated from the birth date |
+| N4 | Should | Corrected birth date | Change the birth date in More → your family | Suggested dates move with it; dates you picked yourself don't |
+
+## P. Baby is here
+
+| ID | Priority | Scenario | Steps | Expected |
+|---|---|---|---|---|
+| P1 | Must | Add baby | More → your family → Baby is here (use a test date) | Today shows baby's age; Kicks becomes Baby; kick history is kept |
+| P2 | Must | One-tap log | Baby tab: feed, nappy, start and stop sleep, medicine | Each appears at the right time under today |
+| P3 | Must | Sleep survives closing | Start sleep, force-close, reopen | Still asleep, with the right length |
+| P4 | Should | Edit and history | Change a feed's time and minutes; open See all | Saved; filters work |
+| P5 | Should | Undo | Remove the test baby | Asks first, then pregnancy mode returns |
+
+## Q. Mood journal and help
+
+| ID | Priority | Scenario | Steps | Expected |
+|---|---|---|---|---|
+| Q1 | Must | Stays on this phone | Sync on: save an entry on phone A, Sync now on both | It never shows on phone B |
+| Q2 | Should | Call buttons | Help numbers → tap one | The dialler opens with the number filled in; it doesn't call by itself |
+
+## R. Sync of the new features
+
+| ID | Priority | Scenario | Steps | Expected |
+|---|---|---|---|---|
+| R1 | Must | New data reaches the other phone | Both on 0.3.0: add a visit, tick a list item, log a feed on A; Sync now on B | All three appear on B |
+| R2 | Must | One phone updates first | Update A only, add a visit, then update B and open it | The visit appears on B after the update |
+| R3 | Should | Reminders on both | Add a visit on A, sync B, lock both | Both phones remind |
+
 ## Automated checks (run by the developer on every change)
 
 `npm run typecheck`, `npm run lint` and `npm test` cover:
@@ -138,4 +197,7 @@ Phone A = the phone that already has your family; phone B = your partner's phone
 - time and date formatting, including midnight and noon (`src/lib/__tests__/dates.test.ts`)
 - the write queue that keeps rapid taps from clashing (`src/lib/__tests__/serial.test.ts`)
 - theme colours are readable, the path ends on the due date, and scenes grow on schedule (`src/theme`, `src/components/looks`)
+- the upgrade from older databases, and that the journal never enters the sync queue (`src/db/__tests__/m1.test.ts`)
+- ready-made lists and schedules: unique entries, valid dates, sources present (`src/content`)
+- contraction, baby-log and shopping totals, and the reminder plan (`src/features/*/__tests__`)
 - pregnancy week maths, ID generation and the sync clock (from 0.1)

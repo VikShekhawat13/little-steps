@@ -14,11 +14,11 @@ export type FeatureId =
 
 const ENABLED: Record<FeatureId, boolean> = {
   kicks: true,
-  contractions: false,
-  appointments: false,
-  checklists: false,
-  schedules: false,
-  baby_logs: false,
+  contractions: true,
+  appointments: true,
+  checklists: true,
+  schedules: true,
+  baby_logs: true,
   sync: true, // shown only in builds with Supabase settings (see src/sync/supabase.ts)
 };
 

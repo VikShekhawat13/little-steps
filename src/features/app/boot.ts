@@ -3,6 +3,7 @@ import { create } from 'zustand';
 import { openDatabase } from '@/db/client';
 import { getHousehold } from '@/features/household/repo';
 import { deleteEverything, getCurrentConsent } from '@/features/privacy/repo';
+import { stopPendingRefresh, watchReminders } from '@/features/reminders/reminders';
 import { useSettings } from '@/features/settings/store';
 import { useSync } from '@/sync/store';
 
@@ -34,6 +35,7 @@ export const useBoot = create<BootState>((set, get) => ({
       set({ encrypted });
       await get().refreshGate();
       set({ status: 'ready' });
+      watchReminders();
       void useSync.getState().init();
     } catch (e) {
       set({ status: 'error', error: e instanceof Error ? e.message : String(e) });
@@ -47,6 +49,7 @@ export const useBoot = create<BootState>((set, get) => ({
 
   async wipe() {
     await useSync.getState().eraseCloud();
+    stopPendingRefresh();
     await deleteEverything();
     useSettings.getState().resetToDefaults();
     set({ hasConsent: false, hasHousehold: false });

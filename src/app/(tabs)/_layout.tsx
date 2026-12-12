@@ -1,6 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { Tabs } from 'expo-router';
 
+import { useHousehold } from '@/features/household/repo';
 import { haptic } from '@/lib/haptics';
 import { fonts } from '@/theme/tokens';
 import { useTheme } from '@/theme/useTheme';
@@ -15,8 +16,13 @@ const tabs: { name: string; title: string; icon: IconName; iconActive: IconName 
   { name: 'more', title: 'More', icon: 'grid-outline', iconActive: 'grid' },
 ];
 
+/** After the birth, the kick counter makes room for the baby. */
+const babyTab = { title: 'Baby', icon: 'happy-outline', iconActive: 'happy' } as const;
+
 export default function TabsLayout() {
   const { c } = useTheme();
+  const hasBaby = !!useHousehold().data?.children.length;
+  const shown = hasBaby ? tabs.map((t) => (t.name === 'kicks' ? { ...t, ...babyTab } : t)) : tabs;
   return (
     <Tabs
       screenListeners={{ tabPress: () => void haptic.tap() }}
@@ -29,7 +35,7 @@ export default function TabsLayout() {
         sceneStyle: { backgroundColor: c.bg },
       }}
     >
-      {tabs.map((t) => (
+      {shown.map((t) => (
         <Tabs.Screen
           key={t.name}
           name={t.name}

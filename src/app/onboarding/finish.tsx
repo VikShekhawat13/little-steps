@@ -9,9 +9,10 @@ import { useOnboardingDraft } from '@/features/app/onboardingDraft';
 import { dueDateFromLmp } from '@/features/household/pregnancy';
 import { createHousehold } from '@/features/household/repo';
 import { authenticate, canUseAppLock } from '@/features/lock/lock';
+import { refreshReminders } from '@/features/reminders/reminders';
 import { useSettings } from '@/features/settings/store';
 import { haptic } from '@/lib/haptics';
-import { requestReminderPermission, scheduleWeeklyNotes } from '@/lib/notifications';
+import { requestReminderPermission } from '@/lib/notifications';
 import { space } from '@/theme/tokens';
 
 export default function FinishStep() {
@@ -46,9 +47,9 @@ export default function FinishStep() {
       let remindersOn = false;
       if (reminders) {
         remindersOn = await requestReminderPermission();
-        if (remindersOn) await scheduleWeeklyNotes(dueDate);
       }
       await setSetting('remindersEnabled', remindersOn);
+      await refreshReminders();
       await setSetting('appLock', lock);
       haptic.success();
       await refreshGate(); // switches the app to the main tabs
