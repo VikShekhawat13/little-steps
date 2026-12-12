@@ -32,7 +32,7 @@ export function BabyHome({ babies }: { babies: Child[] }) {
     ...(data?.recent ?? []).filter((x) => dayOf(x.at) === today()).map((x) => ({ at: x.at, row: <LogRow key={x.id} log={x} /> })),
     ...notes.map((x) => ({ at: x.at, row: <NoteRow key={x.id} note={x} /> })),
   ].sort((a, b) => b.at.localeCompare(a.at));
-  const open = (pathname: '/care/baby-notes' | '/care/growth' | '/care/firsts' | '/care/doctor') => router.push({ pathname, params: { child: baby.id } });
+  const open = (pathname: '/care/baby-notes' | '/care/growth' | '/care/firsts' | '/care/doctor' | '/care/highlights') => router.push({ pathname, params: { child: baby.id } });
 
   useTour('baby-2', [
     {
@@ -64,7 +64,7 @@ export function BabyHome({ babies }: { babies: Child[] }) {
   const quick = async (kind: 'feed' | 'nappy', method: FeedMethod | NappyMethod) => {
     void haptic.strong();
     await logNow(baby.id, kind, method);
-    showToast(`${methodLabel(method)} ${kind === 'feed' ? 'feed' : 'nappy'} saved`, 'checkmark-circle');
+    showToast(`${methodLabel(method)} ${kind === 'feed' ? 'feed' : 'nappy'} saved. Tap it below to add details`, 'checkmark-circle');
   };
 
   const sleep = async () => {
@@ -168,6 +168,7 @@ export function BabyHome({ babies }: { babies: Child[] }) {
       <CoachTarget id="baby.more" style={styles.section}>
         <Text variant="heading">More about {baby.nickname}</Text>
         <Card style={styles.list}>
+          <ListRow icon="sparkles" iconTone="secondary" title="Highlights and trends" subtitle="Your weeks and months together" onPress={() => open('/care/highlights')} />
           <ListRow icon="document-text" title="Baby notes" subtitle="Temperature, spit-up, skin, moving and more" onPress={() => open('/care/baby-notes')} />
           <ListRow icon="resize" iconTone="secondary" title="Growth" subtitle="Weight, length and head size" onPress={() => open('/care/growth')} />
           <ListRow icon="star" iconTone="accent" title="Firsts" subtitle="First smile, first laugh, first steps" onPress={() => open('/care/firsts')} />
@@ -186,7 +187,7 @@ export function BabyHome({ babies }: { babies: Child[] }) {
   );
 }
 
-const sideOf = (method: string | null) => (method ? ` · ${methodLabel(method)}` : '');
+const sideOf = (method: string | null) => (methodLabel(method) ? ` · ${methodLabel(method)}` : '');
 
 function QuickCard({ emoji, title, sub, onMore, children }: { emoji: string; title: string; sub: string; onMore: () => void; children: ReactNode }) {
   const { c } = useTheme();

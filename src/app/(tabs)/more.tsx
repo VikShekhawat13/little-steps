@@ -7,6 +7,7 @@ import { CoachTarget, useTour } from '@/components/coachmarks/Coachmarks';
 import { LookPicker } from '@/components/looks/LookPicker';
 import { Card, ListRow, Screen, Segmented, showToast, Text } from '@/components/ui';
 import { useBoot } from '@/features/app/boot';
+import { setUsageStats, track, usageConfigured } from '@/features/analytics/usage';
 import { useHousehold } from '@/features/household/repo';
 import { authenticate, canUseAppLock } from '@/features/lock/lock';
 import { exportAllData } from '@/features/privacy/repo';
@@ -50,6 +51,7 @@ export default function More() {
     }
     if (await authenticate(on ? 'Turn on app lock' : 'Turn off app lock')) {
       await settings.set('appLock', on);
+      track('setting_changed', { setting: 'app_lock', on });
       showToast(on ? 'App lock is on' : 'App lock is off', on ? 'lock-closed' : 'lock-open');
     }
   };
@@ -63,6 +65,7 @@ export default function More() {
       }
     }
     await settings.set('remindersEnabled', on);
+    track('setting_changed', { setting: 'reminders', on });
     await refreshReminders();
   };
 
@@ -78,6 +81,7 @@ export default function More() {
             setExporting(true);
             try {
               await exportAllData();
+              track('export_made');
             } catch (e) {
               Alert.alert('Export failed', e instanceof Error ? e.message : String(e));
             } finally {
@@ -218,6 +222,7 @@ export default function More() {
           subtitle="Replay the guided tips on every screen"
           onPress={async () => {
             await settings.resetTips();
+            track('tips_replayed');
             showToast('Tips will show again as you explore', 'bulb');
             router.navigate('/');
           }}
@@ -240,6 +245,15 @@ export default function More() {
             subtitle="What is stored and why"
             onPress={() => router.push('/settings/privacy')}
           />
+          {usageConfigured ? (
+            <ListRow
+              icon="bar-chart"
+              iconTone="secondary"
+              title="Share anonymous usage statistics"
+              subtitle="Helps improve the app. Never your entries, dates or baby details"
+              toggle={{ value: settings.usageStats, onChange: (v) => void setUsageStats(v) }}
+            />
+          ) : null}
           <ListRow icon="trash" title="Delete everything" subtitle="Erase all data from this phone" onPress={onDelete} danger />
         </Section>
       </CoachTarget>

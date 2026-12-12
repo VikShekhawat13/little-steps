@@ -30,7 +30,7 @@ function KicksHome() {
   const active = data?.active ?? null;
   const now = useNow(1000, !!active && !active.paused_at);
 
-  const times = (data?.weekMovements ?? []).map((m) => m.at);
+  const times = data?.weekTimes ?? [];
   const trends = weekTrends(times, day);
   const todayTimes = times.filter((t) => dayOf(t) === day);
   const lastToday = todayTimes[todayTimes.length - 1];
@@ -49,7 +49,7 @@ function KicksHome() {
       target: 'kicks.log',
       icon: 'add-circle',
       title: 'Felt one just now?',
-      body: 'Log a single movement any time, with how it felt and a short note. No session needed.',
+      body: 'Log a single movement any time, or add a whole session afterwards. A rough number and time are fine.',
     },
     {
       target: 'kicks.trends',
@@ -110,13 +110,14 @@ function KicksHome() {
         )}
       </CoachTarget>
 
-      <CoachTarget id="kicks.log">
+      <CoachTarget id="kicks.log" style={styles.log}>
         <Button
           label="Log one movement"
           icon="add-circle-outline"
           variant="secondary"
           onPress={() => router.push('/kick/log')}
         />
+        <Button label="Add a past session" icon="time-outline" variant="ghost" size="md" onPress={() => router.push('/kick/past')} />
       </CoachTarget>
 
       <View style={styles.sectionHead}>
@@ -201,6 +202,7 @@ const styles = StyleSheet.create({
   dim: { opacity: 0.92 },
   overlap: { marginTop: -space.xxl - space.md },
   startCard: { gap: space.md },
+  log: { gap: space.sm },
   activeCard: { flexDirection: 'row', alignItems: 'center', gap: space.md },
   pulse: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
   sectionHead: { flexDirection: 'row', alignItems: 'center', gap: space.sm, marginBottom: -space.sm },

@@ -54,7 +54,8 @@
     "web": "expo start --web",
     "typecheck": "tsc --noEmit",
     "lint": "expo lint",
-    "test": "jest"
+    "test": "jest",
+    "posthog:check": "node --env-file=.env.local scripts/posthog-check.mjs"
   },
   "private": true,
   "jest": {

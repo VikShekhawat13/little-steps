@@ -190,6 +190,9 @@ export const migrations: string[] = [
   ALTER TABLE baby_log ADD COLUMN stool_texture TEXT;
   ALTER TABLE baby_log ADD COLUMN stool_size TEXT;
 
+  -- Movements remembered afterwards. They have no exact time, so they are a number, not invented taps.
+  ALTER TABLE kick_session ADD COLUMN added_count INTEGER NOT NULL DEFAULT 0;
+
   CREATE TABLE baby_note (
     id TEXT PRIMARY KEY NOT NULL,
     child_id TEXT NOT NULL,

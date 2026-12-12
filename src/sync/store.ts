@@ -9,7 +9,7 @@ import { forgetFamilyKey, getFamilyKey, getOrCreateFamilyKey, setFamilyKey } fro
 import { dbEvents } from '@/db/events';
 import { clearSyncedData, enqueueAllRows, SYNCED_TABLES } from '@/db/write';
 import { getHousehold } from '@/features/household/repo';
-import { getSyncConsent, grantSyncConsent, withdrawSyncConsent } from '@/features/privacy/repo';
+import { getOptionalConsent, grantOptionalConsent, withdrawOptionalConsent } from '@/features/privacy/repo';
 import { SYNC_NOTICE_VERSION } from '@/features/sync/notice';
 import { keyOpensHousehold, pendingCount, pull, readSyncState, syncOnce, writeSyncState } from './engine';
 import { friendlyError, supabase, syncConfigured } from './supabase';
@@ -86,7 +86,7 @@ export const useSync = create<SyncStore>((set, get) => {
     } finally {
       applyingRemote = false;
     }
-    if (!(await getSyncConsent(SYNC_NOTICE_VERSION))) await grantSyncConsent(SYNC_NOTICE_VERSION);
+    if (!(await getOptionalConsent(SYNC_NOTICE_VERSION))) await grantOptionalConsent(SYNC_NOTICE_VERSION);
     set({ status: 'on', error: null });
     await refresh();
   }
@@ -137,7 +137,7 @@ export const useSync = create<SyncStore>((set, get) => {
     async turnOn() {
       const household = await getHousehold();
       if (!household) throw new Error('Set up your family first.');
-      if (!(await getSyncConsent(SYNC_NOTICE_VERSION))) await grantSyncConsent(SYNC_NOTICE_VERSION);
+      if (!(await getOptionalConsent(SYNC_NOTICE_VERSION))) await grantOptionalConsent(SYNC_NOTICE_VERSION);
       await getOrCreateFamilyKey();
       const { error } = await supabase().rpc('create_household', { p_id: household.id });
       if (error) throw new Error(friendlyError(error));
@@ -239,7 +239,7 @@ export const useSync = create<SyncStore>((set, get) => {
         if (error) throw new Error(friendlyError(error));
       }
       await writeSyncState({ remote_household: null, pull_cursor: null, last_synced_at: null });
-      await withdrawSyncConsent(SYNC_NOTICE_VERSION);
+      await withdrawOptionalConsent(SYNC_NOTICE_VERSION);
       set({ status: 'signed_in', error: null });
       await refresh();
     },

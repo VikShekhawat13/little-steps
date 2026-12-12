@@ -32,7 +32,7 @@ export async function grantConsent(): Promise<void> {
 export async function exportAllData(): Promise<void> {
   const { db } = getDatabase();
   const data: Record<string, unknown[]> = {};
-  for (const table of [...SYNCED_TABLES, ...PRIVATE_TABLES, 'consent_record', 'app_setting']) {
+  for (const table of [...SYNCED_TABLES, ...PRIVATE_TABLES, 'consent_record', 'app_setting', 'usage_event']) {
     data[table] = await db.getAllAsync(`SELECT * FROM ${table}`);
   }
   const payload = {
@@ -61,14 +61,18 @@ export async function deleteEverything(): Promise<void> {
   if (Platform.OS !== 'web') {
     await Notifications.cancelAllScheduledNotificationsAsync().catch(() => undefined);
   }
-  for (const f of Paths.cache.list()) {
-    if (f instanceof File && f.name.startsWith('little-steps-export-')) f.delete();
+  try {
+    for (const f of Paths.cache.list()) {
+      if (f instanceof File && f.name.startsWith('little-steps-export-')) f.delete();
+    }
+  } catch {
+    // Trouble with an old export file must not stop the database from being erased.
   }
   await destroyDatabase();
 }
 
-/** Separate consent for optional backup & partner sync. */
-export async function getSyncConsent(version: string): Promise<ConsentRecord | null> {
+/** Separate consents for the optional extras: backup & partner sync, and usage statistics. */
+export async function getOptionalConsent(version: string): Promise<ConsentRecord | null> {
   const { db } = getDatabase();
   return db.getFirstAsync<ConsentRecord>(
     'SELECT * FROM consent_record WHERE withdrawn_at IS NULL AND notice_version = ? ORDER BY granted_at DESC LIMIT 1',
@@ -76,7 +80,7 @@ export async function getSyncConsent(version: string): Promise<ConsentRecord | n
   );
 }
 
-export async function grantSyncConsent(version: string): Promise<void> {
+export async function grantOptionalConsent(version: string): Promise<void> {
   const { db } = getDatabase();
   await db.runAsync('INSERT INTO consent_record (id, notice_version, granted_at) VALUES (?, ?, ?)', [
     uuidv7(),
@@ -85,7 +89,7 @@ export async function grantSyncConsent(version: string): Promise<void> {
   ]);
 }
 
-export async function withdrawSyncConsent(version: string): Promise<void> {
+export async function withdrawOptionalConsent(version: string): Promise<void> {
   const { db } = getDatabase();
   await db.runAsync('UPDATE consent_record SET withdrawn_at = ? WHERE notice_version = ? AND withdrawn_at IS NULL', [
     new Date().toISOString(),

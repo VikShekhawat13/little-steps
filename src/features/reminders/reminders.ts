@@ -1,6 +1,7 @@
 import { dbEvents } from '@/db/events';
 import { listAppointments } from '@/features/appointments/repo';
 import { getActivePregnancy } from '@/features/household/repo';
+import { weekReadyTimes } from '@/features/highlights/highlights';
 import { listScheduleItems } from '@/features/schedules/repo';
 import { useSettings } from '@/features/settings/store';
 import { cancelByKind, replaceReminders, scheduleWeeklyNotes } from '@/lib/notifications';
@@ -18,6 +19,7 @@ export function refreshReminders(): Promise<void> {
       weeklyFor = null;
       await cancelByKind('pregnancy-week');
       await replaceReminders('planned', []);
+      await replaceReminders('week-ready', []);
       return;
     }
     const [visits, schedule, pregnancy] = await Promise.all([listAppointments(), listScheduleItems(), getActivePregnancy()]);
@@ -25,6 +27,14 @@ export function refreshReminders(): Promise<void> {
     const over = new Set(schedule.subjects.filter((s) => s.over).map((s) => s.id));
     const current = schedule.items.filter((i) => !over.has(i.subject_id));
     await replaceReminders('planned', planReminders(visits, current, new Date()));
+
+    // The youngest baby; twins share their weeks. A few weeks ahead are enough: this runs at every start.
+    const baby = schedule.subjects.find((s) => s.subject === 'child');
+    const ready = baby && useSettings.getState().weeklyHighlights ? weekReadyTimes(baby.anchor, new Date()) : [];
+    await replaceReminders(
+      'week-ready',
+      ready.map((at) => ({ at, title: 'Your week is ready to look back on', body: 'Open Little Steps when you have a quiet minute.' }))
+    );
 
     const weekly = pregnancy?.status === 'active' ? pregnancy.due_date : 'none';
     if (weekly !== weeklyFor) {

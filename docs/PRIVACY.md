@@ -36,7 +36,8 @@ obtain. Optional later: Google Play independent security review (MASVS-based).
 | Data principal / data subject | The parents using the app; the baby (data entered by a parent) |
 | Data fiduciary / controller | The app publisher (personal use: the household itself) |
 | Processor (only if sync is turned on) | Supabase Inc., under its Data Processing Agreement; region **ap-south-1 (Mumbai)**. Stores ciphertext and sign-in email only |
-| Others | None. No analytics, ads, crash reporting or other third parties |
+| Processor (only if a parent turns on usage statistics) | PostHog Inc., **EU Cloud (Frankfurt)**, under its Data Processing Agreement. Receives only the events in §3a |
+| Others | None. No ads, crash reporting or other third parties |
 
 ---
 
@@ -49,22 +50,50 @@ Every field the app stores. Nothing else is collected.
 | Household nickname | "Our family" | Personal | Phone (+ end-to-end encrypted on server if sync is on) | Display |
 | Due date / LMP date | 2030-06-15 | **Health** | Same | Pregnancy week, schedule dates |
 | Child nickname, birth date | "Baby", 2030-06-12 | Personal (child) | Same | Baby's age, vaccine dates |
-| Kick sessions & movement events | 10 movements, 21:05, strong | **Health** | Same | Kick history and trends |
+| Kick sessions & movement events, including ones added later with an approximate number | 10 movements, 21:05, strong | **Health** | Same | Kick history and trends |
 | Contractions | start/end times | **Health** | Same | Timer display |
 | Appointments & questions | "Scan, 10:30, City Hospital" | **Health** (context) | Same | Calendar and reminders |
 | Checklists & items, with optional quantity and price | "Pack baby clothes", 2, ₹500 | Personal | Same | Checklists |
 | Vaccine/test schedule items | "Td — done 2026-11-02" | **Health** | Same | Tracking schedules |
-| Feed / nappy / sleep / medicine logs | "Left, 15 min" | **Health** (child) | Same | After-birth tracking |
+| Feed / nappy / sleep / medicine logs; nappy colour, texture and amount | "Left, 15 min", "Dirty, yellow, seedy" | **Health** (child) | Same | After-birth tracking |
+| Baby notes | "Temperature 36.8 °C", "Skin: dry patch" | **Health** (child) | Same | Memory aid for visits |
+| Growth: weight, length, head size as typed | 3.25 kg | **Health** (child) | Same | Own record. No percentiles |
+| Firsts | "First smile", date | Personal (child) | Same | Keepsake |
 | Mood journal | mood 3, short note | **Health** | **Phone only. Never synced**, not even encrypted; included in the export | Personal journal, private from the partner |
 | Short notes (≤ 280 chars) | free text | May contain health data | Same | User context |
 | Consent record | notice version, date granted; separate sync consent | Accountability | Phone only | Proof of consent |
 | App settings | lock on, theme, drawing colours | Technical | Phone only | Preferences |
+| Usage statistics waiting to be sent, random installation id (only if turned on) | `screen_viewed: lists` | Technical, anonymous | Phone, then PostHog EU | Improve the app |
 | Device id | random UUID | Technical identifier | Phone (+ server if sync is on) | Sync routing |
 | Email address (only if sync is turned on) | parent@example.com | Personal (contact) | Supabase Auth | Sign-in codes; family membership. Never marketing |
 
 **Never collected:** real names, phone number, location, contacts, photos, documents,
-reports, scans, lab results, device advertising ID, usage analytics. Email is asked for only
+reports, scans, lab results, device advertising ID. Email is asked for only
 when a parent opts in to sync, with its own notice and consent.
+
+Weekly and monthly highlights, trends and the "For the doctor" screen are worked out on the phone from the
+rows above. They are not stored or sent.
+
+### 3a. Optional usage statistics
+
+Off by default. A parent can turn them on during setup or in More, and off again at any time.
+
+- **The complete list of events** is typed in `src/features/analytics/events.ts`: app opened, setup finished,
+  screen viewed (Today, Calendar, Lists, More only), visit saved, list opened, look changed, app lock or reminders
+  switched, sync turned on, partner joined, export made, tips replayed. Anything else is dropped before it is stored.
+- **Sent with each event:** a random id made when the parent agrees, time, app version, platform. No person profile
+  and no location lookup (`$process_person_profile: false`, `$geoip_disable: true`).
+- **Never sent:** email or account id, names, dates, notes, counts, whether the family is expecting or has a baby, and any
+  event from kicks, contractions, baby logs, growth, vaccines or the mood journal. Not even the second tab is counted,
+  because its name would reveal which of the two it is.
+- **Why so strict:** using a pregnancy app can reveal health information by itself (GDPR Art. 9), and DPDPA s.9
+  does not allow tracking children. So the events are about the app and the parent's use of it, never about the baby.
+- **Internet address:** PostHog sees it as part of any connection. The project is set to discard it
+  (setup step in [POSTHOG-SETUP.md](POSTHOG-SETUP.md)).
+- **No SDK:** the app calls PostHog's public capture endpoint itself, so nothing is collected automatically.
+- **Turning off** deletes the random id and everything not sent yet. Events already sent can't be matched to a family
+  (GDPR Art. 11). They are kept for at most one year on PostHog's free plan.
+- Development builds and builds without a PostHog key send nothing.
 
 ---
 
@@ -74,14 +103,14 @@ when a parent opts in to sync, with its own notice and consent.
 |---|---|
 | Lawfulness, consent (GDPR Art. 6(1)(a), 9(2)(a); DPDPA s.6) | First-launch notice in plain language; explicit opt-in for health data; stored in `consent_record` with notice version; withdrawal in Settings stops processing and offers deletion |
 | Notice (DPDPA s.5) | Itemised notice: what is stored, why, where, rights, contact. Viewable any time in Settings. When the notice changes, the app explains what changed and asks again |
-| Purpose limitation | Data used only to show it back to the household and sync between its phones |
+| Purpose limitation | Data used only to show it back to the household and sync between its phones. Usage statistics have their own purpose, consent and storage, and never contain entries |
 | Data minimisation | Inventory above; nicknames only; 280-char notes with a hint to avoid medical detail; no attachments |
 | Accuracy | Everything is editable |
 | Storage limitation | Data kept until the user deletes it. Server change log compacted; soft-deleted rows purged after sync confirms; household deletion removes all server rows |
 | Reminders | Scheduled on the phone, no push server. Text on the lock screen stays generic: no visit type, place or vaccine name |
 | Integrity & confidentiality (GDPR Art. 32; DPDPA s.8(5)) | SQLCipher DB, keys in Android Keystore, end-to-end encryption for sync, optional app lock, `allowBackup: false`, no third-party SDKs |
 | Privacy by design and default (GDPR Art. 25) | Offline by default; sync is opt-in; most protective settings are default |
-| Children (GDPR Art. 8; DPDPA s.9) | Parent is the user and consents for the child; no tracking, behavioural monitoring or targeted ads, ever |
+| Children (GDPR Art. 8; DPDPA s.9) | Parent is the user and consents for the child; no tracking, behavioural monitoring or targeted ads, ever. Usage statistics contain nothing about the child |
 | Accountability (GDPR Art. 5(2), 30) | This document, kept current with every schema change |
 
 ---
@@ -93,7 +122,7 @@ when a parent opts in to sync, with its own notice and consent.
 | Access & portability (GDPR Art. 15, 20; DPDPA s.11) | Settings → **Export all data** (readable JSON) |
 | Correction (GDPR Art. 16; DPDPA s.12) | Edit any record in place |
 | Erasure (GDPR Art. 17; DPDPA s.12) | Settings → **Delete everything** (phone + cloud copy + sign-in account when sync is on); Backup & partner sync → **Delete the cloud copy** |
-| Withdraw consent (GDPR Art. 7(3); DPDPA s.6(4)) | Settings → withdraw; app stops and offers deletion |
+| Withdraw consent (GDPR Art. 7(3); DPDPA s.6(4)) | Settings → withdraw; app stops and offers deletion. Usage statistics: one switch in More |
 | Grievance (DPDPA s.13) | Contact address in the privacy notice (needed before public release) |
 | Nomination (DPDPA s.14) | Partner pairing (invite QR) gives the other parent full access; formal process before public release |
 
@@ -104,6 +133,7 @@ when a parent opts in to sync, with its own notice and consent.
 - Without sync: data never leaves the phone.
 - With sync (optional, separate consent): end-to-end encrypted data and the sign-in email are stored
   by Supabase in **Mumbai (ap-south-1)**. The server cannot read the family data.
+- With usage statistics (optional, separate consent): the anonymous events in §3a go to PostHog in **Frankfurt, Germany**.
 - EU users (future): separate EU-region project; Supabase DPA with Standard Contractual Clauses.
 
 ---
@@ -129,9 +159,10 @@ when a parent opts in to sync, with its own notice and consent.
 | Lost/stolen phone | Medium | SQLCipher, Keystore, optional app lock | Low |
 | Server breach (sync on) | Low | End-to-end encryption, ciphertext only | Very low |
 | Both phones lost | Low | Recovery code + JSON export. The mood journal is not in the cloud copy, so it is lost with its phone | Low |
-| Medical misinterpretation | Medium | No interpretation, fixed advice line, sourced templates | Low |
+| Medical misinterpretation | Medium | No interpretation, fixed advice line, sourced templates. Highlights never compare or judge; a day without entries is shown as a gap, not a zero. Nappy colours carry no warning or reassurance | Low |
+| Usage statistics reveal a pregnancy or a family | Low | Opt-in, fixed event list checked by tests, random id, no stage or baby events, IP discarded | Low |
 | Sensitive text in notes | Medium | 280-char cap + hint; covered by encryption | Low |
-| Third-party SDK leakage | — | Only `@supabase/supabase-js` (talks to our own project); no analytics/ads SDKs | None |
+| Third-party SDK leakage | — | Only `@supabase/supabase-js` (talks to our own project); no analytics/ads SDKs, statistics use a plain request | None |
 | Invite QR photographed | Low | One-time token, 24 h expiry; in-app warning to show it in person only | Low |
 | Sign-in email exposed | Low | Used only for codes; delete account from the app; RLS hides other members' data | Low |
 
@@ -157,5 +188,6 @@ Full DPIA to be completed before any public release (GDPR Art. 35).
 | Date | Change |
 |---|---|
 | 2026-12-11 | Initial version: v1 personal-use design, no attachments, no task assignment, Supabase E2EE sync planned |
+| 2026-12-12 | 0.5.0–0.7.0: notice 2026-12-12b (asks for consent again). Nappy details, baby notes, growth, firsts, on-phone highlights, kicks added later. Optional anonymous usage statistics with separate consent; reverses the earlier "no analytics" decision. No lawyer or doctor has reviewed the app yet, so wording stays neutral and descriptive |
 | 2026-12-12 | 0.3.0: notice 2026-12-12 (asks for consent again). Visits, lists, vaccine/test schedules, contractions, baby logs and a phone-only mood journal. Bundled schedules are public information; using them sends nothing |
 | 2026-12-11 | 0.2.0: optional backup & partner sync built (email sign-in link, E2EE records, separate consent, cloud erasure) |

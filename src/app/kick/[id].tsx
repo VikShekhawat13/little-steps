@@ -1,7 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
-import { useLocalSearchParams } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
 import { Button, Card, ChipGroup, NoteField, Screen, showToast, Text } from '@/components/ui';
 import {
@@ -40,7 +40,8 @@ export default function KickSessionDetail() {
       </Screen>
     );
   }
-  return <Detail session={data.session} movements={data.movements} justFinished={done === '1'} />;
+  const s = data.session;
+  return <Detail key={`${s.intensity}|${s.position}|${s.note}`} session={s} movements={data.movements} justFinished={done === '1'} />;
 }
 
 function Detail({
@@ -59,7 +60,9 @@ function Detail({
   const [saving, setSaving] = useState(false);
   const running = !session.ended_at;
 
-  const toGoal = timeToGoalMs(session.started_at, movements.map((m) => m.at));
+  const total = movements.length + session.added_count;
+  const toGoal = session.added_count ? null : timeToGoalMs(session.started_at, movements.map((m) => m.at));
+  const duration = activeDurationMs(session);
   const dirty = intensity !== session.intensity || position !== session.position || note.trim() !== (session.note ?? '');
 
   const save = async () => {
@@ -77,7 +80,7 @@ function Detail({
   const remove = async () => {
     const ok = await confirm({
       title: 'Delete this session?',
-      message: `This removes the session and its ${movements.length} movement${movements.length === 1 ? '' : 's'}.`,
+      message: `This removes the session and its ${total} movement${total === 1 ? '' : 's'}.`,
       confirmLabel: 'Delete',
       destructive: true,
     });
@@ -114,15 +117,25 @@ function Detail({
       ) : null}
 
       <Card style={styles.stats}>
-        <Stat value={`${movements.length}`} label="movements" />
-        <Stat value={formatDuration(activeDurationMs(session))} label={running ? 'so far' : 'counting time'} />
+        <Stat value={`${session.added_count && !movements.length ? 'about ' : ''}${total}`} label="movements" />
+        <Stat value={duration || running ? formatDuration(duration) : '—'} label={running ? 'so far' : 'counting time'} />
         <Stat value={toGoal != null ? formatDuration(toGoal) : '—'} label={`to reach ${SESSION_GOAL}`} />
       </Card>
       <Text variant="small" tone="muted">
         {relativeDay(dayOf(session.started_at))}, started {formatTime(session.started_at)}
-        {session.ended_at ? `, finished ${formatTime(session.ended_at)}` : ' (still running)'}
+        {session.ended_at && duration ? `, finished ${formatTime(session.ended_at)}` : running ? ' (still running)' : ''}
         {session.paused_ms > 0 ? ` · paused ${formatDuration(session.paused_ms)}` : ''}
       </Text>
+
+      {running ? null : (
+        <Button
+          label={session.added_count || movements.length === 0 ? 'Change time or number' : 'Change time or add missed ones'}
+          icon="create-outline"
+          variant="secondary"
+          size="md"
+          onPress={() => router.push({ pathname: '/kick/past', params: { id: session.id } })}
+        />
+      )}
 
       <Text variant="heading">How did it feel?</Text>
       <ChipGroup label="Overall strength" options={INTENSITY_OPTIONS} value={intensity} onChange={setIntensity} />
@@ -132,10 +145,16 @@ function Detail({
       <Text variant="heading">Timeline</Text>
       <Card style={styles.timeline}>
         {movements.length === 0 ? (
-          <Text tone="muted">No movements in this session.</Text>
+          <Text tone="muted">{session.added_count ? 'Added later, so there are no exact times.' : 'No movements in this session.'}</Text>
         ) : (
           movements.map((m, i) => (
-            <View key={m.id} style={[styles.tlRow, i > 0 && { borderTopColor: c.border, borderTopWidth: StyleSheet.hairlineWidth }]}>
+            <Pressable
+              key={m.id}
+              accessibilityRole="button"
+              accessibilityLabel={`Movement ${i + 1} at ${formatTime(m.at)}. Edit`}
+              onPress={() => router.push({ pathname: '/kick/log', params: { id: m.id } })}
+              style={[styles.tlRow, i > 0 && { borderTopColor: c.border, borderTopWidth: StyleSheet.hairlineWidth }]}
+            >
               <Text variant="small" tone="muted" style={styles.tlIndex}>
                 {i + 1}
               </Text>
@@ -145,9 +164,15 @@ function Detail({
               <Text style={styles.flex}>
                 {typeEmoji(m.type)} {[typeLabel(m.type) ?? 'Movement', intensityLabel(m.intensity)].filter(Boolean).join(' · ')}
               </Text>
-            </View>
+              <Ionicons name="create-outline" size={16} color={c.textMuted} />
+            </Pressable>
           ))
         )}
+        {session.added_count && movements.length ? (
+          <Text variant="small" tone="muted">
+            Plus {session.added_count} added later, without exact times.
+          </Text>
+        ) : null}
       </Card>
 
       <Button label="Delete session" icon="trash" variant="danger" size="md" onPress={() => void remove()} />

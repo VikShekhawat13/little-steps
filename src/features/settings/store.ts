@@ -14,7 +14,12 @@ export type SettingsValues = {
   /** Seconds in background before the app locks again. */
   lockAfterSec: number;
   remindersEnabled: boolean;
+  /** A note when a week with baby is complete. Only sent while reminders are on. */
+  weeklyHighlights: boolean;
   seenTips: string[];
+  /** Optional anonymous usage statistics, and the random id they carry. See src/features/analytics. */
+  usageStats: boolean;
+  usageId: string | null;
 };
 
 const defaults: SettingsValues = {
@@ -24,7 +29,10 @@ const defaults: SettingsValues = {
   appLock: false,
   lockAfterSec: 30,
   remindersEnabled: false,
+  weeklyHighlights: false,
   seenTips: [],
+  usageStats: false,
+  usageId: null,
 };
 
 type SettingsStore = SettingsValues & {

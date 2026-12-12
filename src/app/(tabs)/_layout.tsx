@@ -1,6 +1,8 @@
 import { Ionicons } from '@expo/vector-icons';
 import { Tabs } from 'expo-router';
 
+import { USAGE_TABS } from '@/features/analytics/events';
+import { track } from '@/features/analytics/usage';
 import { stageOf, useHousehold } from '@/features/household/repo';
 import { haptic } from '@/lib/haptics';
 import { fonts } from '@/theme/tokens';
@@ -25,7 +27,14 @@ export default function TabsLayout() {
   const shown = stage === 'parent' ? tabs.map((t) => (t.name === 'kicks' ? { ...t, ...babyTab } : t)) : tabs;
   return (
     <Tabs
-      screenListeners={{ tabPress: () => void haptic.tap() }}
+      screenListeners={({ route }) => ({
+        tabPress: () => void haptic.tap(),
+        focus: () => {
+          // The kicks / baby tab is left out on purpose: it would tell which of the two it is.
+          const screen = USAGE_TABS.find((t) => t === (route.name === 'index' ? 'today' : route.name));
+          if (screen) track('screen_viewed', { screen });
+        },
+      })}
       screenOptions={{
         headerShown: false,
         tabBarActiveTintColor: c.primary,

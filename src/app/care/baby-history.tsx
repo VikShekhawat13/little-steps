@@ -1,4 +1,4 @@
-import { useLocalSearchParams } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
@@ -27,6 +27,14 @@ export default function BabyHistory() {
   return (
     <Screen noTopInset>
       <ChipGroup label="Show only (tap again for everything)" options={KINDS} value={kind} onChange={setKind} compact />
+      {kind ? (
+        <Button
+          label={`Add a past ${KIND[kind].label.toLowerCase()}`}
+          icon="add"
+          variant="secondary"
+          onPress={() => router.push({ pathname: '/care/baby-log', params: { kind, child } })}
+        />
+      ) : null}
       {[...days].map(([day, logs]) => (
         <View key={day} style={styles.day}>
           <Text variant="heading">{relativeDay(day)}</Text>

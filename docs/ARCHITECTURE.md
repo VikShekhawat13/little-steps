@@ -155,7 +155,7 @@ export section. New features plug in without editing others.
 - `app_setting(key, value)` — lock on/off, theme, etc. (not synced)
 
 **Kick counter**
-- `kick_session(id, started_at, ended_at?, paused_ms, intensity?, position?, note≤280)`
+- `kick_session(id, started_at, ended_at?, paused_ms, intensity?, position?, note≤280, added_count)`
 - `movement_event(id, session_id?, at, type?, intensity?)`
   - `type`: kick | roll | flutter | hiccups
   - `intensity`: gentle | moderate | strong
@@ -188,8 +188,13 @@ entry. Both phones adding the same list therefore end up with one copy. Known li
 *before* their first sync, the later copy wins, including its ticks.
 
 **After birth (M1b)**
-- `baby_log(id, child_id, kind, at, ended_at?, method?, amount_ml?, name?, dose?, note≤280)` — one
-  table for feeds, nappies, sleep and medicine. A sleep with no `ended_at` is still running.
+- `baby_log(id, child_id, kind, at, ended_at?, method?, amount_ml?, name?, dose?,
+  stool_color?, stool_texture?, stool_size?, note≤280)` — one table for feeds, nappies, sleep and medicine.
+  A sleep with no `ended_at` is still running.
+- `baby_note(id, child_id, kind, at, value?, unit?, minutes?, note≤280)`
+- `growth(id, child_id, measured_on, weight_g?, length_mm?, head_mm?, note≤280)` — no percentiles
+- `milestone(id, child_id, title, template_ref?, happened_on, note≤280)`
+- `usage_event(id, name, props_json, at)` — phone only; waits here only if statistics are on
 - `journal_entry(id, at, mood?: 1-5, note≤280)` — mood journal, no scoring. **Private table**: never
   written to the change log, so never synced. It is still exported and erased.
 
@@ -262,7 +267,25 @@ Child profile created at birth (moves the app from "pregnancy" to "baby" mode), 
 nappy / sleep / medicine logs, postpartum care checklist, mood journal (free text, no scoring),
 help line numbers page.
 
-### 6.8 Settings
+### 6.8 New parents (0.5.0)
+- Setup asks **"We're expecting" or "Our baby is here"**. `stageOf()` decides the home screen: pregnant, parent, paused or none.
+- Today shows the last feed, nappy and sleep. Baby notes, growth, firsts and *For the doctor* (last 7 days) live under the Baby tab.
+- The pregnancy view can be hidden (`status = 'paused'`): no weeks, countdown or reminders, nothing deleted.
+
+### 6.9 Highlights (0.6.0)
+Worked out on the phone by pure functions in `src/features/highlights` and `src/features/baby/stats.ts`. Rules:
+- Never "good", "low", "normal" or "more than last week". Fewer feeds is not an achievement.
+- A day without entries is a gap in the notes, shown as a dash, never a zero.
+- Looking ahead covers dates and shopping only, never health, growth or the next feed.
+- Warm words are about the family as a whole, never one parent compared with the other. The mood journal is left out.
+
+### 6.10 Adding and correcting later
+- Every log can be added or edited with its own date, time and details. Totals, trends, highlights and the doctor summary are
+  always computed from the rows, so a correction shows everywhere at once and syncs like any other edit.
+- Kicks remembered afterwards are stored as a number (`kick_session.added_count`), not as made-up taps. For counts and the
+  time-of-day grid they are spread evenly over the session; they are never listed with a time or used for "time to reach 10".
+
+### 6.11 Settings
 Optional app lock, theme, export all data (JSON), delete everything, privacy notice, consent
 record, content sources, app version.
 
@@ -354,7 +377,8 @@ nothing (RLS), and the data it could reach is ciphertext.
 - SQLCipher-encrypted database; key generated on first launch, kept in Android Keystore via SecureStore.
 - `android.allowBackup: false`.
 - Optional biometric / device-PIN app lock with auto-lock after a set time in background.
-- No analytics, ads, crash-reporting or other third-party SDKs that send data.
+- No analytics, ads, crash-reporting or other third-party SDKs that send data. Optional, anonymous usage statistics (off by default)
+  are sent with a plain request from `src/features/analytics`, limited to the typed list in `events.ts`. See PRIVACY.md §3a.
 - No personal data in logs (`console` calls stripped from release builds).
 - Notes capped at 280 chars with a hint to avoid detailed medical information.
 - Dependency audit in CI (`npm audit`); OWASP MASVS L1 self-check before each release.

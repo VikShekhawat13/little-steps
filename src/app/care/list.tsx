@@ -1,11 +1,12 @@
 import { router, Stack, useLocalSearchParams } from 'expo-router';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { CoachTarget, useTour } from '@/components/coachmarks/Coachmarks';
 import { AddField, Button, Card, CheckRow, EmptyState, Screen, showToast, Text, TextField } from '@/components/ui';
 import { checklistPacks } from '@/content/checklists';
 import { buyingDisclaimer, canSkip, essentialsSections, essentialsSources } from '@/content/essentials';
+import { track } from '@/features/analytics/usage';
 import {
   addItem,
   addPackAdditions,
@@ -27,6 +28,7 @@ export default function List() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { data, loading } = useChecklist(id);
   const [showDone, setShowDone] = useState(true);
+  useEffect(() => track('list_opened'), []);
   const [renaming, setRenaming] = useState<string | null>(null);
   const list = data?.list;
   const shopping = list?.kind === 'baby_essentials';

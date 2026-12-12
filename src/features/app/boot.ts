@@ -2,6 +2,7 @@ import { create } from 'zustand';
 
 import { openDatabase } from '@/db/client';
 import { getHousehold } from '@/features/household/repo';
+import { watchUsage } from '@/features/analytics/usage';
 import { deleteEverything, getCurrentConsent } from '@/features/privacy/repo';
 import { stopPendingRefresh, watchReminders } from '@/features/reminders/reminders';
 import { useSettings } from '@/features/settings/store';
@@ -36,6 +37,7 @@ export const useBoot = create<BootState>((set, get) => ({
       await get().refreshGate();
       set({ status: 'ready' });
       watchReminders();
+      watchUsage();
       void useSync.getState().init();
     } catch (e) {
       set({ status: 'error', error: e instanceof Error ? e.message : String(e) });

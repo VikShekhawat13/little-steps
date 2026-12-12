@@ -1,5 +1,5 @@
 import type { ChipOption } from '@/components/ui';
-import { formatDuration } from '@/lib/dates';
+import { formatDuration, formatAge } from '@/lib/dates';
 
 /** "just now", "2 h 5 min ago" */
 export const ago = (at: string, now: number) => {
@@ -105,3 +105,6 @@ export const FIRSTS = [
   { ref: 'word', label: 'First word', emoji: '💬' },
 ] as const;
 export const firstEmoji = (ref: string | null) => FIRSTS.find((f) => f.ref === ref)?.emoji ?? '⭐';
+
+/** Age on a past day, for growth and firsts. "Born today" would read oddly there. */
+export const ageThen = (birthDate: string, day: string) => (day === birthDate ? 'Day of birth' : formatAge(birthDate, day));

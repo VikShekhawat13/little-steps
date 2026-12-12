@@ -14,9 +14,12 @@ import { activeDurationMs, timeToGoalMs } from './stats';
 export function SessionRow({ s }: { s: SessionSummary }) {
   const { c } = useTheme();
   const times = s.movement_times ? s.movement_times.split(',') : [];
-  const toGoal = timeToGoalMs(s.started_at, times);
+  // With added movements in between, nobody knows when the tenth one was.
+  const toGoal = s.added_count ? null : timeToGoalMs(s.started_at, times);
+  const duration = activeDurationMs(s);
   const meta = [
-    formatDuration(activeDurationMs(s)),
+    s.added_count ? (s.added_count === s.movement_count ? 'Added later' : `${s.added_count} added later`) : null,
+    duration ? formatDuration(duration) : null,
     toGoal != null ? `${SESSION_GOAL} in ${formatDuration(toGoal)}` : null,
     intensityLabel(s.intensity),
     positionLabel(s.position),

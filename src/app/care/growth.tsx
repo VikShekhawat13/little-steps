@@ -4,8 +4,9 @@ import { StyleSheet, View } from 'react-native';
 
 import { Button, Card, EmptyState, LineChart, ListRow, Screen, Segmented, Text } from '@/components/ui';
 import { describeGrowth, formatMeasure, measureOf, MEASURES, useGrowth, type Measure } from '@/features/baby/growth';
+import { ageThen } from '@/features/baby/labels';
 import { useHousehold } from '@/features/household/repo';
-import { formatAge, formatDate, parseISODate } from '@/lib/dates';
+import { formatDate, parseISODate } from '@/lib/dates';
 import { space } from '@/theme/tokens';
 
 /** Weight, length and head size, exactly as typed. */
@@ -55,7 +56,7 @@ export default function GrowthScreen() {
                 key={g.id}
                 icon="resize"
                 title={describeGrowth(g)}
-                subtitle={`${formatDate(g.measured_on)} · ${formatAge(baby.birth_date, g.measured_on)}${g.note ? ` · ${g.note}` : ''}`}
+                subtitle={`${formatDate(g.measured_on)} · ${ageThen(baby.birth_date, g.measured_on)}${g.note ? ` · ${g.note}` : ''}`}
                 onPress={() => router.push({ pathname: '/care/growth-edit', params: { id: g.id, child: baby.id } })}
               />
             ))}

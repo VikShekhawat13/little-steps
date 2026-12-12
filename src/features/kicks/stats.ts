@@ -24,6 +24,13 @@ export function timeToGoalMs(startedAt: string, movementTimes: string[], goal = 
   return Math.max(0, Date.parse(sorted[goal - 1]) - Date.parse(startedAt));
 }
 
+/** Spreads movements without an exact time evenly over their session, so they count on the right day and time of day. */
+export function addedTimes(s: { started_at: string; ended_at: string | null; added_count: number }): string[] {
+  const start = Date.parse(s.started_at);
+  const length = s.ended_at ? Math.max(0, Date.parse(s.ended_at) - start) : 0;
+  return Array.from({ length: s.added_count }, (_, i) => new Date(start + (length * (i + 0.5)) / s.added_count).toISOString());
+}
+
 export type WeekTrends = {
   heatmap: Heatmap;
   total: number;

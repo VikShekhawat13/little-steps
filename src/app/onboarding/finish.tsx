@@ -5,6 +5,7 @@ import { LookPicker } from '@/components/looks/LookPicker';
 import { StepDots } from '@/components/StepDots';
 import { Button, Card, ListRow, Screen, Text } from '@/components/ui';
 import { useBoot } from '@/features/app/boot';
+import { track } from '@/features/analytics/usage';
 import { welcomeBaby } from '@/features/baby/welcome';
 import { useOnboardingDraft } from '@/features/app/onboardingDraft';
 import { dueDateFromLmp } from '@/features/household/pregnancy';
@@ -57,6 +58,7 @@ export default function FinishStep() {
       await refreshReminders();
       await setSetting('appLock', lock);
       haptic.success();
+      track('setup_finished');
       await refreshGate(); // switches the app to the main tabs
     } catch (e) {
       setSaving(false);

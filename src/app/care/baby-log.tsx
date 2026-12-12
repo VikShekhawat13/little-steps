@@ -21,12 +21,13 @@ export default function BabyLogScreen() {
   const childId = data?.child_id ?? child ?? family?.children[0]?.id;
   if (id && !data) return <Screen noTopInset>{loading ? null : <Text tone="muted">This was deleted.</Text>}</Screen>;
   if (!childId) return <Screen noTopInset>{null}</Screen>;
-  return <Form existing={data ?? null} kind={data?.kind ?? kind ?? 'feed'} childId={childId} />;
+  const born = family?.children.find((b) => b.id === childId)?.birth_date;
+  return <Form existing={data ?? null} kind={data?.kind ?? kind ?? 'feed'} childId={childId} born={born} />;
 }
 
 const MINUTE = 60_000;
 
-function Form({ existing, kind, childId }: { existing: BabyLog | null; kind: LogKind; childId: string }) {
+function Form({ existing, kind, childId, born }: { existing: BabyLog | null; kind: LogKind; childId: string; born?: string }) {
   const [start] = useState(() => existing?.at ?? new Date().toISOString());
   const [day, setDay] = useState(dayOf(start));
   const [time, setTime] = useState(timeOf(start));
@@ -52,6 +53,7 @@ function Form({ existing, kind, childId }: { existing: BabyLog | null; kind: Log
   const save = async () => {
     const moved = day !== dayOf(start) || time !== timeOf(start);
     const at = moved ? toTimestamp(day, time) : start;
+    if (born && day < born) return showToast('Pick a day since the birth', 'calendar');
     if (Date.parse(at) > Date.now() + MINUTE) {
       showToast('Pick a time up to now', 'time');
       return;
@@ -135,7 +137,7 @@ function Form({ existing, kind, childId }: { existing: BabyLog | null; kind: Log
       ) : null}
       <View style={styles.row}>
         <View style={styles.flex}>
-          <DateField label={kind === 'sleep' ? 'Fell asleep on' : 'Date'} value={day} onChange={setDay} maximumDate={today()} />
+          <DateField label={kind === 'sleep' ? 'Fell asleep on' : 'Date'} value={day} onChange={setDay} minimumDate={born} maximumDate={today()} />
         </View>
         <View style={styles.flex}>
           <TimeField label={kind === 'sleep' ? 'Fell asleep at' : 'Time'} value={time} onChange={setTime} />

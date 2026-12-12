@@ -1,6 +1,7 @@
+import { router } from 'expo-router';
 import { useState } from 'react';
 
-import { EmptyState, Screen, Segmented, Text } from '@/components/ui';
+import { Button, EmptyState, Screen, Segmented, Text } from '@/components/ui';
 import { QuickLogRow, SessionRow } from '@/features/kicks/components';
 import { useKickHistory } from '@/features/kicks/repo';
 
@@ -12,6 +13,7 @@ export default function KickHistory() {
 
   return (
     <Screen noTopInset>
+      <Button label="Add a past session" icon="add" variant="secondary" onPress={() => router.push('/kick/past')} />
       <Segmented
         accessibilityLabel="Show"
         value={tab}

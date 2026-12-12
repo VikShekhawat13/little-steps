@@ -4,6 +4,7 @@ import { ActivityIndicator, StyleSheet, View } from 'react-native';
 
 import { Checkbox } from '@/components/Checkbox';
 import { Button, Card, Segmented, Text, TextField } from '@/components/ui';
+import { track } from '@/features/analytics/usage';
 import { haptic } from '@/lib/haptics';
 import { useSync } from '@/sync/store';
 import { space } from '@/theme/tokens';
@@ -92,7 +93,7 @@ export function JoinFlow({ onJoined, replacesData }: { onJoined: () => void; rep
               <Text variant="small" tone="muted">
                 On your partner’s phone: More → Backup & partner sync → Invite partner. Then point this camera at the code.
               </Text>
-              <QrScanner paused={busy} onScanned={(data) => void run(() => joinWithInvite(data))} />
+              <QrScanner paused={busy} onScanned={(data) => void run(() => joinWithInvite(data).then(() => track('partner_joined')))} />
             </>
           ) : (
             <>

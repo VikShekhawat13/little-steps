@@ -26,6 +26,7 @@ export default function KicksLayout() {
         name="log"
         options={{ title: 'Log a movement', presentation: Platform.OS === 'web' ? 'card' : 'modal' }}
       />
+      <Stack.Screen name="past" options={{ title: 'Add a past session' }} />
       <Stack.Screen name="history" options={{ title: 'All movements' }} />
     </Stack>
   );

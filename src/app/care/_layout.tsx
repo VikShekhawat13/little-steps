@@ -34,6 +34,7 @@ export default function CareLayout() {
       <Stack.Screen name="firsts" options={{ title: 'Firsts' }} />
       <Stack.Screen name="first-edit" options={{ title: 'A happy moment' }} />
       <Stack.Screen name="doctor" options={{ title: 'For the doctor' }} />
+      <Stack.Screen name="highlights" options={{ title: 'Your time together' }} />
       <Stack.Screen name="journal" options={{ title: 'Mood journal' }} />
       <Stack.Screen name="help" options={{ title: 'Help numbers' }} />
     </Stack>

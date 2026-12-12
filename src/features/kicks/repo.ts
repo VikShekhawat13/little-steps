@@ -5,6 +5,7 @@ import { getActivePregnancy, getHousehold } from '@/features/household/repo';
 import { listEventsBetween, startOfLocalDayIso } from '@/features/observations/repo';
 import { addDays, today } from '@/lib/dates';
 import type { Intensity, MovementType, Position } from './labels';
+import { addedTimes } from './stats';
 
 export type KickSession = {
   id: string;
@@ -17,6 +18,8 @@ export type KickSession = {
   intensity: Intensity | null;
   position: Position | null;
   note: string | null;
+  /** Movements added afterwards, without an exact time. */
+  added_count: number;
 };
 
 export type Movement = {
@@ -70,7 +73,7 @@ export type SessionSummary = KickSession & { movement_count: number; movement_ti
 export async function listSessions(limit = 50, sinceIso?: string): Promise<SessionSummary[]> {
   const { db } = getDatabase();
   return db.getAllAsync<SessionSummary>(
-    `SELECT s.*, COUNT(m.id) AS movement_count, COALESCE(GROUP_CONCAT(m.at), '') AS movement_times
+    `SELECT s.*, COUNT(m.id) + s.added_count AS movement_count, COALESCE(GROUP_CONCAT(m.at), '') AS movement_times
      FROM kick_session s
      LEFT JOIN movement_event m ON m.session_id = s.id AND m.deleted_at IS NULL
      WHERE s.deleted_at IS NULL AND s.ended_at IS NOT NULL ${sinceIso ? 'AND s.started_at >= ?' : ''}
@@ -98,6 +101,23 @@ export async function getMovement(id: string): Promise<Movement | null> {
 /** Every movement (sessions and quick logs) from the start of `fromDay` up to now. */
 export async function listMovementsSince(fromDay: string): Promise<Movement[]> {
   return listEventsBetween<Movement>('movement_event', 'at', startOfLocalDayIso(fromDay), '9999');
+}
+
+/**
+ * Times of every movement since `fromDay`, for counts and the time-of-day grid. Movements that were added
+ * afterwards are spread over their session; those times are only for counting and are never shown as taps.
+ */
+export async function listMovementTimesSince(fromDay: string): Promise<string[]> {
+  const from = startOfLocalDayIso(fromDay);
+  const { db } = getDatabase();
+  const [taps, sessions] = await Promise.all([
+    listMovementsSince(fromDay),
+    db.getAllAsync<Pick<KickSession, 'started_at' | 'ended_at' | 'added_count'>>(
+      'SELECT started_at, ended_at, added_count FROM kick_session WHERE deleted_at IS NULL AND added_count > 0 AND COALESCE(ended_at, started_at) >= ?',
+      [from]
+    ),
+  ]);
+  return [...taps.map((m) => m.at), ...sessions.flatMap(addedTimes).filter((t) => t >= from)].sort();
 }
 
 // ---------- writes ----------
@@ -138,6 +158,40 @@ export async function finishSession(s: KickSession) {
     paused_at: null,
     paused_ms: s.paused_ms + extra,
   });
+}
+
+export type SessionInput = {
+  startedAt: string;
+  lengthMs: number;
+  addedCount: number;
+  intensity: Intensity | null;
+  position: Position | null;
+  note: string | null;
+};
+const sessionFields = (x: SessionInput) => ({
+  started_at: x.startedAt,
+  ended_at: new Date(Date.parse(x.startedAt) + x.lengthMs).toISOString(),
+  added_count: x.addedCount,
+  intensity: x.intensity,
+  position: x.position,
+  note: clean(x.note),
+});
+
+/** A session counted without the app. */
+export async function createPastSession(x: SessionInput): Promise<string> {
+  const { householdId, pregnancyId } = await currentPregnancy();
+  return insertRow('kick_session', householdId, { pregnancy_id: pregnancyId, paused_at: null, paused_ms: 0, ...sessionFields(x) });
+}
+
+/** Corrects a finished session. When its start moves, the movements tapped in it move along. */
+export async function updateSession(s: KickSession, x: SessionInput) {
+  const shift = Date.parse(x.startedAt) - Date.parse(s.started_at);
+  if (shift) {
+    for (const m of await getSessionMovements(s.id)) {
+      await updateRow('movement_event', m.id, { at: new Date(Date.parse(m.at) + shift).toISOString() });
+    }
+  }
+  await updateRow('kick_session', s.id, sessionFields(x));
 }
 
 export async function updateSessionDetails(
@@ -229,13 +283,13 @@ export function useKickOverview() {
     TABLES,
     async () => {
       const from = addDays(day, -6);
-      const [active, weekMovements, sessions, quickLogs] = await Promise.all([
+      const [active, weekTimes, sessions, quickLogs] = await Promise.all([
         getActiveSession(),
-        listMovementsSince(from),
+        listMovementTimesSince(from),
         listSessions(20),
         listQuickLogs(10),
       ]);
-      return { active, weekMovements, sessions, quickLogs };
+      return { active, weekTimes, sessions, quickLogs };
     },
     [day]
   );
@@ -254,8 +308,8 @@ export function useKicksToday() {
   return useQuery(
     TABLES,
     async () => {
-      const [active, movements] = await Promise.all([getActiveSession(), listMovementsSince(day)]);
-      return { active, count: movements.length, lastAt: movements[movements.length - 1]?.at ?? null };
+      const [active, times] = await Promise.all([getActiveSession(), listMovementTimesSince(day)]);
+      return { active, count: times.length, lastAt: times[times.length - 1] ?? null };
     },
     [day]
   );

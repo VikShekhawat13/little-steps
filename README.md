@@ -32,7 +32,8 @@ big day and the weeks after. Everything stays encrypted on the phone.
 ## Why it's different
 
 - **Private by architecture, not by policy.** All data lives in an encrypted SQLite database
-  on the device. No accounts, no analytics, no ads, no third-party SDKs that send data.
+  on the device. No ads, no third-party SDKs that send data. Anonymous usage
+  statistics are off unless a parent turns them on, and never contain entries.
 - **A tracking partner, not a doctor.** The app records and reminds; it never interprets or
   diagnoses. That keeps it out of medical-device regulation and keeps parents in charge.
 - **Works with no signal.** Hospitals and 3 a.m. feeds don't come with good Wi-Fi.
@@ -57,6 +58,10 @@ big day and the weeks after. Everything stays encrypted on the phone.
 | Vaccines & tests with suggested dates: pregnancy, and baby's National (UIP) and Recommended (IAP) lists | 🧪 0.3.0, in testing |
 | Baby mode after birth, twins included: one-tap feed / nappy / sleep / medicine log and history | 🧪 0.3.0, in testing |
 | Private mood journal (never synced) and helpline numbers | 🧪 0.3.0, in testing |
+| New-parent home, nappy details, baby notes, growth, firsts, "For the doctor" summary, pausing the pregnancy view | 🧪 0.5.0, next build |
+| Weekly and monthly highlights, trends and a look ahead, worked out on the phone and never judging | 🧪 0.6.0, next build |
+| Add or correct any log later, including kick sessions with an approximate number | 🧪 0.7.0, next build |
+| Opt-in anonymous usage statistics (PostHog EU, fixed event list, no SDK) | 🧪 0.7.0, next build |
 | End-to-end encrypted backup & partner sync (Supabase free tier, email link sign-in, QR pairing) | 🧪 0.2.0, in testing |
 
 ## Tech stack

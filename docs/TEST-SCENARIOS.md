@@ -1,4 +1,4 @@
-# Test scenarios (0.4.0)
+# Test scenarios (0.7.0)
 
 Manual checks to run on a real Android phone before the release is used day to day.
 Run the **Must** scenarios on every build; **Should** ones when time allows.
@@ -191,6 +191,45 @@ Phone A = the phone that already has your family; phone B = your partner's phone
 | R2 | Must | One phone updates first | Update A only, add a visit, then update B and open it | The visit appears on B after the update |
 | R3 | Should | Reminders on both | Add a visit on A, sync B, lock both | Both phones remind |
 
+## S. New parents
+
+| ID | Priority | Scenario | Steps | Expected |
+|---|---|---|---|---|
+| S1 | Must | Update keeps everything | Install over 0.4.0 without uninstalling, on both phones | Notice asks again; all entries are still there |
+| S2 | Must | Start with a baby | Fresh install → Our baby is here → name, birth date, vaccine list | Today shows baby; vaccine dates start at the birth date; no due date is asked |
+| S3 | Must | Nappy details | Baby → Nappy + → Both → colour, texture, amount | Shown in today's list and under For the doctor |
+| S4 | Should | Notes, growth, firsts | Add a temperature, a weight and a first smile, then edit and delete one | Lists, line and doctor summary follow |
+| S5 | Should | Typing slip | Temperature 98.6 with °C; weight 50 | Asks to check the number |
+| S6 | Must | Hide the pregnancy view | More → family → Hide the pregnancy view; later Show it again | Weeks and kicks disappear without loss, then return; same on the partner's phone |
+
+## T. Highlights
+
+| ID | Priority | Scenario | Steps | Expected |
+|---|---|---|---|---|
+| T1 | Must | Week card | Log for a few days, open the card on Today | Numbers match the history; missing days are called missing notes |
+| T2 | Should | Month and trends | Switch to Month and Trends | Dash instead of zero on days without entries; nothing says good, low or normal |
+| T3 | Should | Weekly note | Reminders on → Highlights → Tell me when a week is ready | One note at 7 pm on the day after the week ends, without baby's name |
+
+## U. Adding and correcting later
+
+| ID | Priority | Scenario | Steps | Expected |
+|---|---|---|---|---|
+| U1 | Must | Nappy details later | Tap Dirty, later tap that row, change time and add colour | One entry, new time; today's counts, trends and doctor summary follow |
+| U2 | Must | Yesterday's nappy | Nappy + → yesterday's date | Counts yesterday, not today |
+| U3 | Must | Past kick session | Kicks → Add a past session → 8, yesterday evening, 30 min | History says "Added later"; 7-day grid shows it at that time |
+| U4 | Must | Correct a session | Open it → Change time or number | Old day empties, new day fills |
+| U5 | Should | Missed taps | Open a tapped session → add 3 missed ones | Total goes up by 3; tap times stay |
+| U6 | Should | One movement, other time | Log one movement → Another time | Saved at that time; editing it moves it |
+
+## V. Usage statistics
+
+| ID | Priority | Scenario | Steps | Expected |
+|---|---|---|---|---|
+| V1 | Must | Off by default | Fresh install, leave the box empty, use the app | More shows the switch off; nothing arrives in PostHog |
+| V2 | Must | On | Turn it on, open Lists, put the app in the background | `screen_viewed` arrives within a minute, without name, date or IP |
+| V3 | Must | Off again | Turn it off, use the app | Nothing new arrives |
+| V4 | Should | Offline | Turn it on, flight mode, open Lists, go online and reopen | The event arrives later with its original time |
+
 ## Automated checks (run by the developer on every change)
 
 `npm run typecheck`, `npm run lint` and `npm test` cover:
@@ -202,4 +241,7 @@ Phone A = the phone that already has your family; phone B = your partner's phone
 - the upgrade from older databases, and that the journal never enters the sync queue (`src/db/__tests__/m1.test.ts`)
 - ready-made lists and schedules: unique entries, valid dates, sources present (`src/content`)
 - contraction, baby-log and shopping totals, and the reminder plan (`src/features/*/__tests__`)
+- new-parent flows, growth, corrections and kicks added later, against a real database (`src/db/__tests__/parent.test.ts`)
+- highlights never judge, gaps stay gaps, look-ahead dates (`src/features/highlights`)
+- usage statistics: nothing without consent, only listed events, offline queue, opt-out (`src/features/analytics`)
 - pregnancy week maths, ID generation and the sync clock (from 0.1)

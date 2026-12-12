@@ -2,6 +2,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { Text } from '@/components/ui/Text';
+import { track } from '@/features/analytics/usage';
 import { useSettings } from '@/features/settings/store';
 import { haptic } from '@/lib/haptics';
 import { palettes, radius, space, type Look } from '@/theme/tokens';
@@ -33,6 +34,7 @@ export function LookPicker() {
               if (selected) return;
               void haptic.success();
               void setSetting('look', l.id);
+              track('look_changed', { look: l.id });
             }}
             style={({ pressed }) => [
               styles.row,

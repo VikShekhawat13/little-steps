@@ -31,6 +31,10 @@ export const describeGrowth = (g: Pick<Growth, Measure>) =>
     .map((m) => `${m.label} ${formatMeasure(g[m.key]!, m.key)}`)
     .join(' · ');
 
+/** Only catches a wrong unit or a slipped decimal point, from a tiny newborn to a school child. It says nothing about the baby. */
+const PLAUSIBLE: Record<Measure, [number, number]> = { weight_g: [300, 40_000], length_mm: [200, 1500], head_mm: [150, 650] };
+export const looksTyped = (stored: number | null, key: Measure) => stored == null || (stored >= PLAUSIBLE[key][0] && stored <= PLAUSIBLE[key][1]);
+
 const COLS = 'id, child_id, measured_on, weight_g, length_mm, head_mm, note';
 const tidy = (x: GrowthInput) => ({ ...x, note: x.note?.trim() || null });
 

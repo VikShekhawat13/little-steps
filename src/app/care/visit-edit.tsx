@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { Alert } from 'react-native';
 
 import { Button, ChipGroup, DateField, NoteField, Screen, showToast, Text, TextField, TimeField, type ChipOption } from '@/components/ui';
+import { track } from '@/features/analytics/usage';
 import {
   APPOINTMENT_KINDS,
   createAppointment,
@@ -70,6 +71,7 @@ function VisitForm({ existing, kind: startKind, name }: { existing: Appointment 
       if (existing) await updateAppointment(existing.id, input);
       const id = existing?.id ?? (await createAppointment(input));
       await refreshReminders();
+      if (!existing) track('visit_saved');
       haptic.success();
       showToast(blocked ? 'Saved. Reminders are off on this phone' : existing ? 'Visit updated' : 'Visit added', 'calendar');
       if (existing) goBackOr('/calendar');

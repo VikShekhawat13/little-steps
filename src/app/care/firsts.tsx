@@ -3,9 +3,9 @@ import { StyleSheet, View } from 'react-native';
 
 import { Button, Card, ChipGroup, EmptyState, Screen, Text } from '@/components/ui';
 import { useFirsts } from '@/features/baby/firsts';
-import { firstEmoji, FIRSTS } from '@/features/baby/labels';
+import { ageThen, firstEmoji, FIRSTS } from '@/features/baby/labels';
 import { useHousehold } from '@/features/household/repo';
-import { formatAge, formatDate } from '@/lib/dates';
+import { formatDate } from '@/lib/dates';
 import { space } from '@/theme/tokens';
 
 /** A diary of firsts. No ages or targets. */
@@ -32,7 +32,7 @@ export default function Firsts() {
           <View style={styles.flex}>
             <Text variant="bodyStrong">{x.title}</Text>
             <Text variant="small" tone="muted">
-              {formatDate(x.happened_on)} · {formatAge(baby.birth_date, x.happened_on)}
+              {formatDate(x.happened_on)} · {ageThen(baby.birth_date, x.happened_on)}
             </Text>
             {x.note ? <Text variant="small">{x.note}</Text> : null}
           </View>

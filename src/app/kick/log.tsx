@@ -2,7 +2,7 @@ import { useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { Button, ChipGroup, NoteField, Screen, showToast, Text, type ChipOption } from '@/components/ui';
+import { Button, ChipGroup, DateField, NoteField, Screen, showToast, Text, TimeField, type ChipOption } from '@/components/ui';
 import {
   INTENSITY_OPTIONS,
   POSITION_OPTIONS,
@@ -14,18 +14,19 @@ import {
 import { deleteMovement, getMovement, logMovement, updateMovement, type Movement } from '@/features/kicks/repo';
 import { useQuery } from '@/db/useQuery';
 import { confirm } from '@/lib/confirm';
-import { dayOf, formatTime, relativeDay } from '@/lib/dates';
+import { dayOf, timeOf, today, toTimestamp } from '@/lib/dates';
 import { haptic } from '@/lib/haptics';
 import { goBackOr } from '@/lib/nav';
 import { space } from '@/theme/tokens';
 
-type When = '0' | '5' | '15' | '30' | '60';
+type When = '0' | '5' | '15' | '30' | '60' | 'other';
 const WHEN_OPTIONS: readonly ChipOption<When>[] = [
   { value: '0', label: 'Just now' },
   { value: '5', label: '5 min ago' },
   { value: '15', label: '15 min ago' },
   { value: '30', label: '30 min ago' },
   { value: '60', label: '1 hour ago' },
+  { value: 'other', label: 'Another time' },
 ];
 
 /** Log one movement outside a session, or edit one (when opened with ?id=). */
@@ -39,7 +40,10 @@ export default function LogMovement() {
 }
 
 function MovementForm({ existing }: { existing: Movement | null }) {
-  const [when, setWhen] = useState<When | null>('0');
+  const [start] = useState(() => existing?.at ?? new Date().toISOString());
+  const [day, setDay] = useState(dayOf(start));
+  const [time, setTime] = useState(timeOf(start));
+  const [when, setWhen] = useState<When | null>(existing ? 'other' : '0');
   const [type, setType] = useState<MovementType | null>(existing?.type ?? null);
   const [intensity, setIntensity] = useState<Intensity | null>(existing?.intensity ?? null);
   const [position, setPosition] = useState<Position | null>(existing?.position ?? null);
@@ -47,13 +51,17 @@ function MovementForm({ existing }: { existing: Movement | null }) {
   const [saving, setSaving] = useState(false);
 
   const save = async () => {
+    // Untouched: keep the exact second instead of rounding it to the minute.
+    const moved = day !== dayOf(start) || time !== timeOf(start);
+    const at =
+      when === 'other' ? (moved ? toTimestamp(day, time) : start) : new Date(Date.now() - Number(when ?? '0') * 60_000).toISOString();
+    if (Date.parse(at) > Date.now() + 60_000) return showToast('Pick a time up to now', 'time');
     setSaving(true);
     try {
       if (existing) {
-        await updateMovement(existing.id, { at: existing.at, type, intensity, position, note });
+        await updateMovement(existing.id, { at, type, intensity, position, note });
         showToast('Movement updated', 'checkmark-circle');
       } else {
-        const at = new Date(Date.now() - Number(when ?? '0') * 60_000).toISOString();
         await logMovement({ at, type, intensity, position, note });
         showToast('Movement logged', 'footsteps');
       }
@@ -84,16 +92,22 @@ function MovementForm({ existing }: { existing: Movement | null }) {
       noTopInset
       footer={<Button label={existing ? 'Save changes' : 'Save movement'} icon="checkmark" loading={saving} onPress={() => void save()} />}
     >
-      {existing ? (
-        <Text tone="muted">
-          Logged {relativeDay(dayOf(existing.at)).toLowerCase()} at {formatTime(existing.at)}
-        </Text>
-      ) : (
+      {existing ? null : (
         <>
           <Text tone="muted">Felt baby move outside a counting session? Save it here. Everything except the time is optional.</Text>
           <ChipGroup label="When" options={WHEN_OPTIONS} value={when} onChange={(v) => setWhen(v ?? '0')} compact />
         </>
       )}
+      {when === 'other' ? (
+        <View style={styles.row}>
+          <View style={styles.flex}>
+            <DateField label="Date" value={day} onChange={setDay} maximumDate={today()} />
+          </View>
+          <View style={styles.flex}>
+            <TimeField label="Time" value={time} onChange={setTime} />
+          </View>
+        </View>
+      ) : null}
       <ChipGroup label="Type" options={TYPE_OPTIONS} value={type} onChange={setType} />
       <ChipGroup label="Strength" options={INTENSITY_OPTIONS} value={intensity} onChange={setIntensity} />
       <ChipGroup label="What were you doing?" options={POSITION_OPTIONS} value={position} onChange={setPosition} compact />
@@ -107,4 +121,4 @@ function MovementForm({ existing }: { existing: Movement | null }) {
   );
 }
 
-const styles = StyleSheet.create({ danger: { marginTop: space.sm } });
+const styles = StyleSheet.create({ danger: { marginTop: space.sm }, row: { flexDirection: 'row', gap: space.md }, flex: { flex: 1 } });

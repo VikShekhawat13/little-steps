@@ -7,8 +7,10 @@ import { Checkbox } from '@/components/Checkbox';
 import { StepDots } from '@/components/StepDots';
 import { Button, Card, Screen, Text } from '@/components/ui';
 import { useBoot } from '@/features/app/boot';
+import { setUsageStats, usageConfigured } from '@/features/analytics/usage';
 import { noticeChanges, noticeFull, noticeSummary } from '@/features/privacy/notice';
 import { grantConsent } from '@/features/privacy/repo';
+import { useSettings } from '@/features/settings/store';
 import { haptic } from '@/lib/haptics';
 import { space } from '@/theme/tokens';
 import { useTheme } from '@/theme/useTheme';
@@ -16,6 +18,7 @@ import { useTheme } from '@/theme/useTheme';
 export default function PrivacyStep() {
   const { c } = useTheme();
   const [agreed, setAgreed] = useState(false);
+  const [share, setShare] = useState(useSettings.getState().usageStats);
   const [showFull, setShowFull] = useState(false);
   const [saving, setSaving] = useState(false);
   const refreshGate = useBoot((s) => s.refreshGate);
@@ -26,6 +29,7 @@ export default function PrivacyStep() {
     setSaving(true);
     try {
       await grantConsent();
+      if (usageConfigured) await setUsageStats(share);
       await refreshGate();
       haptic.success();
       if (!returning) router.push('/onboarding/family'); // otherwise the app opens by itself
@@ -100,6 +104,14 @@ export default function PrivacyStep() {
         onChange={setAgreed}
         label="I agree that Little Steps may store the pregnancy and baby details I enter, on this phone, as described above."
       />
+      {usageConfigured ? (
+        <View style={styles.section}>
+          <Checkbox checked={share} onChange={setShare} label="Optional: share anonymous usage statistics, to help improve the app." />
+          <Text variant="small" tone="muted">
+            For example “opened Lists”. Never your entries, dates, baby details or email. The app works the same without it.
+          </Text>
+        </View>
+      ) : null}
       <Text variant="small" tone="muted">
         You can withdraw this at any time from More → Privacy.
       </Text>

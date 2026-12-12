@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { Alert } from 'react-native';
 
 import { Button, DateField, NoteField, Screen, showToast, Text, TextField } from '@/components/ui';
-import { createGrowth, deleteGrowth, MEASURES, toStored, toTyped, updateGrowth, useGrowth, type Growth, type Measure } from '@/features/baby/growth';
+import { createGrowth, deleteGrowth, looksTyped, MEASURES, toStored, toTyped, updateGrowth, useGrowth, type Growth, type Measure } from '@/features/baby/growth';
 import { useHousehold, type Child } from '@/features/household/repo';
 import { confirm } from '@/lib/confirm';
 import { today } from '@/lib/dates';
@@ -44,6 +44,8 @@ function Form({ existing, baby }: { existing: Growth | null; baby: Child }) {
 
   const save = async () => {
     if (day < baby.birth_date || day > today()) return showToast('Pick a day between the birth and today', 'calendar');
+    const odd = MEASURES.find((m) => !looksTyped(stored(m.key), m.key));
+    if (odd) return showToast(`Check the ${odd.label.toLowerCase()}. It is in ${odd.unit}`, 'create');
     setSaving(true);
     try {
       const input = { child_id: baby.id, measured_on: day, weight_g: stored('weight_g'), length_mm: stored('length_mm'), head_mm: stored('head_mm'), note };

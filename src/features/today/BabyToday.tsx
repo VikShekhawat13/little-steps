@@ -8,6 +8,7 @@ import { JungleScene } from '@/components/looks/JungleScene';
 import { Button, Card, ChipGroup, Hero, Screen, showToast, Text } from '@/components/ui';
 import { ago, methodLabel } from '@/features/baby/labels';
 import { toggleSleep, useBabyDay } from '@/features/baby/repo';
+import { WeekCard } from '@/features/highlights/WeekCard';
 import type { Child } from '@/features/household/repo';
 import { formatAge, formatTime, greeting } from '@/lib/dates';
 import { haptic } from '@/lib/haptics';
@@ -110,6 +111,8 @@ export function BabyToday({ babies, nickname }: { babies: Child[]; nickname: str
           { icon: 'create', label: 'Baby note', status: 'ANYTHING YOU NOTICED', run: () => router.push({ pathname: '/care/baby-note', params: { child: baby.id } }) },
         ]}
       />
+
+      <WeekCard key={baby.id} baby={baby} />
 
       <Agenda hasBaby />
       <Button label="Add a visit" icon="calendar" variant="secondary" onPress={() => router.push('/care/visit-edit')} />

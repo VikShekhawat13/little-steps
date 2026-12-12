@@ -70,15 +70,16 @@ function Summary({ baby }: { baby: Child }) {
             style={[styles.row, styles.line, { borderTopColor: c.border }]}
             accessible
             accessibilityLabel={
-              d.logged
-                ? `${relativeDay(d.day)}: ${d.feeds} feeds, ${d.wet} wet, ${d.dirty} dirty, ${formatDuration(d.sleepMs)} sleep`
-                : `${relativeDay(d.day)}: nothing logged`
+              `${relativeDay(d.day)}: ` +
+              ([d.feeds && `${d.feeds} feeds`, d.wet && `${d.wet} wet`, d.dirty && `${d.dirty} dirty`, d.sleepMs && `${formatDuration(d.sleepMs)} sleep`]
+                .filter(Boolean)
+                .join(', ') || 'nothing logged')
             }
           >
             <Text variant="small" style={styles.day}>
               {relativeDay(d.day)}
             </Text>
-            {(d.logged ? [d.feeds, d.wet, d.dirty, d.sleepMs ? formatDuration(d.sleepMs) : '–'] : ['–', '–', '–', '–']).map((v, i) => (
+            {[d.feeds || '–', d.wet || '–', d.dirty || '–', d.sleepMs ? formatDuration(d.sleepMs) : '–'].map((v, i) => (
               <Text key={i} variant="bodyStrong" align="center" style={styles.cell}>
                 {v}
               </Text>

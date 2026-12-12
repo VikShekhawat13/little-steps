@@ -5,6 +5,7 @@ import { ActivityIndicator, StyleSheet, View } from 'react-native';
 
 import { Checkbox } from '@/components/Checkbox';
 import { Button, Card, Screen, Text } from '@/components/ui';
+import { track } from '@/features/analytics/usage';
 import { formatRecoveryCode } from '@/crypto/codes';
 import { getFamilyKey } from '@/crypto/familyKey';
 import { authenticate } from '@/features/lock/lock';
@@ -82,6 +83,7 @@ export default function SyncSettings() {
           onPress={() =>
             void run('on', async () => {
               await s.turnOn();
+              track('sync_turned_on');
               haptic.success();
               await showRecovery();
             })

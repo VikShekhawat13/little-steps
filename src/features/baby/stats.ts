@@ -56,9 +56,10 @@ export function periodStats(logs: StatRow[], from: string, to: string, now: numb
     days.push({
       ...sum,
       day,
-      wet: nappies.filter((x) => x.method !== 'dirty').length,
+      wet: nappies.filter((x) => x.method === 'wet' || x.method === 'both').length,
       dirty: nappies.filter((x) => x.method === 'dirty' || x.method === 'both').length,
-      logged: sum.feeds + sum.nappies + sum.medicines > 0 || sum.sleepMs > 0,
+      // A sleep that only ran past midnight doesn't make the next day a logged one.
+      logged: logs.some((x) => dayOf(x.at) === day),
     });
   }
   const inside = logs.filter((x) => dayOf(x.at) >= from && dayOf(x.at) <= last);
