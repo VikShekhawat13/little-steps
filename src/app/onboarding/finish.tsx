@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Alert, StyleSheet, View } from 'react-native';
 
+import { LookPicker } from '@/components/looks/LookPicker';
 import { StepDots } from '@/components/StepDots';
 import { Button, Card, ListRow, Screen, Text } from '@/components/ui';
 import { useBoot } from '@/features/app/boot';
@@ -62,8 +63,10 @@ export default function FinishStep() {
       <StepDots step={3} total={3} />
       <View style={styles.head}>
         <Text variant="title">Almost there</Text>
-        <Text tone="muted">Two optional extras. You can change both later in More.</Text>
+        <Text tone="muted">Pick a look and two optional extras. You can change them any time in More.</Text>
       </View>
+
+      <LookPicker />
 
       <Card style={styles.card}>
         <ListRow

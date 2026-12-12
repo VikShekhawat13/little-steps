@@ -19,13 +19,13 @@ export function ComingSoon({ icon, title, intro, arriving, features }: Props) {
   return (
     <Screen header={
       <Hero compact>
-        <View style={styles.heroIcon}>
-          <Ionicons name={icon} size={28} color="#FFFFFF" />
+        <View style={[styles.heroIcon, { backgroundColor: c.heroChip }]}>
+          <Ionicons name={icon} size={28} color={c.onHero} />
         </View>
-        <Text variant="title" tone="onPrimary">
+        <Text variant="title" tone="onHero">
           {title}
         </Text>
-        <Text tone="onPrimary" style={styles.dim}>
+        <Text tone="onHero" style={styles.dim}>
           {intro}
         </Text>
       </Hero>
@@ -56,7 +56,6 @@ const styles = StyleSheet.create({
     width: 52,
     height: 52,
     borderRadius: 16,
-    backgroundColor: 'rgba(255,255,255,0.22)',
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: space.sm,

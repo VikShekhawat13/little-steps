@@ -49,6 +49,7 @@ big day and the weeks after. Everything stays encrypted on the phone.
 | Weekly reminders (local notifications, no server) | ✅ |
 | Export all data (JSON) · Delete everything · Withdraw consent | ✅ |
 | Light / dark / automatic themes | ✅ |
+| Three looks to choose from: Classic, Little Jungle, Crayon Box (interactive scenes that grow with the weeks) | 🧪 next build |
 | Kick counter with movement type, strength, notes and weekly time-of-day heatmap | 🧪 0.2.0, in testing |
 | Contraction timer, appointments with question lists, checklists, pregnancy vaccines & tests | 🔜 M1a |
 | Baby vaccines (National UIP vs Recommended IAP), feeding / nappy / sleep logs, recovery checklist | 🔜 M1b |
@@ -98,7 +99,7 @@ Data inventory, risk assessment and incident plan: [docs/PRIVACY.md](docs/PRIVAC
 ```
 src/
   app/            routes (onboarding, tabs, settings)
-  components/     design system (ui/), coachmarks, shared pieces
+  components/     design system (ui/), looks (scenes and artwork), coachmarks, shared pieces
   db/             encrypted client, migrations, write helper, useQuery
   features/       household, privacy, lock, settings, app boot
   lib/            dates, ids (UUIDv7), haptics, notifications

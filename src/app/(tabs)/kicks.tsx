@@ -60,13 +60,13 @@ export default function KicksTab() {
     <Screen
       header={
         <Hero compact>
-          <View style={styles.heroIcon}>
-            <Ionicons name="footsteps" size={26} color="#FFFFFF" />
+          <View style={[styles.heroIcon, { backgroundColor: c.heroChip }]}>
+            <Ionicons name="footsteps" size={26} color={c.onHero} />
           </View>
-          <Text variant="title" tone="onPrimary">
+          <Text variant="title" tone="onHero">
             Kick counter
           </Text>
-          <Text variant="bodyStrong" tone="onPrimary" style={styles.dim}>
+          <Text variant="bodyStrong" tone="onHero" style={styles.dim}>
             {todayTimes.length
               ? `${todayTimes.length} movement${todayTimes.length === 1 ? '' : 's'} today · last at ${formatTime(lastToday)}`
               : 'No movements logged today yet'}
@@ -78,7 +78,7 @@ export default function KicksTab() {
         {active ? (
           <Card tone="primary" style={styles.activeCard} onPress={() => void openKickSession()} accessibilityLabel="Resume the running session">
             <View style={[styles.pulse, { backgroundColor: c.primary }]}>
-              <Ionicons name={active.paused_at ? 'pause' : 'radio-button-on'} size={22} color="#FFFFFF" />
+              <Ionicons name={active.paused_at ? 'pause' : 'radio-button-on'} size={22} color={c.textOnPrimary} />
             </View>
             <View style={styles.flex}>
               <Text variant="bodyStrong">{active.paused_at ? 'Session paused' : 'Session running'}</Text>
@@ -185,7 +185,6 @@ const styles = StyleSheet.create({
     width: 48,
     height: 48,
     borderRadius: 16,
-    backgroundColor: 'rgba(255,255,255,0.22)',
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: space.xs,

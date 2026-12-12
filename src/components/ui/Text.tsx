@@ -5,7 +5,7 @@ import { useTheme } from '@/theme/useTheme';
 
 type Props = TextProps & {
   variant?: TypeVariant;
-  tone?: 'default' | 'muted' | 'primary' | 'secondary' | 'accent' | 'danger' | 'onPrimary';
+  tone?: 'default' | 'muted' | 'primary' | 'secondary' | 'accent' | 'danger' | 'onPrimary' | 'onHero';
   align?: 'left' | 'center' | 'right';
 };
 
@@ -19,6 +19,7 @@ export function Text({ variant = 'body', tone = 'default', align, style, ...rest
     accent: c.accent,
     danger: c.danger,
     onPrimary: c.textOnPrimary,
+    onHero: c.onHero,
   }[tone];
   return (
     <RNText

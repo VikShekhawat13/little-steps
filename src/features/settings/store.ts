@@ -1,11 +1,15 @@
 import { create } from 'zustand';
 
 import { getDatabase } from '@/db/client';
+import type { Look } from '@/theme/tokens';
 
 export type ThemePref = 'system' | 'light' | 'dark';
 
 export type SettingsValues = {
   theme: ThemePref;
+  look: Look;
+  /** Crayon Box: which crayon each drawing was coloured with. */
+  crayonPicks: Record<string, number>;
   appLock: boolean;
   /** Seconds in background before the app locks again. */
   lockAfterSec: number;
@@ -15,6 +19,8 @@ export type SettingsValues = {
 
 const defaults: SettingsValues = {
   theme: 'system',
+  look: 'classic',
+  crayonPicks: {},
   appLock: false,
   lockAfterSec: 30,
   remindersEnabled: false,

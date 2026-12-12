@@ -53,16 +53,16 @@ export function LockGate({ children }: { children: ReactNode }) {
       {children}
       {showLock ? (
         <LinearGradient colors={c.gradient} style={[StyleSheet.absoluteFill, styles.lock]}>
-          <View style={styles.icon}>
-            <Ionicons name="lock-closed" size={40} color="#FFFFFF" />
+          <View style={[styles.icon, { backgroundColor: c.heroChip }]}>
+            <Ionicons name="lock-closed" size={40} color={c.onHero} />
           </View>
-          <Text variant="title" tone="onPrimary" align="center">
+          <Text variant="title" tone="onHero" align="center">
             Little Steps is locked
           </Text>
-          <Text variant="body" tone="onPrimary" align="center" style={styles.sub}>
+          <Text variant="body" tone="onHero" align="center" style={styles.sub}>
             Use your fingerprint, face or phone PIN to open it.
           </Text>
-          <Button label="Unlock" icon="finger-print" onPress={unlock} variant="secondary" style={styles.button} />
+          <Button label="Unlock" icon="finger-print" onPress={unlock} variant="hero" style={styles.button} />
         </LinearGradient>
       ) : null}
     </View>
@@ -76,11 +76,10 @@ const styles = StyleSheet.create({
     width: 88,
     height: 88,
     borderRadius: 44,
-    backgroundColor: 'rgba(255,255,255,0.2)',
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: space.md,
   },
   sub: { opacity: 0.9 },
-  button: { marginTop: space.xl, alignSelf: 'stretch', backgroundColor: '#FFFFFF', borderColor: '#FFFFFF' },
+  button: { marginTop: space.xl, alignSelf: 'stretch' },
 });

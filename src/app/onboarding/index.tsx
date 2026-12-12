@@ -44,23 +44,23 @@ export default function Welcome() {
           },
         ]}
       >
-        <View style={styles.logo}>
-          <Ionicons name="heart" size={44} color="#FFFFFF" />
+        <View style={[styles.logo, { backgroundColor: c.heroChip }]}>
+          <Ionicons name="heart" size={44} color={c.onHero} />
         </View>
-        <Text variant="display" tone="onPrimary">
+        <Text variant="display" tone="onHero">
           Little Steps
         </Text>
-        <Text variant="heading" tone="onPrimary" style={styles.tagline}>
+        <Text variant="heading" tone="onHero" style={styles.tagline}>
           Your calm, private companion for pregnancy and the first months with baby.
         </Text>
 
         <View style={styles.list}>
           {highlights.map((h) => (
             <View key={h.text} style={styles.item}>
-              <View style={styles.itemIcon}>
-                <Ionicons name={h.icon} size={18} color="#FFFFFF" />
+              <View style={[styles.itemIcon, { backgroundColor: c.heroChip }]}>
+                <Ionicons name={h.icon} size={18} color={c.onHero} />
               </View>
-              <Text variant="bodyStrong" tone="onPrimary" style={styles.flex}>
+              <Text variant="bodyStrong" tone="onHero" style={styles.flex}>
                 {h.text}
               </Text>
             </View>
@@ -72,11 +72,10 @@ export default function Welcome() {
         <Button
           label="Let’s get started"
           icon="arrow-forward"
-          variant="secondary"
+          variant="hero"
           onPress={() => router.push('/onboarding/privacy')}
-          style={styles.cta}
         />
-        <Text variant="small" tone="onPrimary" align="center" style={styles.note}>
+        <Text variant="small" tone="onHero" align="center" style={styles.note}>
           Takes about a minute. No sign-up, no email.
         </Text>
       </View>
@@ -93,7 +92,6 @@ const styles = StyleSheet.create({
     width: 80,
     height: 80,
     borderRadius: radius.lg,
-    backgroundColor: 'rgba(255,255,255,0.22)',
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: space.md,
@@ -105,11 +103,9 @@ const styles = StyleSheet.create({
     width: 36,
     height: 36,
     borderRadius: 12,
-    backgroundColor: 'rgba(255,255,255,0.2)',
     alignItems: 'center',
     justifyContent: 'center',
   },
   footer: { paddingHorizontal: space.xl, gap: space.md },
-  cta: { backgroundColor: '#FFFFFF', borderColor: '#FFFFFF' },
   note: { opacity: 0.85 },
 });

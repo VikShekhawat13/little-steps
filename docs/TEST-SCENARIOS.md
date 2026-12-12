@@ -88,7 +88,7 @@ Record results in the Notion tracker ("Test scenarios" database) or tick them he
 
 | ID | Priority | Scenario | Steps | Expected |
 |---|---|---|---|---|
-| H1 | Should | Dark mode | More → Appearance → Dark, visit all kick screens | Everything readable; no white flashes or invisible text |
+| H1 | Should | Dark mode | More → Light or dark → Dark, visit all kick screens | Everything readable; no white flashes or invisible text |
 | H2 | Should | Large text | Android Settings → Display → Font size at maximum, open the counting screen | Still usable; Finish and Pause reachable without scrolling issues |
 | H3 | Should | Small phone | On the smallest phone you have | Big button, chips and Finish all fit on the counting screen |
 
@@ -117,11 +117,25 @@ Phone A = the phone that already has your family; phone B = your partner's phone
 | I17 | Should | Delete everything offline | Airplane mode, sync on, Delete everything | "Couldn't delete the cloud copy… Nothing was deleted" and the data is still there |
 | I18 | Should | Camera permission | First scan on B, deny the camera | Explanation and "Allow camera" button; no crash |
 
+## J. Themes
+
+| ID | Priority | Scenario | Steps | Expected |
+|---|---|---|---|---|
+| J1 | Must | Upgrade keeps your look | Install over the old version | App looks the same as before (Classic) until you choose another theme |
+| J2 | Must | Switch theme | More → Theme → Little Jungle, then Crayon Box, then Classic | Whole app changes at once. Choice is still there after closing and reopening the app |
+| J3 | Should | Jungle reacts | Little Jungle → Today: tap each elephant, then a plant | Elephants hop and say something new; plants sway and say when the next one grows |
+| J4 | Should | Crayon Box colours | Crayon Box → Today: tap the house a few times, then a dashed drawing | House changes colour and keeps it after a restart; the dashed one says when you can colour it |
+| J5 | Should | The path | Tap each stop on the path | Shows the name, week and date. The last stop is your due date |
+| J6 | Must | Counting in each theme | Count 12 movements in Jungle and in Crayon Box, tapping fast | Every tap counts and buzzes; the animation never slows it down; Undo removes the last one |
+| J7 | Should | Each phone its own theme | With sync on, choose different themes on the two phones | Each phone keeps its own |
+| J8 | Should | No animations | Android Settings → Accessibility → Remove animations, reopen the app | Scenes stay still; taps still work |
+
 ## Automated checks (run by the developer on every change)
 
-`npm run typecheck`, `npm run lint` and `npm test` (30 tests) cover:
+`npm run typecheck`, `npm run lint` and `npm test` cover:
 
 - duration with pauses, time to reach 10, 7-day grid and busiest time slot (`src/features/kicks`, `src/features/observations`)
 - time and date formatting, including midnight and noon (`src/lib/__tests__/dates.test.ts`)
 - the write queue that keeps rapid taps from clashing (`src/lib/__tests__/serial.test.ts`)
+- theme colours are readable, the path ends on the due date, and scenes grow on schedule (`src/theme`, `src/components/looks`)
 - pregnancy week maths, ID generation and the sync clock (from 0.1)

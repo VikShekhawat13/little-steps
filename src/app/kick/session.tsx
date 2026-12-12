@@ -2,11 +2,12 @@ import { Ionicons } from '@expo/vector-icons';
 import { useKeepAwake } from 'expo-keep-awake';
 import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { Platform, Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { CoachTarget, useTour } from '@/components/coachmarks/Coachmarks';
+import { TokenRing } from '@/components/looks/TokenRing';
 import { Button, ChipGroup, ProgressRing, showToast, Text } from '@/components/ui';
 import {
   INTENSITY_OPTIONS,
@@ -45,11 +46,13 @@ function KeepAwake() {
 const leave = () => goBackOr('/kicks');
 
 export default function KickSessionScreen() {
-  const { c } = useTheme();
+  const { c, look } = useTheme();
   const insets = useSafeAreaInsets();
   const { height } = useWindowDimensions();
   // Smaller tap target on short screens so everything fits without scrolling.
   const ring = Math.round(Math.max(200, Math.min(272, height * 0.33)));
+  // The wreath of leaves or strokes needs a little more room than the plain ring.
+  const button = Math.round(look === 'classic' ? ring - 54 : ring * 0.68);
   const { data, loading } = useActiveSession();
   const session = data?.session ?? null;
   const movements = data?.movements ?? [];
@@ -159,15 +162,15 @@ export default function KickSessionScreen() {
           accessibilityLabel="Minimise. The session keeps running."
           hitSlop={12}
           onPress={leave}
-          style={styles.headerBtn}
+          style={[styles.headerBtn, { backgroundColor: c.heroChip }]}
         >
-          <Ionicons name="chevron-down" size={26} color="#FFFFFF" />
+          <Ionicons name="chevron-down" size={26} color={c.onHero} />
         </Pressable>
         <View style={styles.headerMid}>
-          <Text variant="label" tone="onPrimary" style={styles.dim}>
+          <Text variant="label" tone="onHero" style={styles.dim}>
             {paused ? 'PAUSED' : 'COUNTING'}
           </Text>
-          <Text variant="title" tone="onPrimary" accessibilityLabel={`Counting time ${formatDuration(elapsed)}`}>
+          <Text variant="title" tone="onHero" accessibilityLabel={`Counting time ${formatDuration(elapsed)}`}>
             {formatStopwatch(elapsed)}
           </Text>
         </View>
@@ -179,21 +182,15 @@ export default function KickSessionScreen() {
             haptic.tap();
             void (paused ? resumeSession(session) : pauseSession(session));
           }}
-          style={styles.headerBtn}
+          style={[styles.headerBtn, { backgroundColor: c.heroChip }]}
         >
-          <Ionicons name={paused ? 'play' : 'pause'} size={24} color="#FFFFFF" />
+          <Ionicons name={paused ? 'play' : 'pause'} size={24} color={c.onHero} />
         </Pressable>
       </LinearGradient>
 
       <View style={styles.body}>
         <CoachTarget id="session.tap" style={styles.center}>
-          <ProgressRing
-            size={ring}
-            stroke={14}
-            progress={count / SESSION_GOAL}
-            trackColor={c.surfaceAlt}
-            colors={[c.gradient[0], c.gradient[2]]}
-          >
+          <CountingRing size={ring} count={count}>
             <Pressable
               accessibilityRole="button"
               accessibilityLabel={`Count a movement. ${count} so far.`}
@@ -201,7 +198,7 @@ export default function KickSessionScreen() {
               onPress={() => void onTap()}
               style={({ pressed }) => [
                 styles.tap,
-                { width: ring - 54, height: ring - 54, borderRadius: (ring - 54) / 2 },
+                { width: button, height: button, borderRadius: button / 2, shadowColor: c.primary },
                 { backgroundColor: paused ? c.surfaceAlt : c.primary, transform: [{ scale: pressed ? 0.94 : 1 }] },
                 Platform.OS !== 'web' && !paused && styles.tapShadow,
               ]}
@@ -211,7 +208,7 @@ export default function KickSessionScreen() {
                 {paused ? 'Paused' : count === 0 ? 'Tap when baby moves' : 'Tap again'}
               </Text>
             </Pressable>
-          </ProgressRing>
+          </CountingRing>
           <Text variant="small" tone="muted" align="center">
             {count >= SESSION_GOAL
               ? `You reached ${SESSION_GOAL}. Keep counting or tap Finish.`
@@ -256,6 +253,22 @@ export default function KickSessionScreen() {
   );
 }
 
+function CountingRing({ size, count, children }: { size: number; count: number; children: ReactNode }) {
+  const { c, look } = useTheme();
+  if (look !== 'classic') {
+    return (
+      <TokenRing size={size} count={count} goal={SESSION_GOAL}>
+        {children}
+      </TokenRing>
+    );
+  }
+  return (
+    <ProgressRing size={size} stroke={14} progress={count / SESSION_GOAL} trackColor={c.surfaceAlt} colors={[c.gradient[0], c.gradient[2]]}>
+      {children}
+    </ProgressRing>
+  );
+}
+
 const styles = StyleSheet.create({
   fill: { flex: 1 },
   center: { alignItems: 'center', justifyContent: 'center', gap: space.md },
@@ -272,7 +285,6 @@ const styles = StyleSheet.create({
     width: 44,
     height: 44,
     borderRadius: 22,
-    backgroundColor: 'rgba(255,255,255,0.22)',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -280,7 +292,6 @@ const styles = StyleSheet.create({
   body: { flex: 1, paddingHorizontal: space.lg, paddingTop: space.lg, gap: space.lg, justifyContent: 'space-evenly' },
   tap: { alignItems: 'center', justifyContent: 'center', gap: 2 },
   tapShadow: {
-    shadowColor: '#E0607E',
     shadowOpacity: 0.35,
     shadowRadius: 18,
     shadowOffset: { width: 0, height: 8 },

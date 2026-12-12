@@ -2,14 +2,14 @@ import { Ionicons } from '@expo/vector-icons';
 import { ActivityIndicator, Pressable, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 
 import { haptic } from '@/lib/haptics';
-import { radius, space } from '@/theme/tokens';
+import { space } from '@/theme/tokens';
 import { useTheme } from '@/theme/useTheme';
 import { Text } from './Text';
 
 type Props = {
   label: string;
   onPress: () => void;
-  variant?: 'primary' | 'secondary' | 'ghost' | 'danger';
+  variant?: 'primary' | 'secondary' | 'ghost' | 'danger' | 'hero';
   icon?: keyof typeof Ionicons.glyphMap;
   disabled?: boolean;
   loading?: boolean;
@@ -29,12 +29,13 @@ export function Button({
   style,
   accessibilityHint,
 }: Props) {
-  const { c } = useTheme();
+  const { c, shape } = useTheme();
   const palette = {
     primary: { bg: c.primary, fg: c.textOnPrimary, border: c.primary },
     secondary: { bg: c.primarySoft, fg: c.primary, border: c.primarySoft },
     ghost: { bg: 'transparent', fg: c.text, border: c.border },
     danger: { bg: c.dangerSoft, fg: c.danger, border: c.dangerSoft },
+    hero: { bg: c.onHero, fg: c.heroInk, border: c.onHero },
   }[variant];
   const inactive = disabled || loading;
 
@@ -52,7 +53,7 @@ export function Button({
       style={({ pressed }) => [
         styles.base,
         size === 'lg' ? styles.lg : styles.md,
-        { backgroundColor: palette.bg, borderColor: palette.border, opacity: inactive ? 0.5 : 1 },
+        { borderRadius: shape.button, backgroundColor: palette.bg, borderColor: palette.border, opacity: inactive ? 0.5 : 1 },
         pressed && styles.pressed,
         style,
       ]}
@@ -73,7 +74,6 @@ export function Button({
 
 const styles = StyleSheet.create({
   base: {
-    borderRadius: radius.pill,
     borderWidth: 1.5,
     alignItems: 'center',
     justifyContent: 'center',

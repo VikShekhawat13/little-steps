@@ -20,7 +20,7 @@ export function Checkbox({ checked, onChange, label }: { checked: boolean; onCha
       style={[styles.row, { backgroundColor: checked ? c.primarySoft : c.surface, borderColor: checked ? c.primary : c.border }]}
     >
       <View style={[styles.box, { borderColor: checked ? c.primary : c.textMuted, backgroundColor: checked ? c.primary : 'transparent' }]}>
-        {checked ? <Ionicons name="checkmark" size={18} color="#FFFFFF" /> : null}
+        {checked ? <Ionicons name="checkmark" size={18} color={c.textOnPrimary} /> : null}
       </View>
       <Text variant="bodyStrong" style={styles.flex}>
         {label}

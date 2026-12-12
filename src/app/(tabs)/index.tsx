@@ -3,7 +3,10 @@ import { router } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 
 import { CoachTarget, useTour } from '@/components/coachmarks/Coachmarks';
-import { Card, Hero, ProgressRing, Screen, showToast, Text } from '@/components/ui';
+import { CrayonScene } from '@/components/looks/CrayonScene';
+import { JungleScene } from '@/components/looks/JungleScene';
+import { Trail } from '@/components/looks/Trail';
+import { Button, Card, Hero, ProgressRing, Screen, showToast, Text } from '@/components/ui';
 import { useBoot } from '@/features/app/boot';
 import { pregnancyProgress } from '@/features/household/pregnancy';
 import { useHousehold } from '@/features/household/repo';
@@ -19,18 +22,18 @@ type IconName = keyof typeof Ionicons.glyphMap;
 const quickActions: {
   icon: IconName;
   label: string;
-  tone: 'primary' | 'secondary' | 'accent' | 'warning';
   feature: FeatureId;
   run?: () => void;
 }[] = [
-  { icon: 'footsteps', label: 'Count kicks', tone: 'primary', feature: 'kicks', run: () => void openKickSession() },
-  { icon: 'timer', label: 'Time contractions', tone: 'secondary', feature: 'contractions' },
-  { icon: 'medkit', label: 'Add a visit', tone: 'accent', feature: 'appointments' },
-  { icon: 'bag-handle', label: 'Hospital bag', tone: 'warning', feature: 'checklists' },
+  { icon: 'footsteps', label: 'Count kicks', feature: 'kicks', run: () => void openKickSession() },
+  { icon: 'timer', label: 'Time contractions', feature: 'contractions' },
+  { icon: 'medkit', label: 'Add a visit', feature: 'appointments' },
+  { icon: 'bag-handle', label: 'Hospital bag', feature: 'checklists' },
 ];
 
 export default function Today() {
-  const { c } = useTheme();
+  const { c, look } = useTheme();
+  const playful = look !== 'classic';
   const { data } = useHousehold();
   const encrypted = useBoot((s) => s.encrypted);
   const kicks = useKicksToday().data;
@@ -40,7 +43,9 @@ export default function Today() {
       target: 'today.progress',
       icon: 'heart',
       title: 'Your pregnancy at a glance',
-      body: 'The ring fills up as the weeks go by. It shows how far along you are and how many days are left. Change the due date any time in More.',
+      body: playful
+        ? 'The path is your 40 weeks. Tap a stop to see when you reach it. Tap anything in the picture above too.'
+        : 'The ring fills up as the weeks go by. It shows how far along you are and how many days are left. Change the due date any time in More.',
     },
     {
       target: 'today.actions',
@@ -69,23 +74,44 @@ export default function Today() {
   return (
     <Screen
       header={
-        <Hero>
-          <Text variant="bodyStrong" tone="onPrimary" style={styles.dim}>
+        <Hero
+          scene={
+            p && look === 'jungle' ? (
+              <JungleScene key={p.weeks} weeks={p.weeks} />
+            ) : p && look === 'crayon' ? (
+              <CrayonScene weeks={p.weeks} />
+            ) : undefined
+          }
+        >
+          <Text variant="bodyStrong" tone="onHero" style={styles.dim}>
             {greeting()}
             {nickname ? `, ${nickname}` : ''} 👋
           </Text>
-          <Text variant="display" tone="onPrimary">
+          <Text variant="display" tone="onHero">
             {p ? (pastDue ? 'Any day now!' : `Week ${p.weeks}`) : ' '}
           </Text>
           {p && !pastDue ? (
-            <Text variant="bodyStrong" tone="onPrimary" style={styles.dim}>
+            <Text variant="bodyStrong" tone="onHero" style={styles.dim}>
               {p.days > 0 ? `and ${p.days} day${p.days > 1 ? 's' : ''} · ` : ''}Trimester {p.trimester}
             </Text>
           ) : null}
         </Hero>
       }
     >
-      {p && pregnancy ? (
+      {p && pregnancy && playful ? (
+        <CoachTarget id="today.progress" style={styles.overlap}>
+          <Card style={styles.trailCard}>
+            <View style={styles.trailHead}>
+              <Text variant="heading" style={styles.flex}>
+                {pastDue ? `${-p.daysToGo} day${p.daysToGo === -1 ? '' : 's'} past due` : `${p.daysToGo} day${p.daysToGo === 1 ? '' : 's'} to go`}
+              </Text>
+              <Button label="Edit date" variant="ghost" size="md" onPress={() => router.push('/settings/family')} />
+            </View>
+            <Trail dueDate={pregnancy.due_date} fraction={p.fraction} weeks={p.weeks} />
+          </Card>
+        </CoachTarget>
+      ) : null}
+      {p && pregnancy && !playful ? (
         <CoachTarget id="today.progress" style={styles.overlap}>
           <Card style={styles.progressCard} onPress={() => router.push('/settings/family')} accessibilityLabel="Pregnancy progress. Tap to edit due date.">
             <ProgressRing size={124} stroke={12} progress={p.fraction} trackColor={c.surfaceAlt} colors={[c.gradient[0], c.gradient[2]]}>
@@ -107,26 +133,25 @@ export default function Today() {
         <Text variant="heading">Quick actions</Text>
       </View>
       <CoachTarget id="today.actions" style={styles.grid}>
-        {quickActions.map((a) => {
-          const [bg, fg] = {
-            primary: [c.primarySoft, c.primary],
-            secondary: [c.secondarySoft, c.secondary],
-            accent: [c.accentSoft, c.accent],
-            warning: [c.surfaceAlt, c.warning],
-          }[a.tone];
+        {quickActions.map((a, i) => {
+          const [bg, fg] = c.tiles[i];
+          // The playful looks colour the whole tile; Classic only colours the icon.
+          const ink = playful ? { color: fg } : null;
           const live = isEnabled(a.feature) && a.run;
           return (
             <Card
               key={a.label}
-              style={styles.action}
+              style={[styles.action, playful && { backgroundColor: bg }]}
               accessibilityLabel={live ? a.label : `${a.label}, coming in a later update`}
               onPress={() => (live ? a.run?.() : showToast(`${a.label} arrives in a later update`, 'time'))}
             >
-              <View style={[styles.actionIcon, { backgroundColor: bg }]}>
-                <Ionicons name={a.icon} size={24} color={fg} />
+              <View style={[styles.actionIcon, playful ? styles.actionIconBare : { backgroundColor: bg }]}>
+                <Ionicons name={a.icon} size={playful ? 32 : 24} color={fg} />
               </View>
-              <Text variant="bodyStrong">{a.label}</Text>
-              <Text variant="label" tone={live ? 'primary' : 'muted'}>
+              <Text variant="bodyStrong" style={ink}>
+                {a.label}
+              </Text>
+              <Text variant="label" tone={live ? 'primary' : 'muted'} style={ink}>
                 {live ? (a.feature === 'kicks' && kicks?.active ? 'RUNNING · RESUME' : 'TAP TO START') : 'SOON'}
               </Text>
             </Card>
@@ -193,11 +218,14 @@ const styles = StyleSheet.create({
   dim: { opacity: 0.92 },
   overlap: { marginTop: -space.xxl - space.md },
   progressCard: { flexDirection: 'row', alignItems: 'center', gap: space.xl },
+  trailCard: { gap: space.xs },
+  trailHead: { flexDirection: 'row', alignItems: 'center' },
   stats: { flex: 1, gap: space.md },
   sectionHead: { flexDirection: 'row', alignItems: 'center', marginBottom: -space.sm },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: space.md },
   action: { width: '47.5%', gap: space.sm, padding: space.lg },
   actionIcon: { width: 48, height: 48, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center' },
+  actionIconBare: { width: 36, height: 36, alignItems: 'flex-start' },
   empty: { flexDirection: 'row', gap: space.md, alignItems: 'center' },
   privacy: { flexDirection: 'row', alignItems: 'center', gap: space.md, paddingVertical: space.md },
   flex: { flex: 1 },

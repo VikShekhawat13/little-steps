@@ -320,7 +320,14 @@ nothing (RLS), and the data it could reach is ciphertext.
 ## 7a. UX principles
 
 - **One-handed and sleepy-proof:** tap targets ≥ 44 pt (main actions 56 pt), big type (Nunito), haptic feedback on every action.
-- **Light and dark themes** (auto by default), warm gradient headers, soft cards.
+- **Three looks, each in light and dark** (auto by default), chosen in setup or More → *Theme*, stored per phone:
+  *Classic* (gradient headers, soft cards), *Little Jungle* (two elephants; a new plant every 4 weeks) and
+  *Crayon Box* (a sketchbook of the parents' life that gains a colour every 5 weeks; a chalkboard in the dark).
+  - The users are the **parents**. Humour is for adults, never about baby's health, never at one parent's expense, never advice.
+  - Growth is driven **only by the calendar**, never by logged kicks, so nothing can read as praise or a warning.
+  - Colours live in `src/theme/tokens.ts`; scenes, artwork (drawn in code) and notes in `src/components/looks`.
+    Text contrast of both new looks is tested against WCAG AA.
+  - Animations stop when the screen is out of view, and are off when the phone's *remove animations* setting is on.
 - **Guided tips (coachmarks):** every main screen has a short tour on first visit that spotlights each element
   (`useTour` + `<CoachTarget>` in `src/components/coachmarks`). Seen tours are remembered in `app_setting`;
   More → *Show tips again* replays them. Small **"?" HelpTips** explain one thing on demand.

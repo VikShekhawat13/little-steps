@@ -3,12 +3,20 @@ import { type ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { HeroBackdrop } from '@/components/looks/HeroBackdrop';
 import { radius, space } from '@/theme/tokens';
 import { useTheme } from '@/theme/useTheme';
 
-/** Gradient header that bleeds under the status bar, with soft decorative bubbles. */
-export function Hero({ children, compact }: { children: ReactNode; compact?: boolean }) {
-  const { c } = useTheme();
+type Props = {
+  children: ReactNode;
+  compact?: boolean;
+  /** Full-width artwork under the text. It replaces the bottom padding and the decoration. */
+  scene?: ReactNode;
+};
+
+/** Header that bleeds under the status bar, decorated to match the chosen look. */
+export function Hero({ children, compact, scene }: Props) {
+  const { c, look } = useTheme();
   const insets = useSafeAreaInsets();
   return (
     <View style={styles.bleed}>
@@ -16,12 +24,19 @@ export function Hero({ children, compact }: { children: ReactNode; compact?: boo
         colors={c.gradient}
         start={{ x: 0, y: 0 }}
         end={{ x: 1, y: 1 }}
-        style={[styles.hero, { paddingTop: insets.top + (compact ? space.lg : space.xl) }]}
+        style={[styles.hero, { paddingTop: insets.top + (compact ? space.lg : space.xl) }, scene ? styles.withScene : null]}
       >
-        <View style={[styles.bubble, styles.b1]} />
-        <View style={[styles.bubble, styles.b2]} />
-        <View style={[styles.bubble, styles.b3]} />
-        {children}
+        {look === 'classic' ? (
+          <>
+            <View style={[styles.bubble, styles.b1]} />
+            <View style={[styles.bubble, styles.b2]} />
+            <View style={[styles.bubble, styles.b3]} />
+          </>
+        ) : scene ? null : (
+          <HeroBackdrop />
+        )}
+        <View style={styles.text}>{children}</View>
+        {scene}
       </LinearGradient>
     </View>
   );
@@ -30,13 +45,13 @@ export function Hero({ children, compact }: { children: ReactNode; compact?: boo
 const styles = StyleSheet.create({
   bleed: { marginHorizontal: -space.lg },
   hero: {
-    paddingHorizontal: space.xl,
     paddingBottom: space.xxl + space.lg,
     borderBottomLeftRadius: radius.lg + 8,
     borderBottomRightRadius: radius.lg + 8,
     overflow: 'hidden',
-    gap: space.xs,
   },
+  withScene: { paddingBottom: 0, gap: space.md },
+  text: { paddingHorizontal: space.xl, gap: space.xs },
   bubble: { position: 'absolute', borderRadius: 999, backgroundColor: 'rgba(255,255,255,0.14)' },
   b1: { width: 180, height: 180, right: -50, top: -40 },
   b2: { width: 90, height: 90, right: 90, bottom: -30 },

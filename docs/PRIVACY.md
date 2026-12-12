@@ -58,7 +58,7 @@ Every field the app stores. Nothing else is collected.
 | Mood journal | mood 3, short note | **Health** | Same | Personal journal |
 | Short notes (≤ 280 chars) | free text | May contain health data | Same | User context |
 | Consent record | notice v1, granted 2026-12-11; separate sync consent | Accountability | Phone only | Proof of consent |
-| App settings | lock on, theme | Technical | Phone only | Preferences |
+| App settings | lock on, theme, drawing colours | Technical | Phone only | Preferences |
 | Device id | random UUID | Technical identifier | Phone (+ server if sync is on) | Sync routing |
 | Email address (only if sync is turned on) | parent@example.com | Personal (contact) | Supabase Auth | Sign-in codes; family membership. Never marketing |
 

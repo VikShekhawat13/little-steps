@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { Alert, StyleSheet, View } from 'react-native';
 
 import { CoachTarget, useTour } from '@/components/coachmarks/Coachmarks';
+import { LookPicker } from '@/components/looks/LookPicker';
 import { Card, ListRow, Screen, Segmented, showToast, Text } from '@/components/ui';
 import { useBoot } from '@/features/app/boot';
 import { useHousehold } from '@/features/household/repo';
@@ -150,13 +151,22 @@ export default function More() {
         </Section>
       ) : null}
 
+      <Section title="Theme">
+        <View style={styles.pad}>
+          <LookPicker />
+          <Text variant="small" tone="muted">
+            Only changes this phone, so you can each pick your own.
+          </Text>
+        </View>
+      </Section>
+
       <Section title="Preferences">
         <View style={styles.pad}>
           <Text variant="small" tone="muted">
-            Appearance
+            Light or dark
           </Text>
           <Segmented<ThemePref>
-            accessibilityLabel="Appearance"
+            accessibilityLabel="Light or dark"
             value={settings.theme}
             onChange={(v) => void settings.set('theme', v)}
             options={[

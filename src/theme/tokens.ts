@@ -1,5 +1,10 @@
 export type ColorScheme = 'light' | 'dark';
 
+/** The look of the app. Independent of light/dark: every look has both. */
+export type Look = 'classic' | 'jungle' | 'crayon';
+
+type Pair = readonly [background: string, foreground: string];
+
 export type Palette = {
   bg: string;
   surface: string;
@@ -20,9 +25,19 @@ export type Palette = {
   overlay: string;
   gradient: readonly [string, string, string];
   tabBar: string;
+  cardBorder: string;
+  shadow: string;
+  /** Text and icons on the hero header. */
+  onHero: string;
+  /** Translucent chip behind icons on the hero header. */
+  heroChip: string;
+  /** Label on a button that sits on the hero (the button itself is onHero). */
+  heroInk: string;
+  /** Shortcut tiles on Today, in order. */
+  tiles: readonly [Pair, Pair, Pair, Pair];
 };
 
-export const palettes: Record<ColorScheme, Palette> = {
+const classic: Record<ColorScheme, Palette> = {
   light: {
     bg: '#FFF6F4',
     surface: '#FFFFFF',
@@ -43,6 +58,17 @@ export const palettes: Record<ColorScheme, Palette> = {
     overlay: 'rgba(23, 15, 28, 0.72)',
     gradient: ['#FF9A8B', '#E0607E', '#9B7BF2'],
     tabBar: '#FFFFFF',
+    cardBorder: '#F1DDE2',
+    shadow: '#B0607A',
+    onHero: '#FFFFFF',
+    heroChip: 'rgba(255,255,255,0.22)',
+    heroInk: '#B8365A',
+    tiles: [
+      ['#FCE3EA', '#E0607E'],
+      ['#ECE9FF', '#7C6CF2'],
+      ['#DDF4EE', '#2FAE8F'],
+      ['#FBEFF1', '#E59A2F'],
+    ],
   },
   dark: {
     bg: '#17131C',
@@ -64,7 +90,164 @@ export const palettes: Record<ColorScheme, Palette> = {
     overlay: 'rgba(0, 0, 0, 0.78)',
     gradient: ['#C2577A', '#8E4FA8', '#5A4FCF'],
     tabBar: '#1D1823',
+    cardBorder: '#3A3143',
+    shadow: '#000000',
+    onHero: '#FFFFFF',
+    heroChip: 'rgba(255,255,255,0.22)',
+    heroInk: '#8E4FA8',
+    tiles: [
+      ['#4A2633', '#F27A96'],
+      ['#2F2950', '#9D90FF'],
+      ['#1D3B35', '#4CCBAA'],
+      ['#2B2433', '#F0B04F'],
+    ],
   },
+};
+
+const jungle: Record<ColorScheme, Palette> = {
+  light: {
+    bg: '#F4F8EA',
+    surface: '#FFFFFF',
+    surfaceAlt: '#E8F0D9',
+    border: '#D5E2C4',
+    text: '#1B3A2B',
+    textMuted: '#53695C',
+    textOnPrimary: '#FFFFFF',
+    primary: '#B23F0B',
+    primarySoft: '#FFE6D6',
+    secondary: '#1F6480',
+    secondarySoft: '#DCEEF5',
+    accent: '#1F6B43',
+    accentSoft: '#DBF0DD',
+    warning: '#8A5A00',
+    danger: '#B3261E',
+    dangerSoft: '#FBE4E1',
+    overlay: 'rgba(10, 28, 18, 0.74)',
+    gradient: ['#2C7A4F', '#2C7A4F', '#1F5C3B'],
+    tabBar: '#FFFFFF',
+    cardBorder: '#DCE6CC',
+    shadow: '#2C5A3C',
+    onHero: '#FFFFFF',
+    heroChip: 'rgba(255,255,255,0.2)',
+    heroInk: '#1F5C3B',
+    tiles: [
+      ['#FFE0CC', '#8A2F06'],
+      ['#D6EAF2', '#1D4C60'],
+      ['#D8EFD9', '#1C5A38'],
+      ['#FFEDBF', '#6B4700'],
+    ],
+  },
+  dark: {
+    bg: '#0F1E17',
+    surface: '#1A2D23',
+    surfaceAlt: '#23392D',
+    border: '#2F4A3B',
+    text: '#F1F8EA',
+    textMuted: '#A9C0B2',
+    textOnPrimary: '#2B1400',
+    primary: '#FFA24D',
+    primarySoft: '#4A2A12',
+    secondary: '#8CCBE2',
+    secondarySoft: '#1D3F4C',
+    accent: '#8FD9A3',
+    accentSoft: '#1F4230',
+    warning: '#FFD074',
+    danger: '#FF9D91',
+    dangerSoft: '#4A211C',
+    overlay: 'rgba(0, 0, 0, 0.78)',
+    gradient: ['#173F2B', '#173F2B', '#0F2C1E'],
+    tabBar: '#14251C',
+    cardBorder: '#2B4436',
+    shadow: '#000000',
+    onHero: '#F4FBEF',
+    heroChip: 'rgba(255,255,255,0.16)',
+    heroInk: '#173F2B',
+    tiles: [
+      ['#54290F', '#FFC79B'],
+      ['#1D3F4C', '#B9E0EE'],
+      ['#1F4A32', '#BDE8C6'],
+      ['#4A3A10', '#FFE08A'],
+    ],
+  },
+};
+
+const crayon: Record<ColorScheme, Palette> = {
+  light: {
+    bg: '#FFF8E7',
+    surface: '#FFFFFF',
+    surfaceAlt: '#F6EDD3',
+    border: '#DCCFA8',
+    text: '#22305A',
+    textMuted: '#5B6685',
+    textOnPrimary: '#FFFFFF',
+    primary: '#2450C4',
+    primarySoft: '#DFE8FF',
+    secondary: '#B5301D',
+    secondarySoft: '#FFE3DC',
+    accent: '#1F6B3D',
+    accentSoft: '#DCF3E1',
+    warning: '#8A5A00',
+    danger: '#B3261E',
+    dangerSoft: '#FFE3DF',
+    overlay: 'rgba(20, 26, 48, 0.74)',
+    gradient: ['#FFC93C', '#FFC93C', '#FFB72B'],
+    tabBar: '#FFFFFF',
+    cardBorder: '#22305A',
+    shadow: '#22305A',
+    onHero: '#22305A',
+    heroChip: 'rgba(255,255,255,0.5)',
+    heroInk: '#FFC93C',
+    tiles: [
+      ['#2450C4', '#FFFFFF'],
+      ['#FFC93C', '#22305A'],
+      ['#23703F', '#FFFFFF'],
+      ['#BF3622', '#FFFFFF'],
+    ],
+  },
+  // The sketchbook turns into a chalkboard at night, so nothing glares at 3 am.
+  dark: {
+    bg: '#141A30',
+    surface: '#1F2745',
+    surfaceAlt: '#2A3358',
+    border: '#3A456F',
+    text: '#FFF6DF',
+    textMuted: '#B4BCD8',
+    textOnPrimary: '#141A30',
+    primary: '#FFD257',
+    primarySoft: '#463C1C',
+    secondary: '#FF9A86',
+    secondarySoft: '#4C2A2C',
+    accent: '#7BD59B',
+    accentSoft: '#1F4435',
+    warning: '#FFD257',
+    danger: '#FF9A8F',
+    dangerSoft: '#4C2226',
+    overlay: 'rgba(0, 0, 0, 0.78)',
+    gradient: ['#242E57', '#242E57', '#1B2343'],
+    tabBar: '#1A213C',
+    cardBorder: '#3A456F',
+    shadow: '#000000',
+    onHero: '#FFF6DF',
+    heroChip: 'rgba(255,255,255,0.14)',
+    heroInk: '#242E57',
+    tiles: [
+      ['#8FB0FF', '#141A30'],
+      ['#FFD257', '#22305A'],
+      ['#7BD59B', '#10251A'],
+      ['#FF9A86', '#3A0E05'],
+    ],
+  },
+};
+
+export const palettes: Record<Look, Record<ColorScheme, Palette>> = { classic, jungle, crayon };
+
+/** How chunky things are in each look. */
+export type Shape = { card: number; cardBorder: number; button: number };
+
+export const shapes: Record<Look, Shape> = {
+  classic: { card: 24, cardBorder: 1, button: 999 },
+  jungle: { card: 26, cardBorder: 1.5, button: 999 },
+  crayon: { card: 16, cardBorder: 2, button: 16 },
 };
 
 export const space = { xs: 4, sm: 8, md: 12, lg: 16, xl: 24, xxl: 32 } as const;
