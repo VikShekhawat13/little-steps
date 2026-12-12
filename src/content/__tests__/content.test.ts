@@ -1,5 +1,6 @@
 import { addAge } from '@/lib/dates';
 import { checklistPacks } from '../checklists';
+import { buyingGuides } from '../essentials';
 import { hintFor, schedulePacks } from '../schedules';
 
 const names = (id: string, when: string) => schedulePacks.find((p) => p.id === id)!.items.filter((i) => i.when === when).map((i) => i.ref);
@@ -51,4 +52,24 @@ it('checklists have no repeated items and fit the text limit', () => {
     expect(new Set(texts).size).toBe(texts.length);
     for (const t of texts) expect(t.length).toBeLessThanOrEqual(160);
   }
+});
+
+describe('baby arrival buying tips', () => {
+  const texts = checklistPacks.find((p) => p.kind === 'baby_essentials')!.items.map((i) => (typeof i === 'string' ? i : i[0]));
+
+  it('cover every item, and nothing else', () => {
+    expect(Object.keys(buyingGuides).sort()).toEqual([...texts].sort());
+  });
+
+  it('never point to one brand, and keep them in A to Z order', () => {
+    for (const { brands } of Object.values(buyingGuides)) {
+      if (!brands) continue;
+      expect(brands.length).toBeGreaterThanOrEqual(3);
+      expect(brands).toEqual([...brands].sort((a, b) => a.localeCompare(b)));
+    }
+  });
+
+  it('name no brands for feeding items', () => {
+    for (const g of Object.values(buyingGuides)) if (g.section === 'Feeding') expect(g.brands).toBeUndefined();
+  });
 });

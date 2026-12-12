@@ -53,6 +53,7 @@ big day and the weeks after. Everything stays encrypted on the phone.
 | Kick counter with movement type, strength, notes and weekly time-of-day heatmap | 🧪 0.2.0, in testing |
 | Contraction timer, doctor visits with question lists and reminders | 🧪 0.3.0, in testing |
 | Checklists: birth plan, hospital bag, baby essentials (with quantities and costs), paperwork, recovery, your own | 🧪 0.3.0, in testing |
+| Baby arrival list with what to look for and brands to compare (never just one, nothing sponsored) | 🧪 0.4.0, next build |
 | Vaccines & tests with suggested dates: pregnancy, and baby's National (UIP) and Recommended (IAP) lists | 🧪 0.3.0, in testing |
 | Baby mode after birth, twins included: one-tap feed / nappy / sleep / medicine log and history | 🧪 0.3.0, in testing |
 | Private mood journal (never synced) and helpline numbers | 🧪 0.3.0, in testing |

@@ -1,4 +1,4 @@
-# Test scenarios (0.3.0)
+# Test scenarios (0.4.0)
 
 Manual checks to run on a real Android phone before the release is used day to day.
 Run the **Must** scenarios on every build; **Should** ones when time allows.
@@ -18,7 +18,7 @@ Record results in the Notion tracker ("Test scenarios" database) or tick them he
 
 | ID | Priority | Scenario | Steps | Expected |
 |---|---|---|---|---|
-| A1 | Must | Upgrade keeps your data | Install 0.3.0 over the old version, open the app | The privacy page explains what changed and asks you to agree once. Then Today, with the nickname, due date, week and kicks as before |
+| A1 | Must | Upgrade keeps your data | Install the new version over the old one, open the app | The privacy page explains what changed and asks you to agree once. Then Today, with the nickname, due date, week and kicks as before |
 | A2 | Should | Fresh install still works | On a second phone (or after Delete everything) go through onboarding | Finishes on Today; Kicks tab works |
 
 ## B. Counting session
@@ -152,7 +152,9 @@ Phone A = the phone that already has your family; phone B = your partner's phone
 | ID | Priority | Scenario | Steps | Expected |
 |---|---|---|---|---|
 | M1 | Must | Ready-made list | Lists → add Hospital bag; tick, add, edit and delete items | Progress updates and stays after a restart |
-| M2 | Should | Shopping totals | Baby essentials: set quantity and price, tick some | Total and amount bought are right |
+| M2 | Should | Shopping totals | Baby arrival essentials: set quantity and price, tick some | Total and amount bought are right |
+| M4 | Must | Buying tips | Baby arrival essentials → tap Baby shampoo, then Feeding bottles | Shampoo: what to look for, several brands A to Z, and the note to do your own research and ask the doctor. Bottles: tip and note, no brands |
+| M5 | Should | New ideas | If you added this list in 0.3.0, open it in 0.4.0 | A button offers the new items once. Your ticks, prices and deletions stay |
 | M3 | Should | Your own list | Make, rename and delete a list | Asks before deleting |
 
 ## N. Vaccines & tests

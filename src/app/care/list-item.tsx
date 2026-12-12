@@ -2,9 +2,10 @@ import { useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { Button, DateField, Screen, showToast, Text, TextField } from '@/components/ui';
+import { Button, Card, DateField, Screen, showToast, Text, TextField } from '@/components/ui';
 import type { ChecklistKind } from '@/content/checklists';
-import { deleteItem, updateItem, useChecklistItem, type ChecklistItem } from '@/features/checklists/repo';
+import { brandsDisclaimer, buyingDisclaimer, feedingNote } from '@/content/essentials';
+import { buyingGuideFor, deleteItem, updateItem, useChecklistItem, type ChecklistItem } from '@/features/checklists/repo';
 import { haptic } from '@/lib/haptics';
 import { goBackOr } from '@/lib/nav';
 import { digits, numberOrNull } from '@/lib/numbers';
@@ -24,6 +25,7 @@ function Form({ item }: { item: ChecklistItem & { kind: ChecklistKind } }) {
   const [price, setPrice] = useState(item.price?.toString() ?? '');
   const [saving, setSaving] = useState(false);
   const shopping = item.kind === 'baby_essentials';
+  const guide = buyingGuideFor(item, item.kind);
 
   const save = async () => {
     setSaving(true);
@@ -56,6 +58,29 @@ function Form({ item }: { item: ChecklistItem & { kind: ChecklistKind } }) {
           </View>
         </View>
       ) : null}
+      {guide ? (
+        <Card style={styles.guide}>
+          <Text variant="bodyStrong">What to look for: {guide.name}</Text>
+          <Text>{guide.tip}</Text>
+          {guide.brands ? (
+            <View>
+              <Text variant="bodyStrong">A few brands to compare</Text>
+              <Text>{guide.brands.join(' · ')}</Text>
+              <Text variant="small" tone="muted">
+                {brandsDisclaimer}
+              </Text>
+            </View>
+          ) : null}
+          {/bottle|pump/i.test(guide.name) ? (
+            <Text variant="small" tone="muted">
+              {feedingNote}
+            </Text>
+          ) : null}
+          <Text variant="small" tone="muted">
+            {buyingDisclaimer}
+          </Text>
+        </Card>
+      ) : null}
       <DateField
         key={dueDate ? 'set' : 'unset'}
         label="Do it by (optional)"
@@ -69,4 +94,4 @@ function Form({ item }: { item: ChecklistItem & { kind: ChecklistKind } }) {
   );
 }
 
-const styles = StyleSheet.create({ row: { flexDirection: 'row', gap: space.md }, flex: { flex: 1 } });
+const styles = StyleSheet.create({ guide: { gap: space.md }, row: { flexDirection: 'row', gap: space.md }, flex: { flex: 1 } });

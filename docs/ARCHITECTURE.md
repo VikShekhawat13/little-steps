@@ -204,8 +204,11 @@ entry. Both phones adding the same list therefore end up with one copy. Known li
 ### 5.3 Content templates (bundled, not personal data)
 
 `src/content/schedules.ts` (pregnancy vaccines, pregnancy tests, child UIP, child IAP),
-`checklists.ts` (birth plan, hospital bag, baby essentials, paperwork, recovery) and
-`helplines.ts`. Each schedule pack carries its version and sources. The two child packs stay
+`checklists.ts` (birth plan, hospital bag, baby essentials, paperwork, recovery),
+`essentials.ts` (what to look for per shopping item, with brands to compare) and `helplines.ts`.
+Brands: at least three in A to Z order or none, never for feeding items (Infant Milk Substitutes Act),
+no shop links, nothing sponsored; tests enforce this. New list items go at the end of a pack, and
+families who already copied the list are offered them with one button. Each schedule pack carries its version and sources. The two child packs stay
 separate and every item is tagged, so a parent always sees which schedule it comes from.
 Applying a template copies its items into the user's tables; the user can then edit or delete
 anything. Every pack shows its source and version in the app and must be checked against the
@@ -246,7 +249,7 @@ Calendar + list. Each appointment has a question list ticked off during the visi
 reminder.
 
 ### 6.5 Checklists
-Templates (above) plus fully custom lists. Baby essentials adds quantity, optional price and
+Templates (above) plus fully custom lists. Baby arrival essentials (the shopping list) adds quantity, optional price and
 a simple total of planned and bought.
 
 ### 6.6 Vaccines & tests

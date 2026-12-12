@@ -1,4 +1,5 @@
-import { checklistPacks, type ChecklistKind } from '@/content/checklists';
+import { checklistPacks, type ChecklistKind, type ChecklistPack } from '@/content/checklists';
+import { buyingGuides, type BuyingGuide } from '@/content/essentials';
 import { getDatabase } from '@/db/client';
 import { useQuery } from '@/db/useQuery';
 import { ensureRows, insertRow, softDeleteRow, softDeleteRows, updateRow } from '@/db/write';
@@ -17,13 +18,26 @@ export type ChecklistItem = {
   quantity: number | null;
   /** Price of one, as typed. No currency conversion. */
   price: number | null;
+  /** Position in the ready-made list it came from, or a timestamp for items the family added. */
+  sort: number;
 };
 
-const ITEM_COLS = 'id, checklist_id, text, done, done_at, due_date, quantity, price';
+const ITEM_COLS = 'id, checklist_id, text, done, done_at, due_date, quantity, price, sort';
 const LISTS = `SELECT id, title, kind, template_ref,
     (SELECT COUNT(*) FROM checklist_item i WHERE i.checklist_id = checklist.id AND i.deleted_at IS NULL) AS total,
     (SELECT COUNT(*) FROM checklist_item i WHERE i.checklist_id = checklist.id AND i.deleted_at IS NULL AND i.done = 1) AS done
   FROM checklist WHERE deleted_at IS NULL`;
+
+const packItems = (pack: ChecklistPack, listId: string) =>
+  Promise.all(
+    pack.items.map(async (item, sort) => {
+      const [text, quantity] = typeof item === 'string' ? [item, null] : item;
+      return {
+        id: await stableId(`${listId}:${sort}`),
+        values: { checklist_id: listId, text, quantity, done: 0, done_at: null, due_date: null, price: null, sort },
+      };
+    })
+  );
 
 /** Copies a ready-made list into the family's own lists, where every item can be changed. */
 export async function addPack(kind: Exclude<ChecklistKind, 'custom'>): Promise<string> {
@@ -31,18 +45,37 @@ export async function addPack(kind: Exclude<ChecklistKind, 'custom'>): Promise<s
   const pack = checklistPacks[index];
   const householdId = await currentHouseholdId();
   const id = await stableId(`${householdId}:checklist:${kind}`);
-  const items = await Promise.all(
-    pack.items.map(async (item, sort) => {
-      const [text, quantity] = typeof item === 'string' ? [item, null] : item;
-      return {
-        id: await stableId(`${id}:${sort}`),
-        values: { checklist_id: id, text, quantity, done: 0, done_at: null, due_date: null, price: null, sort },
-      };
-    })
-  );
+  const items = await packItems(pack, id);
   await ensureRows('checklist', householdId, [{ id, values: { title: pack.title, kind, template_ref: kind, sort: index } }]);
   await ensureRows('checklist_item', householdId, items);
   return id;
+}
+
+/**
+ * Items an app update added to a ready-made list after the family copied it. Items they deleted are
+ * still in the table (marked as deleted), so those are never offered again.
+ */
+async function packAdditions(list: Pick<Checklist, 'id' | 'template_ref'>) {
+  const pack = checklistPacks.find((p) => p.kind === list.template_ref);
+  if (!pack) return [];
+  const { db } = getDatabase();
+  const rows = await db.getAllAsync<{ id: string }>('SELECT id FROM checklist_item WHERE checklist_id = ?', [list.id]);
+  const known = new Set(rows.map((r) => r.id));
+  return (await packItems(pack, list.id)).filter((i) => !known.has(i.id));
+}
+
+export async function addPackAdditions(list: Pick<Checklist, 'id' | 'template_ref'>) {
+  await ensureRows('checklist_item', await currentHouseholdId(), await packAdditions(list));
+}
+
+/** Buying tips for an item of the baby arrival list. Found by position, so they survive a rename. */
+export function buyingGuideFor(item: Pick<ChecklistItem, 'sort'>, kind: ChecklistKind): (BuyingGuide & { name: string }) | null {
+  if (kind !== 'baby_essentials') return null;
+  const entry = checklistPacks.find((p) => p.kind === kind)?.items[item.sort];
+  if (!entry) return null;
+  const name = typeof entry === 'string' ? entry : entry[0];
+  const guide = buyingGuides[name];
+  return guide ? { ...guide, name } : null;
 }
 
 export async function createList(title: string): Promise<string> {
@@ -86,13 +119,14 @@ export function useChecklists() {
 export function useChecklist(id: string) {
   return useQuery(
     ['checklist', 'checklist_item'],
-    async ({ db }) => ({
-      list: await db.getFirstAsync<ChecklistSummary>(`${LISTS} AND id = ?`, [id]),
-      items: await db.getAllAsync<ChecklistItem>(
+    async ({ db }) => {
+      const list = await db.getFirstAsync<ChecklistSummary>(`${LISTS} AND id = ?`, [id]);
+      const items = await db.getAllAsync<ChecklistItem>(
         `SELECT ${ITEM_COLS} FROM checklist_item WHERE checklist_id = ? AND deleted_at IS NULL ORDER BY sort, created_at`,
         [id]
-      ),
-    }),
+      );
+      return { list, items, additions: list ? (await packAdditions(list)).length : 0 };
+    },
     [id]
   );
 }

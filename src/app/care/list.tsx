@@ -5,7 +5,19 @@ import { StyleSheet, View } from 'react-native';
 import { CoachTarget, useTour } from '@/components/coachmarks/Coachmarks';
 import { AddField, Button, Card, CheckRow, EmptyState, Screen, showToast, Text, TextField } from '@/components/ui';
 import { checklistPacks } from '@/content/checklists';
-import { addItem, deleteList, formatMoney, renameList, setDone, shoppingTotals, useChecklist, type ChecklistItem } from '@/features/checklists/repo';
+import { buyingDisclaimer, canSkip, essentialsSections, essentialsSources } from '@/content/essentials';
+import {
+  addItem,
+  addPackAdditions,
+  buyingGuideFor,
+  deleteList,
+  formatMoney,
+  renameList,
+  setDone,
+  shoppingTotals,
+  useChecklist,
+  type ChecklistItem,
+} from '@/features/checklists/repo';
 import { confirm } from '@/lib/confirm';
 import { relativeDay } from '@/lib/dates';
 import { goBackOr } from '@/lib/nav';
@@ -27,7 +39,7 @@ export default function List() {
             target: 'list.items',
             icon: 'cart',
             title: 'Plan, then buy',
-            body: 'Tap a name to set how many and the price. Tick the box once you’ve bought it, and the total keeps up.',
+            body: 'Tap a name for what to look for and a few brands to compare. Set how many and the price there too. Tick the box once you’ve bought it.',
           }
         : {
             target: 'list.items',
@@ -82,10 +94,39 @@ export default function List() {
     );
   };
 
+  const groups: { title: string; items: ChecklistItem[] }[] = shopping
+    ? [...essentialsSections, 'Added by you']
+        .map((title) => ({
+          title,
+          items: open.filter((i) => (buyingGuideFor(i, list.kind)?.section ?? 'Added by you') === title),
+        }))
+        .filter((g) => g.items.length)
+    : [{ title: '', items: open }];
+
+  const addNew = async () => {
+    await addPackAdditions(list);
+    showToast('New ideas added', 'sparkles');
+  };
+
   return (
     <Screen noTopInset>
       <Stack.Screen options={{ title: list.title }} />
       {pack ? <Text tone="muted">{pack.about}</Text> : null}
+
+      {shopping ? (
+        <Card tone="accent">
+          <Text variant="small">{buyingDisclaimer}</Text>
+        </Card>
+      ) : null}
+      {data.additions ? (
+        <Button
+          label={`Add ${data.additions} new idea${data.additions === 1 ? '' : 's'} to this list`}
+          icon="sparkles"
+          variant="secondary"
+          size="md"
+          onPress={() => void addNew()}
+        />
+      ) : null}
 
       {shopping ? (
         <Card style={styles.totals}>
@@ -102,7 +143,16 @@ export default function List() {
 
       <CoachTarget id="list.items" style={styles.section}>
         {open.length ? (
-          <Card style={styles.list}>{open.map(row)}</Card>
+          groups.map((g) => (
+            <View key={g.title} style={styles.group}>
+              {g.title ? (
+                <Text variant="bodyStrong" accessibilityRole="header">
+                  {g.title}
+                </Text>
+              ) : null}
+              <Card style={styles.list}>{g.items.map(row)}</Card>
+            </View>
+          ))
         ) : (
           <EmptyState
             icon={done.length ? 'trophy-outline' : 'list-outline'}
@@ -129,6 +179,17 @@ export default function List() {
             onPress={() => setShowDone((s) => !s)}
           />
           {showDone ? <Card style={styles.list}>{done.map(row)}</Card> : null}
+        </View>
+      ) : null}
+
+      {shopping ? (
+        <View style={styles.group}>
+          <Text variant="small" tone="muted">
+            {canSkip}
+          </Text>
+          <Text variant="small" tone="muted">
+            {essentialsSources}
+          </Text>
         </View>
       ) : null}
 
@@ -170,6 +231,7 @@ function Total({ value, label }: { value: string; label: string }) {
 const styles = StyleSheet.create({
   totals: { flexDirection: 'row', gap: space.sm },
   section: { gap: space.md },
+  group: { gap: space.sm },
   list: { padding: space.xs },
   manage: { flexDirection: 'row', gap: space.md },
   flex: { flex: 1 },

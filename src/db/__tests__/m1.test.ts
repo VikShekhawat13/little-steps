@@ -7,7 +7,7 @@ import { schedulePacks } from '@/content/schedules';
 import { migrations } from '@/db/migrations';
 import { addQuestion, createAppointment, deleteAppointment, listAppointments } from '@/features/appointments/repo';
 import { logNow, toggleSleep } from '@/features/baby/repo';
-import { addPack, deleteList, listItemsDueBy } from '@/features/checklists/repo';
+import { addPack, addPackAdditions, buyingGuideFor, deleteList, listItemsDueBy } from '@/features/checklists/repo';
 import { getRunningContraction, toggleContraction } from '@/features/contractions/repo';
 import { addChild, getActivePregnancy, listChildren, removeChild } from '@/features/household/repo';
 import { addEntry } from '@/features/journal/repo';
@@ -167,4 +167,20 @@ it('the mood journal is never queued for upload', async () => {
   await updateRow('journal_entry', row.id, { mood: 4 });
   await softDeleteRow('journal_entry', row.id);
   expect(count('SELECT COUNT(*) AS n FROM change_log')).toBe(before);
+});
+
+it('offers items a new version added, but never ones the family deleted', async () => {
+  const id = await addPack('baby_essentials');
+  const size = live('checklist_item');
+  const rows = raw.prepare('SELECT id, sort FROM checklist_item ORDER BY sort').all() as { id: string; sort: number }[];
+  // As if the list was copied by an older version that ended two items earlier.
+  for (const r of rows.slice(-2)) raw.prepare('DELETE FROM checklist_item WHERE id = ?').run(r.id);
+  await softDeleteRow('checklist_item', rows[0].id);
+  await updateRow('checklist_item', rows[1].id, { text: 'Renamed', done: 1 });
+
+  await addPackAdditions({ id, template_ref: 'baby_essentials' });
+  expect(live('checklist_item')).toBe(size - 1);
+  expect(count("SELECT COUNT(*) AS n FROM checklist_item WHERE text = 'Renamed' AND done = 1")).toBe(1);
+  expect(buyingGuideFor(rows[1], 'baby_essentials')?.name).toBe('Sleepsuits');
+  expect(buyingGuideFor({ sort: Date.now() }, 'baby_essentials')).toBeNull();
 });
