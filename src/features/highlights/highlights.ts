@@ -1,4 +1,4 @@
-import { periodStats, weekNumber, weekRange, type PeriodStats, type StatRow } from '@/features/baby/stats';
+import { periodStats, weekNumber, weekRange, type DayStats, type PeriodStats, type StatRow } from '@/features/baby/stats';
 import { addAge, addDays, dayOf, daysBetween, formatDate, parseISODate } from '@/lib/dates';
 
 /**
@@ -38,7 +38,9 @@ export function gapNote(s: PeriodStats): string | null {
   return `Logged on ${s.daysLogged} of ${plural(s.days.length, 'day')}. The other days are only missing notes.`;
 }
 
-export type Metric = 'feeds' | 'nappies' | 'sleep';
+export type Metric = 'feeds' | 'nappies' | 'sleep' | 'play';
+/** Feeds and nappies are counted, sleep is in hours, play in minutes. */
+export const metricOf = (d: DayStats, metric: Metric) => (metric === 'sleep' ? d.sleepMs / 3_600_000 : metric === 'play' ? Math.round(d.playMs / 60_000) : d[metric]);
 export type WeekPoint = { week: number; /** Average per day that has entries of this kind; null without any. */ value: number | null; daysUsed: number };
 
 /**
@@ -53,7 +55,7 @@ export function weeklyTrend(logs: StatRow[], birthDate: string, today: string, m
     const { from, to } = weekRange(birthDate, week);
     const values = periodStats(logs, from, to, now)
       .days.filter((d) => d.day < today)
-      .map((d) => (metric === 'sleep' ? d.sleepMs / 3_600_000 : d[metric]))
+      .map((d) => metricOf(d, metric))
       .filter((v) => v > 0);
     points.push({ week, value: values.length ? values.reduce((a, b) => a + b, 0) / values.length : null, daysUsed: values.length });
   }

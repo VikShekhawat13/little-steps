@@ -234,6 +234,24 @@ export const migrations: string[] = [
   -- Read everything again: the version before this one skipped the new tables and columns.
   DELETE FROM sync_state WHERE key = 'pull_cursor';
   `,
+
+  // 5 — Baby tracking: timers for feeds and activities, and "details later".
+  `
+  -- 1 while a feed, pumping or activity timer runs. A sleep runs for as long as it has no end.
+  ALTER TABLE baby_log ADD COLUMN timer INTEGER;
+  -- When details were added or declined. Until then the entry may offer "Add details".
+  ALTER TABLE baby_log ADD COLUMN details_at TEXT;
+  UPDATE baby_log SET details_at = at;
+
+  -- Phone only: entries saved with one tap here, so only this phone asks about them, and only once.
+  CREATE TABLE detail_wait (
+    log_id TEXT PRIMARY KEY NOT NULL,
+    saved_at TEXT NOT NULL,
+    asked INTEGER NOT NULL DEFAULT 0
+  );
+
+  DELETE FROM sync_state WHERE key = 'pull_cursor';
+  `,
 ];
 
 export async function migrate(db: SQLiteDatabase): Promise<void> {

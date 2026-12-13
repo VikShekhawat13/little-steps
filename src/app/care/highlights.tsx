@@ -6,10 +6,10 @@ import { StyleSheet, View } from 'react-native';
 import { BarChart, Button, Card, ChipGroup, EmptyState, Heatmap, ListRow, Screen, Segmented, Text } from '@/components/ui';
 import { useFirsts } from '@/features/baby/firsts';
 import { formatMeasure, MEASURES, useGrowth } from '@/features/baby/growth';
-import { firstEmoji } from '@/features/baby/labels';
+import { firstEmoji, groupOf } from '@/features/baby/labels';
 import { useLogsBetween } from '@/features/baby/repo';
-import { isNight, periodStats, weekNumber, weekRange } from '@/features/baby/stats';
-import { gapNote, kindWords, lookAhead, monthNumber, monthRange, nappiesPerWeek, weeklyTrend, type Metric, type Range } from '@/features/highlights/highlights';
+import { activityTotals, isFeed, isNight, periodStats, weekNumber, weekRange } from '@/features/baby/stats';
+import { gapNote, kindWords, lookAhead, metricOf, monthNumber, monthRange, nappiesPerWeek, weeklyTrend, type Metric, type Range } from '@/features/highlights/highlights';
 import { useHousehold, type Child } from '@/features/household/repo';
 import { buildHeatmap } from '@/features/observations/stats';
 import { refreshReminders } from '@/features/reminders/reminders';
@@ -99,6 +99,7 @@ function Period({ baby, range, unit, isCurrent }: { baby: Child; range: Range; u
     return [`${m.label}: ${all.length > 1 ? `${formatMeasure(a, m.key)} → ${formatMeasure(b, m.key)}` : formatMeasure(b, m.key)}`];
   });
   const gap = gapNote(s);
+  const activities = activityTotals(logs, range.from, range.to);
 
   return (
     <>
@@ -119,6 +120,18 @@ function Period({ baby, range, unit, isCurrent }: { baby: Child; range: Range; u
           </Text>
         ) : null}
       </Card>
+
+      {activities.length ? (
+        <Card style={styles.card}>
+          <Text variant="heading">Time together</Text>
+          {activities.map((a) => (
+            <Text key={a.label}>
+              {a.emoji} <Text variant="bodyStrong">{a.label}</Text>: {a.times} {a.times === 1 ? 'time' : 'times'}
+              {a.ms ? `, ${formatDuration(a.ms)}` : ''}
+            </Text>
+          ))}
+        </Card>
+      ) : null}
 
       {moments.length ? (
         <Card tone="accent" style={styles.card}>
@@ -210,6 +223,7 @@ const METRICS: { value: Metric; label: string; emoji: string; unit: string }[] =
   { value: 'feeds', label: 'Feeds', emoji: '🍼', unit: 'feeds' },
   { value: 'nappies', label: 'Nappies', emoji: '💧', unit: 'nappies' },
   { value: 'sleep', label: 'Sleep', emoji: '😴', unit: 'hours' },
+  { value: 'play', label: 'Play', emoji: '🤸', unit: 'minutes' },
 ];
 const WEEKS = 6;
 const round = (v: number) => String(Math.round(v * 10) / 10);
@@ -222,13 +236,15 @@ function Trends({ baby }: { baby: Child }) {
   if (!logs) return null;
 
   const chosen = METRICS.find((m) => m.value === metric)!;
-  const kind = { feeds: 'feed', nappies: 'nappy', sleep: 'sleep' }[metric];
+  const shown = logs.filter((x) =>
+    metric === 'feeds' ? isFeed(x) : metric === 'play' ? x.kind === 'activity' && groupOf(x) === 'play' : x.kind === (metric === 'sleep' ? 'sleep' : 'nappy')
+  );
   const week = periodStats(logs, addDays(day, -6), day, now).days;
   const perWeek = weeklyTrend(logs, baby.birth_date, day, metric, now, WEEKS);
-  const times = buildHeatmap(logs.filter((x) => x.kind === kind).map((x) => x.at), day, 7, 3);
+  const times = buildHeatmap(shown.map((x) => x.at), day, 7, 3);
   const nappies = metric === 'nappies' ? nappiesPerWeek(logs, baby.birth_date, day, now) : null;
 
-  if (!logs.length) return <EmptyState icon="stats-chart-outline" title="Trends need a few notes" body="Log feeds, nappies or sleep on the Baby tab, and the picture builds up here." />;
+  if (!logs.length) return <EmptyState icon="stats-chart-outline" title="Trends need a few notes" body="Log feeds, nappies, sleep or play on the Baby tab, and the picture builds up here." />;
 
   return (
     <>
@@ -238,7 +254,7 @@ function Trends({ baby }: { baby: Child }) {
         <BarChart
           label={`${chosen.label} per day`}
           bars={week.map((d) => {
-            const v = metric === 'sleep' ? d.sleepMs / 3_600_000 : d[metric];
+            const v = metricOf(d, metric);
             return {
               key: d.day,
               name: d.day === day ? 'Today' : parseISODate(d.day).toLocaleDateString('en-IN', { weekday: 'short' }),
@@ -248,7 +264,7 @@ function Trends({ baby }: { baby: Child }) {
           })}
         />
         <Text variant="small" tone="muted">
-          {metric === 'sleep' ? 'Hours per day.' : 'Per day.'} Today isn’t over yet. A dash means nothing was logged.
+          {metric === 'sleep' ? 'Hours per day.' : metric === 'play' ? 'Minutes per day.' : 'Per day.'} Today isn’t over yet. A dash means nothing was logged.
         </Text>
       </Card>
 
@@ -266,9 +282,9 @@ function Trends({ baby }: { baby: Child }) {
 
       <Card style={styles.card}>
         <Text variant="heading">Day and night</Text>
-        <Heatmap data={times} unit={metric === 'sleep' ? 'sleeps started' : metric} />
+        <Heatmap data={times} unit={metric === 'sleep' ? 'sleeps started' : metric === 'play' ? 'playtimes' : metric} />
         <Text variant="small" tone="muted">
-          {metric === 'sleep' ? 'When sleeps started' : `When ${metric} were logged`} in the last 7 days. 12a is midnight, 9p is 9 pm. Darker means more.
+          {metric === 'sleep' ? 'When sleeps started' : `When ${metric === 'play' ? 'playtimes' : metric} were logged`} in the last 7 days. 12a is midnight, 9p is 9 pm. Darker means more.
         </Text>
       </Card>
       <Text variant="small" tone="muted" align="center">

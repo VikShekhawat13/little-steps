@@ -6,7 +6,7 @@ import { checklistPacks } from '@/content/checklists';
 import { schedulePacks } from '@/content/schedules';
 import { migrations } from '@/db/migrations';
 import { addQuestion, createAppointment, deleteAppointment, listAppointments } from '@/features/appointments/repo';
-import { logNow, toggleSleep } from '@/features/baby/repo';
+import { logNow, startTimer, stopTimer } from '@/features/baby/repo';
 import { addPack, addPackAdditions, buyingGuideFor, deleteList, listItemsDueBy } from '@/features/checklists/repo';
 import { getRunningContraction, toggleContraction } from '@/features/contractions/repo';
 import { addChild, getActivePregnancy, listChildren, removeChild } from '@/features/household/repo';
@@ -155,8 +155,9 @@ it('birth switches to baby mode, works for twins, and can be undone', async () =
 
 it('sleep starts and stops per baby', async () => {
   const id = await addChild({ nickname: 'Pip', birthDate: '2030-05-30' });
-  expect(await toggleSleep(id)).toBe('started');
-  expect(await toggleSleep(id)).toBe('ended');
+  const sleep = await startTimer(id, { kind: 'sleep', method: null });
+  expect(await startTimer(id, { kind: 'sleep', method: null })).toEqual({ id: sleep.id, started: false });
+  await stopTimer(sleep.id);
   expect(count('SELECT COUNT(*) AS n FROM baby_log WHERE ended_at IS NOT NULL')).toBe(1);
 });
 

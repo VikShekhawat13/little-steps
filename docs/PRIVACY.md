@@ -56,7 +56,9 @@ Every field the app stores. Nothing else is collected.
 | Appointments & questions | "Scan, 10:30, City Hospital" | **Health** (context) | Same | Calendar and reminders |
 | Checklists & items, with optional quantity and price | "Pack baby clothes", 2, ₹500 | Personal | Same | Checklists |
 | Vaccine/test schedule items | "Td — done 2026-11-02" | **Health** | Same | Tracking schedules |
-| Feed / nappy / sleep / medicine logs; nappy colour, texture and amount | "Left, 15 min", "Dirty, yellow, seedy" | **Health** (child) | Same | After-birth tracking |
+| Feed / pumping / nappy / sleep (nap or night) / medicine logs; nappy colour, texture and amount | "Left, 15 min", "Dirty, yellow, seedy" | **Health** (child) | Same | After-birth tracking |
+| Activities with start and end time: tummy time, crawling, story time, outdoors, bath, massage, nails, one the parent names | "Tummy time, 6 min" | Personal (child), **treated as health** | Same | Shared record between the parents |
+| Reminder choices (feed interval, medicine reminder, kind notes, quiet hours), and which entries were saved on this phone | "3 h", entry ids | Personal | **Phone only** | Plan local reminders |
 | Baby notes | "Temperature 36.8 °C", "Skin: dry patch" | **Health** (child) | Same | Memory aid for visits |
 | Growth: weight, length, head size as typed | 3.25 kg | **Health** (child) | Same | Own record. No percentiles |
 | Firsts | "First smile", date | Personal (child) | Same | Keepsake |
@@ -110,7 +112,7 @@ Off by default. A parent can turn them on during setup or in More, and off again
 | Data minimisation | Inventory above; nicknames only; 280-char notes with a hint to avoid medical detail; no attachments |
 | Accuracy | Everything is editable |
 | Storage limitation | Data kept until the user deletes it. Server change log compacted; soft-deleted rows purged after sync confirms; household deletion removes all server rows |
-| Reminders | Scheduled on the phone, no push server. Text on the lock screen stays generic: no visit type, place or vaccine name |
+| Reminders | Scheduled on the phone, no push server. Text on the lock screen stays generic: no visit type, place, vaccine name, baby's name or what was logged. Notes about details never use guilt, are off until a parent says yes, come at most twice a day, never in quiet hours, and stop by themselves after three without an answer |
 | Integrity & confidentiality (GDPR Art. 32; DPDPA s.8(5)) | SQLCipher DB, keys in Android Keystore, end-to-end encryption for sync, optional app lock, `allowBackup: false`, no third-party SDKs |
 | Privacy by design and default (GDPR Art. 25) | Offline by default; sync is opt-in; most protective settings are default |
 | Children (GDPR Art. 8; DPDPA s.9) | Parent is the user and consents for the child; no tracking, behavioural monitoring or targeted ads, ever. Usage statistics contain nothing about the child |
@@ -191,6 +193,7 @@ Full DPIA to be completed before any public release (GDPR Art. 35).
 | Date | Change |
 |---|---|
 | 2026-12-11 | Initial version: v1 personal-use design, no attachments, no task assignment, Supabase E2EE sync planned |
+| 2026-12-13 | 0.9.0: notice 2026-12-13 (asks for consent again). Timers, nap or night, play and care activities, reminders for feeds and medicine, kind notes to add details. All reminders are planned on the phone. Android exact-alarm permission is declared and only used if the parent turns it on |
 | 2026-12-12 | 0.8.0: notice 2026-12-12c (asks for consent again). An account (email only) is needed after 5 days; contractions, help numbers, export and deletion stay open without one. Weeks of use per account for 13 months, to count active accounts; not linked to the anonymous statistics. Account can be deleted on its own. **Open point:** requiring an account mainly to count people needs a legal basis that a lawyer should confirm before the app is offered to others (GDPR Art. 5(1)(c) and 6; DPDPA s.6) |
 | 2026-12-12 | 0.5.0–0.7.0: notice 2026-12-12b (asks for consent again). Nappy details, baby notes, growth, firsts, on-phone highlights, kicks added later. Optional anonymous usage statistics with separate consent; reverses the earlier "no analytics" decision. No lawyer or doctor has reviewed the app yet, so wording stays neutral and descriptive |
 | 2026-12-12 | 0.3.0: notice 2026-12-12 (asks for consent again). Visits, lists, vaccine/test schedules, contractions, baby logs and a phone-only mood journal. Bundled schedules are public information; using them sends nothing |

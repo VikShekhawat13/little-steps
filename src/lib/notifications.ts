@@ -63,13 +63,16 @@ export async function scheduleWeeklyNotes(dueDate: string): Promise<void> {
   }
 }
 
+/** `url` is the screen a tap opens. */
+export type LocalReminder = { at: Date; title: string; body: string; url?: string };
+
 /** Swaps all notifications of one kind for a new set. */
-export async function replaceReminders(kind: string, reminders: { at: Date; title: string; body: string }[]): Promise<void> {
+export async function replaceReminders(kind: string, reminders: LocalReminder[]): Promise<void> {
   if (Platform.OS === 'web') return;
   await cancelByKind(kind);
   for (const r of reminders) {
     await Notifications.scheduleNotificationAsync({
-      content: { title: r.title, body: r.body, data: { kind } },
+      content: { title: r.title, body: r.body, data: { kind, url: r.url ?? null } },
       trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: r.at, channelId: REMINDER_CHANNEL },
     });
   }
@@ -83,4 +86,15 @@ export async function cancelByKind(kind: string): Promise<void> {
       .filter((n) => (n.content.data as { kind?: string } | undefined)?.kind === kind)
       .map((n) => Notifications.cancelScheduledNotificationAsync(n.identifier))
   );
+}
+
+/** Android only: may reminders come at the exact minute? Without it they can arrive up to an hour late. */
+export async function exactTimesAllowed(): Promise<boolean> {
+  if (Platform.OS !== 'android') return true;
+  return (await Notifications.getExactAlarmPermissionsAsync()).granted;
+}
+/** Opens the phone's own settings page for it. */
+export async function requestExactTimes(): Promise<boolean> {
+  if (Platform.OS !== 'android') return true;
+  return (await Notifications.requestExactAlarmPermissionsAsync()).granted;
 }

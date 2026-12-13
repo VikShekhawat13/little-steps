@@ -8,7 +8,7 @@ import { describeGrowth, useGrowth } from '@/features/baby/growth';
 import { COLOR_OPTIONS, SIZE_OPTIONS, TEXTURE_OPTIONS } from '@/features/baby/labels';
 import { useBabyNotes } from '@/features/baby/notes';
 import { useLogsBetween } from '@/features/baby/repo';
-import { periodStats, tally } from '@/features/baby/stats';
+import { activityTotals, periodStats, tally } from '@/features/baby/stats';
 import { useHousehold, type Child } from '@/features/household/repo';
 import { addDays, dayOf, formatAge, formatDate, formatDuration, formatTime, parseISODate, relativeDay, today } from '@/lib/dates';
 import { useNow } from '@/lib/useNow';
@@ -45,6 +45,8 @@ function Summary({ baby }: { baby: Child }) {
   ].filter((s) => s.found.length);
   const medicines = tally(logs.filter((x) => x.kind === 'medicine' && dayOf(x.at) >= from).map((x) => [x.name, x.dose].filter(Boolean).join(', ')));
   const latest = growth[0];
+  const activities = activityTotals(logs, from, to);
+  const naps = stats.days.reduce((n, d) => n + d.naps, 0);
 
   return (
     <Screen noTopInset>
@@ -87,8 +89,14 @@ function Summary({ baby }: { baby: Child }) {
           </View>
         ))}
         <Text variant="small" tone="muted">
-          Logged on {stats.daysLogged} of {stats.days.length} {stats.days.length === 1 ? 'day' : 'days'}. A dash means nothing was written down. A nappy that was both counts as wet and as dirty.
+          Logged on {stats.daysLogged} of {stats.days.length} {stats.days.length === 1 ? 'day' : 'days'}. A dash means nothing was written down. A nappy that was both counts as wet and as dirty. Pumping and water are not counted as feeds.
         </Text>
+        {stats.longestSleep ? (
+          <Text>
+            Longest sleep: {formatDuration(stats.longestSleep.ms)}
+            {naps ? ` · ${naps} ${naps === 1 ? 'nap' : 'naps'} in all` : ''}
+          </Text>
+        ) : null}
       </Card>
 
       {stool.length ? (
@@ -114,6 +122,18 @@ function Summary({ baby }: { baby: Child }) {
                 {n.note ? ` · ${n.note}` : ''}
               </Text>
             </View>
+          ))}
+        </Card>
+      ) : null}
+
+      {activities.length ? (
+        <Card style={styles.card}>
+          <Text variant="heading">Play and care</Text>
+          {activities.map((a) => (
+            <Text key={a.label}>
+              {a.label}: {a.times} {a.times === 1 ? 'time' : 'times'}
+              {a.ms ? `, ${formatDuration(a.ms)}` : ''}
+            </Text>
           ))}
         </Card>
       ) : null}

@@ -249,6 +249,31 @@ Do [ACCOUNTS-SETUP.md](ACCOUNTS-SETUP.md) first. To skip the wait, set the phone
 | W12 | Must | Try it first | Fresh install → agree → Try it for 5 days first | Setup continues without an email; More says 5 more days |
 | W10 | Should | Numbers | `select * from reports.overview` | Registered and active go up after W2; down after W9 |
 
+## X. Baby tracking, timers and kind notes
+
+Install the same version on both phones first. 0.8.0 does not know activities.
+
+| ID | Priority | Scenario | Steps | Expected |
+|---|---|---|---|---|
+| X1 | Must | Feed timer | Eat → Left, wait, Stop left | Saved with its length; "Last: Left breast" is shown |
+| X2 | Must | Switch sides | Left running → Right | Left ends, Right runs |
+| X3 | Must | Side by side | Tummy time running → Bottle | Bottle saved, tummy time still runs |
+| X4 | Must | Closed app | Start sleep, close the app, reopen later | Timer shows the full time |
+| X5 | Must | Other phone stops it | Phone A starts sleep, sync, phone B taps Woke up | Ended on both |
+| X6 | Must | Undo | Tap Wet → Undo | Gone from today, counts and strip |
+| X7 | Must | Forgotten timer | Leave Left running for over 1.5 hours → Stop | Asks if that is right; "Change the time" opens the entry |
+| X8 | Must | Nap or night | Sleep at 2 pm and at 9 pm | "Nap" and "Night sleep"; can be changed in the entry |
+| X9 | Must | Details later | Tap Dirty → Add details / That's all | Form opens / the offer goes away for good |
+| X10 | Must | Kind note | Say yes to notes, log a bottle, wait 45 min | One note without baby's name or what was logged; a tap opens that entry |
+| X11 | Must | Details added early | As X10, but add details before | No note |
+| X12 | Must | Night | Log at 2 am | No note at night; "Good morning" when quiet time ends |
+| X13 | Must | Feed reminder | Baby reminders → 2 h, log a feed | Comes 2 h after the feed began; a new feed moves it |
+| X14 | Must | Medicine reminder | Log a medicine with 4 h | Comes after 4 h, not if the same medicine is logged again |
+| X15 | Should | Notes left alone | Ignore three notes | They stop; the switch says "Taking a break" |
+| X16 | Should | Own activity | Play → Name your own → Singing | Singing has its own button |
+| X17 | Should | Exact times | Baby reminders → Come at the exact minute | Phone settings open; the row is gone after allowing |
+| X18 | Should | Day strip | Log a few things | Colours appear at the right time; a sleep over midnight starts at the left edge |
+
 ## Automated checks (run by the developer on every change)
 
 `npm run typecheck`, `npm run lint` and `npm test` cover:
@@ -261,6 +286,8 @@ Do [ACCOUNTS-SETUP.md](ACCOUNTS-SETUP.md) first. To skip the wait, set the phone
 - ready-made lists and schedules: unique entries, valid dates, sources present (`src/content`)
 - contraction, baby-log and shopping totals, and the reminder plan (`src/features/*/__tests__`)
 - new-parent flows, growth, corrections and kicks added later, against a real database (`src/db/__tests__/parent.test.ts`)
+- baby timers, details later, and feed and medicine reminders, against a real database (`src/db/__tests__/tracking.test.ts`)
+- kind notes: at most two a day, never in quiet hours, and wording that never says forgot or missing (`src/features/reminders`)
 - highlights never judge, gaps stay gaps, look-ahead dates (`src/features/highlights`)
 - usage statistics: nothing without consent, only listed events, offline queue, opt-out (`src/features/analytics`)
 - pregnancy week maths, ID generation and the sync clock (from 0.1)

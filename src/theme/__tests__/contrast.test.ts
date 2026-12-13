@@ -1,4 +1,4 @@
-import { palettes, type ColorScheme, type Look } from '../tokens';
+import { groupColors, palettes, type ColorScheme, type Look } from '../tokens';
 
 const luminance = (hex: string) => {
   const [r, g, b] = [1, 3, 5]
@@ -40,5 +40,15 @@ describe.each<[Look, ColorScheme]>([
   ];
   it.each(pairs)('%s', (_name, fg, bg) => {
     expect(ratio(fg, bg)).toBeGreaterThanOrEqual(4.5);
+  });
+});
+
+describe.each<[Look, ColorScheme]>((['classic', 'jungle', 'crayon'] as const).flatMap((l): [Look, ColorScheme][] => [[l, 'light'], [l, 'dark']]))('baby groups on %s %s', (look, scheme) => {
+  const c = palettes[look][scheme];
+  it.each(Object.entries(groupColors[scheme]))('%s', (_group, g) => {
+    expect(ratio(c.text, g.soft)).toBeGreaterThanOrEqual(4.5);
+    // Shapes need 3:1 against what is around them.
+    expect(ratio(g.strong, c.surfaceAlt)).toBeGreaterThanOrEqual(3);
+    expect(ratio(g.strong, c.surface)).toBeGreaterThanOrEqual(3);
   });
 });

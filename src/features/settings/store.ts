@@ -16,6 +16,19 @@ export type SettingsValues = {
   remindersEnabled: boolean;
   /** A note when a week with baby is complete. Only sent while reminders are on. */
   weeklyHighlights: boolean;
+  /** Baby reminders on this phone. Minutes after the start of the last feed; null is off. */
+  feedReminderMin: number | null;
+  /** Medicine entries with a reminder: entry id and hours. */
+  medicineReminders: Record<string, number>;
+  /** Kind notes to add details later. Null until the parent was asked. See src/features/reminders/details.ts. */
+  detailNotes: boolean | null;
+  detailDelayMin: number;
+  quietFrom: number;
+  quietTo: number;
+  /** What was planned last, which notes came, and how many in a row were left alone. */
+  detailPlan: { at: string; ids: string[] } | null;
+  detailSent: string[];
+  detailIgnored: number;
   seenTips: string[];
   /** Optional anonymous usage statistics, and the random id they carry. See src/features/analytics. */
   usageStats: boolean;
@@ -35,6 +48,15 @@ const defaults: SettingsValues = {
   lockAfterSec: 30,
   remindersEnabled: false,
   weeklyHighlights: false,
+  feedReminderMin: null,
+  medicineReminders: {},
+  detailNotes: null,
+  detailDelayMin: 45,
+  quietFrom: 21,
+  quietTo: 8,
+  detailPlan: null,
+  detailSent: [],
+  detailIgnored: 0,
   seenTips: [],
   usageStats: false,
   usageId: null,

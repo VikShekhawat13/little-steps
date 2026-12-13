@@ -6,15 +6,18 @@ import { listScheduleItems } from '@/features/schedules/repo';
 import { useSettings } from '@/features/settings/store';
 import { cancelByKind, replaceReminders, scheduleWeeklyNotes } from '@/lib/notifications';
 import { createSerialQueue } from '@/lib/serial';
+import { refreshBabyReminders } from './babyReminders';
 import { planReminders } from './plan';
 
 const serial = createSerialQueue();
-const WATCHED = ['appointment', 'schedule_item', 'pregnancy', 'child'];
+const WATCHED = ['appointment', 'schedule_item', 'pregnancy', 'child', 'baby_log'];
 let weeklyFor: string | null = null;
 
 /** Sets this phone's notifications to match the data, or clears them when reminders are off. */
 export function refreshReminders(): Promise<void> {
   return serial(async () => {
+    // Baby reminders have their own switches (Baby reminders screen).
+    await refreshBabyReminders();
     if (!useSettings.getState().remindersEnabled) {
       weeklyFor = null;
       await cancelByKind('pregnancy-week');

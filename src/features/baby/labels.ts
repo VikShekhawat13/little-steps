@@ -7,8 +7,10 @@ export const ago = (at: string, now: number) => {
   return ms < 60_000 ? 'just now' : `${formatDuration(Math.floor(ms / 60_000) * 60_000)} ago`;
 };
 
-export type LogKind = 'feed' | 'nappy' | 'sleep' | 'medicine';
-export type FeedMethod = 'breast_left' | 'breast_right' | 'bottle' | 'pump' | 'solids';
+export type LogKind = 'feed' | 'nappy' | 'sleep' | 'medicine' | 'activity';
+export type FeedMethod = 'breast_left' | 'breast_right' | 'bottle' | 'pump' | 'solids' | 'water';
+export type SleepMethod = 'nap' | 'night';
+export type ActivityMethod = 'tummy' | 'story' | 'outdoors' | 'crawl' | 'own' | 'bath' | 'massage' | 'nails';
 export type NappyMethod = 'wet' | 'dirty' | 'both';
 
 export const FEED_OPTIONS: readonly ChipOption<FeedMethod>[] = [
@@ -17,6 +19,11 @@ export const FEED_OPTIONS: readonly ChipOption<FeedMethod>[] = [
   { value: 'bottle', label: 'Bottle' },
   { value: 'pump', label: 'Pumped' },
   { value: 'solids', label: 'Solids' },
+  { value: 'water', label: 'Water' },
+];
+export const SLEEP_OPTIONS: readonly ChipOption<SleepMethod>[] = [
+  { value: 'nap', label: 'Nap' },
+  { value: 'night', label: 'Night sleep' },
 ];
 export const NAPPY_OPTIONS: readonly ChipOption<NappyMethod>[] = [
   { value: 'wet', label: 'Wet' },
@@ -29,6 +36,7 @@ export const KIND: Record<LogKind, { label: string; emoji: string; title: string
   nappy: { label: 'Nappy', emoji: '💧', title: 'Nappies' },
   sleep: { label: 'Sleep', emoji: '😴', title: 'Sleep' },
   medicine: { label: 'Medicine', emoji: '💊', title: 'Medicine' },
+  activity: { label: 'Activity', emoji: '🤸', title: 'Play & care' },
 };
 
 const FEED_LABEL: Record<FeedMethod, string> = {
@@ -37,10 +45,41 @@ const FEED_LABEL: Record<FeedMethod, string> = {
   bottle: 'Bottle',
   pump: 'Pumped milk',
   solids: 'Solids',
+  water: 'Water',
 };
 
+/** Things you do together. Play ones run a timer; care ones are saved with one tap. */
+export const ACTIVITY: Record<ActivityMethod, { label: string; emoji: string; group: 'play' | 'care' }> = {
+  tummy: { label: 'Tummy time', emoji: '🐢', group: 'play' },
+  story: { label: 'Story time', emoji: '📖', group: 'play' },
+  outdoors: { label: 'Outdoors', emoji: '🌳', group: 'play' },
+  crawl: { label: 'Crawling', emoji: '🐾', group: 'play' },
+  own: { label: 'Your own', emoji: '✨', group: 'play' },
+  bath: { label: 'Bath', emoji: '🛁', group: 'care' },
+  massage: { label: 'Massage', emoji: '🤲', group: 'care' },
+  nails: { label: 'Nails', emoji: '✂️', group: 'care' },
+};
+export const ACTIVITY_OPTIONS = (Object.keys(ACTIVITY) as ActivityMethod[]).map((value) => ({ value, label: ACTIVITY[value].label, emoji: ACTIVITY[value].emoji }));
+
+/** The five groups on the Baby tab and the day strip. */
+export type Group = 'eat' | 'sleep' | 'care' | 'play' | 'health';
+export const GROUPS: readonly { value: Group; label: string; emoji: string }[] = [
+  { value: 'eat', label: 'Eat', emoji: '🍼' },
+  { value: 'sleep', label: 'Sleep', emoji: '😴' },
+  { value: 'care', label: 'Care', emoji: '💧' },
+  { value: 'play', label: 'Play', emoji: '🤸' },
+  { value: 'health', label: 'Health', emoji: '🌡️' },
+];
+export function groupOf(x: { kind: LogKind; method: string | null }): Group {
+  if (x.kind === 'feed') return 'eat';
+  if (x.kind === 'sleep') return 'sleep';
+  if (x.kind === 'nappy') return 'care';
+  if (x.kind === 'medicine') return 'health';
+  return ACTIVITY[x.method as ActivityMethod]?.group ?? 'play';
+}
+
 export const methodLabel = (m: string | null) =>
-  m ? (FEED_LABEL[m as FeedMethod] ?? NAPPY_OPTIONS.find((o) => o.value === m)?.label ?? null) : null;
+  m ? (FEED_LABEL[m as FeedMethod] ?? [...NAPPY_OPTIONS, ...SLEEP_OPTIONS].find((o) => o.value === m)?.label ?? ACTIVITY[m as ActivityMethod]?.label ?? null) : null;
 
 /** What parents see, in plain words. Recorded as it is; the app never comments on a choice. */
 export type StoolColor = 'yellow' | 'green' | 'brown' | 'black' | 'red' | 'pale';

@@ -239,6 +239,24 @@ const crayon: Record<ColorScheme, Palette> = {
   },
 };
 
+/** The five groups on the Baby tab: soft behind text, strong for the day strip and outlines. The same in every look. */
+export const groupColors: Record<ColorScheme, Record<'eat' | 'sleep' | 'care' | 'play' | 'health', { soft: string; strong: string }>> = {
+  light: {
+    eat: { soft: '#FBE1EA', strong: '#D4537E' },
+    sleep: { soft: '#E9E7FB', strong: '#7F77DD' },
+    care: { soft: '#F8E9D2', strong: '#BA7517' },
+    play: { soft: '#D8F1E8', strong: '#188A65' },
+    health: { soft: '#DEEDFB', strong: '#378ADD' },
+  },
+  dark: {
+    eat: { soft: '#4A2633', strong: '#F08AAC' },
+    sleep: { soft: '#2F2950', strong: '#A9A2FF' },
+    care: { soft: '#43321A', strong: '#E5A94C' },
+    play: { soft: '#1D3B35', strong: '#4CCBAA' },
+    health: { soft: '#1E3448', strong: '#78B6F5' },
+  },
+};
+
 export const palettes: Record<Look, Record<ColorScheme, Palette>> = { classic, jungle, crayon };
 
 /** How chunky things are in each look. */

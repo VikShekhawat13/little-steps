@@ -189,8 +189,11 @@ entry. Both phones adding the same list therefore end up with one copy. Known li
 
 **After birth (M1b)**
 - `baby_log(id, child_id, kind, at, ended_at?, method?, amount_ml?, name?, dose?,
-  stool_color?, stool_texture?, stool_size?, note≤280)` — one table for feeds, nappies, sleep and medicine.
-  A sleep with no `ended_at` is still running.
+  stool_color?, stool_texture?, stool_size?, timer?, details_at?, note≤280)` — one table for feeds, nappies, sleep,
+  medicine and activities. A sleep with no `ended_at` is still running; anything else runs while `timer = 1`.
+  `details_at` is when details were added or declined. Queries skip kinds they don't know, so a newer app on the
+  other phone can't break this one (0.8.0 and older don't skip them: update both phones).
+- `detail_wait(log_id, saved_at, asked)` — phone only: entries saved with one tap here, each asked about once
 - `baby_note(id, child_id, kind, at, value?, unit?, minutes?, note≤280)`
 - `growth(id, child_id, measured_on, weight_g?, length_mm?, head_mm?, note≤280)` — no percentiles
 - `milestone(id, child_id, title, template_ref?, happened_on, note≤280)`
@@ -230,7 +233,7 @@ After birth the Kicks tab becomes the Baby tab.
 
 Reminders (visits, vaccines, weekly) are planned again from the data after every change and every
 sync, so each phone reminds about what is currently true. Text is generic on purpose. Android may
-deliver them a few minutes late, because the app does not ask for the exact-alarm permission.
+deliver them late, up to an hour, unless the parent allows exact times on the Baby reminders screen.
 
 ### 6.2 Kick counter
 - **Session screen:** large tap target; each tap = one `movement_event` with exact time + haptic tick.
@@ -285,7 +288,23 @@ Worked out on the phone by pure functions in `src/features/highlights` and `src/
 - Kicks remembered afterwards are stored as a number (`kick_session.added_count`), not as made-up taps. For counts and the
   time-of-day grid they are spread evenly over the session; they are never listed with a time or used for "time to reach 10".
 
-### 6.11 Settings
+### 6.11 Baby tracking (0.9.0)
+- The Baby tab shows what runs **now**, the **day strip**, **five groups** (Eat, Sleep, Care, Play, Health) and **today's list**.
+- Different timers may run side by side (tummy time never blocks a feed). Only one sleep, and one breast at a time: starting
+  the other side ends the first. Either phone can stop a timer. A very long one is asked about before saving.
+- A sleep is a nap when it began between 6 am and 7 pm, unless the parent chooses. Pumping and water are not counted as feeds.
+- Every tap can be undone. "Longest tummy time so far" celebrates; there are no points, streaks, targets or missed days.
+
+### 6.12 Details later, with kind notes (0.9.0)
+Rules, in `src/features/reminders/details.ts`:
+- An entry is complete with one tap. Details are an offer; "That's all" closes it for good.
+- Only the phone that saved the entry asks, once per entry, and one note covers several entries. At most two a day, none in
+  quiet hours (night entries wait until morning), cancelled when details arrive. Three in a row without an answer: they stop.
+- Off until the parent says yes, asked after the first entry. Never the words forgot, missing, incomplete or overdue.
+- Feed and medicine reminders are set by the parent and also come at night. A medicine reminder is dropped when the same
+  medicine is logged again on either phone (after sync).
+
+### 6.13 Settings
 Optional app lock, theme, export all data (JSON), delete everything, privacy notice, consent
 record, content sources, app version.
 

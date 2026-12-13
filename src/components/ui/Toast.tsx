@@ -1,6 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useEffect, useState } from 'react';
-import { Animated, StyleSheet } from 'react-native';
+import { Animated, Pressable, StyleSheet } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { create } from 'zustand';
 
@@ -8,19 +8,21 @@ import { radius, space } from '@/theme/tokens';
 import { useTheme } from '@/theme/useTheme';
 import { Text } from './Text';
 
-type ToastState = { message: string | null; icon: keyof typeof Ionicons.glyphMap; key: number };
+type Action = { label: string; run: () => void };
+type ToastState = { message: string | null; icon: keyof typeof Ionicons.glyphMap; action: Action | null; key: number };
 
-const useToastStore = create<ToastState>(() => ({ message: null, icon: 'sparkles', key: 0 }));
+const useToastStore = create<ToastState>(() => ({ message: null, icon: 'sparkles', action: null, key: 0 }));
 
-export function showToast(message: string, icon: keyof typeof Ionicons.glyphMap = 'sparkles') {
-  useToastStore.setState((s) => ({ message, icon, key: s.key + 1 }));
+/** With an action (Undo) it stays a little longer. */
+export function showToast(message: string, icon: keyof typeof Ionicons.glyphMap = 'sparkles', action: Action | null = null) {
+  useToastStore.setState((s) => ({ message, icon, action, key: s.key + 1 }));
 }
 
 /** Mounted once at the root. Short, friendly confirmations. */
 export function ToastHost() {
   const { c } = useTheme();
   const insets = useSafeAreaInsets();
-  const { message, icon, key } = useToastStore();
+  const { message, icon, action, key } = useToastStore();
   const [anim] = useState(() => new Animated.Value(0));
 
   useEffect(() => {
@@ -28,17 +30,17 @@ export function ToastHost() {
     anim.setValue(0);
     Animated.sequence([
       Animated.spring(anim, { toValue: 1, useNativeDriver: true }),
-      Animated.delay(2200),
+      Animated.delay(action ? 5000 : 2200),
       Animated.timing(anim, { toValue: 0, duration: 200, useNativeDriver: true }),
     ]).start(({ finished }) => {
       if (finished) useToastStore.setState({ message: null });
     });
-  }, [key, message, anim]);
+  }, [key, message, action, anim]);
 
   if (!message) return null;
   return (
     <Animated.View
-      pointerEvents="none"
+      pointerEvents={action ? 'box-none' : 'none'}
       accessibilityLiveRegion="polite"
       style={[
         styles.toast,
@@ -54,11 +56,28 @@ export function ToastHost() {
       <Text variant="bodyStrong" style={{ color: c.bg, flexShrink: 1 }}>
         {message}
       </Text>
+      {action ? (
+        <Pressable
+          accessibilityRole="button"
+          hitSlop={12}
+          onPress={() => {
+            useToastStore.setState({ message: null });
+            action.run();
+          }}
+          style={styles.action}
+        >
+          <Text variant="bodyStrong" style={[styles.underline, { color: c.bg }]}>
+            {action.label}
+          </Text>
+        </Pressable>
+      ) : null}
     </Animated.View>
   );
 }
 
 const styles = StyleSheet.create({
+  action: { marginLeft: space.sm },
+  underline: { textDecorationLine: 'underline' },
   toast: {
     position: 'absolute',
     alignSelf: 'center',

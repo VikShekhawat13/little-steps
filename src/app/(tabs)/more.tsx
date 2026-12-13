@@ -171,6 +171,9 @@ export default function More() {
           subtitle="Visits, vaccines and weekly notes"
           toggle={{ value: settings.remindersEnabled, onChange: (v) => void toggleReminders(v) }}
         />
+        {data?.children.length ? (
+          <ListRow icon="heart" title="Baby reminders" subtitle="Feeds, and kind notes to add details" onPress={() => router.push('/care/baby-reminders')} />
+        ) : null}
       </Section>
 
       <Section title="Help">

@@ -5,14 +5,15 @@ import { StyleSheet, View } from 'react-native';
 import { CoachTarget, useTour } from '@/components/coachmarks/Coachmarks';
 import { CrayonScene } from '@/components/looks/CrayonScene';
 import { JungleScene } from '@/components/looks/JungleScene';
-import { Button, Card, ChipGroup, Hero, Screen, showToast, Text } from '@/components/ui';
+import { Button, Card, ChipGroup, Hero, Screen, Text } from '@/components/ui';
 import { TrialCard } from '@/features/account/TrialCard';
+import { tapStop, tapTimer } from '@/features/baby/actions';
 import { ago, methodLabel } from '@/features/baby/labels';
-import { toggleSleep, useBabyDay } from '@/features/baby/repo';
+import { useBabyDay } from '@/features/baby/repo';
+import { sleepType } from '@/features/baby/stats';
 import { WeekCard } from '@/features/highlights/WeekCard';
 import type { Child } from '@/features/household/repo';
 import { formatAge, formatTime, greeting } from '@/lib/dates';
-import { haptic } from '@/lib/haptics';
 import { useNow } from '@/lib/useNow';
 import { space } from '@/theme/tokens';
 import { useTheme } from '@/theme/useTheme';
@@ -49,18 +50,14 @@ export function BabyToday({ babies, nickname }: { babies: Child[]; nickname: str
   ]);
 
   const log = (kind: 'feed' | 'nappy') => router.push({ pathname: '/care/baby-log', params: { kind, child: baby.id } });
-  const sleep = async () => {
-    void haptic.strong();
-    const r = await toggleSleep(baby.id);
-    showToast(r === 'started' ? 'Sweet dreams' : 'Good morning, little one', r === 'started' ? 'moon' : 'sunny');
-  };
+  const sleep = () => void (sleeping ? tapStop(sleeping) : tapTimer(baby.id, { kind: 'sleep', method: null }));
 
   const last = [
     { label: 'Feed', value: data?.lastFeed ? ago(data.lastFeed.at, now) : '–', sub: data?.lastFeed ? methodLabel(data.lastFeed.method) : null },
     { label: 'Nappy', value: data?.lastNappy ? ago(data.lastNappy.at, now) : '–', sub: data?.lastNappy ? methodLabel(data.lastNappy.method) : null },
     sleeping
       ? { label: 'Asleep', value: ago(sleeping.at, now).replace(' ago', ''), sub: `since ${formatTime(sleeping.at)}` }
-      : { label: 'Woke up', value: data?.lastSleep?.ended_at ? ago(data.lastSleep.ended_at, now) : '–', sub: null },
+      : { label: 'Woke up', value: data?.lastSleep?.ended_at ? ago(data.lastSleep.ended_at, now) : '–', sub: data?.lastSleep ? methodLabel(sleepType(data.lastSleep)) : null },
   ];
 
   return (
@@ -109,7 +106,7 @@ export function BabyToday({ babies, nickname }: { babies: Child[]; nickname: str
         actions={[
           { icon: 'nutrition', label: 'Feed', status: 'ADD ONE', run: () => log('feed') },
           { icon: 'water', label: 'Nappy', status: 'ADD ONE', run: () => log('nappy') },
-          { icon: sleeping ? 'sunny' : 'moon', label: sleeping ? 'Baby woke up' : 'Sleep', status: sleeping ? 'TAP TO STOP' : 'TAP TO START', run: () => void sleep() },
+          { icon: sleeping ? 'sunny' : 'moon', label: sleeping ? 'Baby woke up' : 'Sleep', status: sleeping ? 'TAP TO STOP' : 'TAP TO START', run: sleep },
           { icon: 'create', label: 'Baby note', status: 'ANYTHING YOU NOTICED', run: () => router.push({ pathname: '/care/baby-note', params: { child: baby.id } }) },
         ]}
       />

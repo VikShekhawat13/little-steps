@@ -3,11 +3,11 @@
  * Bump NOTICE_VERSION whenever the meaning changes; users are asked to agree again.
  * Keep in step with docs/PRIVACY.md.
  */
-export const NOTICE_VERSION = '2026-12-12c';
+export const NOTICE_VERSION = '2026-12-13';
 
 /** What changed in this version, for people who agreed to an earlier one. */
 export const noticeChanges =
-  'New in this version: after the first 5 days the app asks you to create a free account with your email address. We keep the address, the day you signed up, and in which weeks and with which version you used the app. What you write is not part of the account. You can also record nappy colour and texture, your baby’s weight, length and head size, notes such as temperature or crying, and firsts. The app makes weekly highlights from your entries, on your phone. You can also choose to share anonymous usage statistics; they stay off unless you turn them on.';
+  'New in this version: you can record how long feeds, pumping and sleep take, whether a sleep was a nap or the night, and things you do together, such as tummy time, crawling, story time, a bath or an activity you name yourself. Reminders for feeds and medicine, and kind notes to add details, are planned on your phone only, and never show what they are about on the lock screen. \n\nAlso new if you skipped a version: after the first 5 days the app asks you to create a free account with your email address. We keep the address, the day you signed up, and in which weeks and with which version you used the app. What you write is not part of the account. You can also record nappy colour and texture, your baby’s weight, length and head size, notes such as temperature or crying, and firsts. The app makes weekly highlights from your entries, on your phone. You can also choose to share anonymous usage statistics; they stay off unless you turn them on.';
 
 export const noticeSummary: { icon: 'phone-portrait' | 'mail' | 'lock-closed' | 'eye-off' | 'trash' | 'download'; title: string; body: string }[] = [
   {
@@ -46,7 +46,7 @@ export const noticeFull = [
   {
     heading: 'What Little Steps stores',
     body:
-      'Only what you type in: a family nickname, your due date, kick counts and contractions, visits and the questions you want to ask, vaccine and test dates, checklists, and short notes. After the birth: your baby’s nickname and birth date, feeds, nappies (with colour and texture if you like), sleep and medicines, weight, length and head size, notes such as temperature, crying or skin, firsts, and your own mood journal. ' +
+      'Only what you type in: a family nickname, your due date, kick counts and contractions, visits and the questions you want to ask, vaccine and test dates, checklists, and short notes. After the birth: your baby’s nickname and birth date, feeds and pumping, nappies (with colour and texture if you like), naps and night sleep, medicines, activities such as tummy time, crawling, story time, outdoors, bath, massage, nails or one you name yourself, with start and end times, weight, length and head size, notes such as temperature, crying or skin, firsts, and your own mood journal. ' +
       'Some of this is health information about you and your baby. We never ask for your real name, phone number, location, photos, reports or test results, and there is nowhere to add them. The only contact detail is the email address of your account.',
   },
   {
@@ -59,7 +59,7 @@ export const noticeFull = [
   },
   {
     heading: 'Why',
-    body: 'Only to show it back to you, remind you of things you set, and (if you turn it on) keep your partner’s phone in sync. Weekly and monthly highlights are worked out on your phone, from your own entries. What you write is never used for advertising, profiling or statistics.',
+    body: 'Only to show it back to you, remind you of things you set (reminders are planned on your phone, without a server), and (if you turn it on) keep your partner’s phone in sync. Weekly and monthly highlights are worked out on your phone, from your own entries. What you write is never used for advertising, profiling or statistics.',
   },
   {
     heading: 'Where it is kept',
