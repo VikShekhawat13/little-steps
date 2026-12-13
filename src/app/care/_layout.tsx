@@ -38,6 +38,11 @@ export default function CareLayout() {
       <Stack.Screen name="doctor" options={{ title: 'For the doctor' }} />
       <Stack.Screen name="highlights" options={{ title: 'Your time together' }} />
       <Stack.Screen name="journal" options={{ title: 'Mood journal' }} />
+      <Stack.Screen name="names" options={{ title: 'Names together' }} />
+      <Stack.Screen name="name" options={{ title: 'Name' }} />
+      <Stack.Screen name="letters" options={{ title: 'Letters to baby' }} />
+      <Stack.Screen name="ready" options={{ title: 'Ready for the day' }} />
+      <Stack.Screen name="contact" options={{ title: 'Who to call' }} />
       <Stack.Screen name="help" options={{ title: 'Help numbers' }} />
     </Stack>
   );

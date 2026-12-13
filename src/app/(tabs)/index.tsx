@@ -8,23 +8,19 @@ import { JungleScene } from '@/components/looks/JungleScene';
 import { Trail } from '@/components/looks/Trail';
 import { Button, Card, Hero, ProgressRing, Screen, Text } from '@/components/ui';
 import { TrialCard } from '@/features/account/TrialCard';
-import { addPack } from '@/features/checklists/repo';
 import { pregnancyProgress } from '@/features/household/pregnancy';
 import { stageOf, useHousehold, type Pregnancy } from '@/features/household/repo';
 import { openKickSession } from '@/features/kicks/actions';
 import { useKicksToday } from '@/features/kicks/repo';
+import { useSettings } from '@/features/settings/store';
 import { Agenda } from '@/features/today/Agenda';
 import { BabyToday } from '@/features/today/BabyToday';
+import { LettersCard, NamesCard, openHospitalBag, ReadyCard, RoleCard, WeekIdea } from '@/features/today/expecting';
 import { JournalCard, PrivacyCard, QuickActions, type Action } from '@/features/today/parts';
 import { QuietToday } from '@/features/today/QuietToday';
 import { formatDate, greeting, today } from '@/lib/dates';
 import { space } from '@/theme/tokens';
 import { useTheme } from '@/theme/useTheme';
-
-async function openHospitalBag() {
-  // Adding a list that is already there changes nothing, so this also just opens it.
-  router.push({ pathname: '/care/list', params: { id: await addPack('hospital_bag') } });
-}
 
 /** What Today shows depends on where the family is: expecting, with a baby, or taking a break. */
 export default function Today() {
@@ -42,17 +38,28 @@ function PregnancyToday({ pregnancy, nickname }: { pregnancy: Pregnancy; nicknam
   const playful = look !== 'classic';
   const kicks = useKicksToday().data;
 
-  const quickActions: Action[] = [
-    {
+  const role = useSettings((s) => s.role);
+
+  const action = {
+    kicks: {
       icon: 'footsteps',
       label: 'Count kicks',
       status: kicks?.active ? 'RUNNING · RESUME' : 'TAP TO START',
       run: () => void openKickSession(),
     },
-    { icon: 'timer', label: 'Time contractions', status: 'OPEN TIMER', run: () => router.push('/care/contractions') },
-    { icon: 'medkit', label: 'Add a visit', status: 'WITH REMINDER', run: () => router.push('/care/visit-edit') },
-    { icon: 'bag-handle', label: 'Hospital bag', status: 'OPEN LIST', run: () => void openHospitalBag() },
-  ];
+    contractions: { icon: 'timer', label: 'Time contractions', status: 'OPEN TIMER', run: () => router.push('/care/contractions') },
+    visit: { icon: 'medkit', label: 'Add a visit', status: 'WITH REMINDER', run: () => router.push('/care/visit-edit') },
+    bag: { icon: 'bag-handle', label: 'Hospital bag', status: 'OPEN LIST', run: () => void openHospitalBag() },
+    journal: { icon: 'heart-circle', label: 'My journal', status: 'JUST FOR YOU', run: () => router.push('/care/journal') },
+    ready: { icon: 'rocket', label: 'Ready for the day', status: 'ALL IN ONE PLACE', run: () => router.push('/care/ready') },
+  } satisfies Record<string, Action>;
+  // The role only decides what comes first. Everything stays within reach for both parents.
+  const quickActions: Action[] =
+    role === 'dad'
+      ? [action.ready, action.visit, action.bag, action.contractions]
+      : role === 'mom'
+        ? [action.kicks, action.contractions, action.visit, action.journal]
+        : [action.kicks, action.contractions, action.visit, action.bag];
 
   useTour(
     'today',
@@ -69,7 +76,7 @@ function PregnancyToday({ pregnancy, nickname }: { pregnancy: Pregnancy; nicknam
         target: 'today.actions',
         icon: 'flash',
         title: 'Shortcuts for busy moments',
-        body: 'Count kicks, time contractions, add a visit or open the hospital bag list, all with one tap.',
+        body: 'The things you need most, one tap away. Tell the app who you are in More, and it puts yours first.',
       },
       {
         target: 'today.privacy',
@@ -151,7 +158,9 @@ function PregnancyToday({ pregnancy, nickname }: { pregnancy: Pregnancy; nicknam
       ) : null}
 
       <TrialCard />
+      <RoleCard />
       <QuickActions actions={quickActions} />
+      <WeekIdea week={p.weeks} />
 
       {p.weeks >= 34 ? (
         <Card tone="primary" style={styles.row} onPress={() => router.push('/care/baby')} accessibilityLabel="Baby is here. Switch to baby mode">
@@ -165,7 +174,10 @@ function PregnancyToday({ pregnancy, nickname }: { pregnancy: Pregnancy; nicknam
       ) : null}
 
       <Agenda hasBaby={false} />
-      <JournalCard />
+      {role === 'dad' ? null : <ReadyCard />}
+      <NamesCard />
+      <LettersCard />
+      {role === 'mom' ? null : <JournalCard />}
       <PrivacyCard />
     </Screen>
   );

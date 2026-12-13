@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 
 import { getDatabase } from '@/db/client';
+import type { Role } from '@/features/people/roles';
 import type { Look } from '@/theme/tokens';
 
 export type ThemePref = 'system' | 'light' | 'dark';
@@ -30,6 +31,13 @@ export type SettingsValues = {
   detailSent: string[];
   detailIgnored: number;
   seenTips: string[];
+  /** Which parent uses this phone. The id marks who suggested a name or wrote a letter. See src/features/people. */
+  personId: string | null;
+  role: Role | null;
+  /** True once the parent chose a role or skipped the question. */
+  roleAsked: boolean;
+  /** Agreed names that were already celebrated on this phone. */
+  namesSeen: string[];
   /** Optional anonymous usage statistics, and the random id they carry. See src/features/analytics. */
   usageStats: boolean;
   usageId: string | null;
@@ -58,6 +66,10 @@ const defaults: SettingsValues = {
   detailSent: [],
   detailIgnored: 0,
   seenTips: [],
+  personId: null,
+  role: null,
+  roleAsked: false,
+  namesSeen: [],
   usageStats: false,
   usageId: null,
   trialStartedAt: null,

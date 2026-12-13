@@ -8,8 +8,9 @@ import { Card, ListRow, Screen, Segmented, showToast, Text } from '@/components/
 import { useAccount } from '@/features/account/useAccount';
 import { useBoot } from '@/features/app/boot';
 import { setUsageStats, track, usageConfigured } from '@/features/analytics/usage';
-import { useHousehold } from '@/features/household/repo';
+import { stageOf, useHousehold } from '@/features/household/repo';
 import { authenticate, canUseAppLock } from '@/features/lock/lock';
+import { roleLabel } from '@/features/people/roles';
 import { useDataActions } from '@/features/privacy/useDataActions';
 import { refreshReminders } from '@/features/reminders/reminders';
 import { useSettings, type ThemePref } from '@/features/settings/store';
@@ -20,6 +21,8 @@ import { space } from '@/theme/tokens';
 
 export default function More() {
   const { data } = useHousehold();
+  const stage = stageOf(data);
+  const expecting = stage === 'pregnant';
   const settings = useSettings();
   const encrypted = useBoot((s) => s.encrypted);
   const syncStatus = useSync((s) => s.status);
@@ -87,6 +90,22 @@ export default function More() {
             onPress={() => router.push('/settings/family')}
           />
         </CoachTarget>
+        {expecting || stage === 'parent' ? (
+          <>
+            <ListRow
+              icon="person"
+              iconTone="secondary"
+              title="Who are you?"
+              subtitle={settings.role ? roleLabel(settings.role, expecting) : expecting ? 'Mom-to-be, dad-to-be or parent-to-be' : 'Mom, dad or parent'}
+              onPress={() => router.push('/settings/role')}
+            />
+            <ListRow icon="heart" title="Names together" subtitle="Swipe until you both love one" onPress={() => router.push('/care/names')} />
+            <ListRow icon="mail" iconTone="accent" title="Letters to baby" subtitle="To read together one day" onPress={() => router.push('/care/letters')} />
+          </>
+        ) : null}
+        {expecting ? (
+          <ListRow icon="rocket" iconTone="secondary" title="Ready for the day" subtitle="Timer, hospital, bag and who to call" onPress={() => router.push('/care/ready')} />
+        ) : null}
       </Section>
 
       <Section title="For you">

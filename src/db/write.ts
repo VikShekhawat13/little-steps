@@ -23,14 +23,18 @@ export const SYNCED_TABLES = [
   'baby_note',
   'growth',
   'milestone',
+  'person',
+  'baby_name',
+  'birth_contact',
+  'letter',
 ] as const;
 export type SyncedTable = (typeof SYNCED_TABLES)[number];
 
 /**
  * Tables that never leave this phone, even when sync is on. They are still exported and erased.
- * The mood journal belongs to the person who wrote it, not to the family.
+ * The mood journal, and letters a parent keeps to themself, belong to the person who wrote them, not to the family.
  */
-export const PRIVATE_TABLES = ['journal_entry'] as const;
+export const PRIVATE_TABLES = ['journal_entry', 'my_letter'] as const;
 export type DataTable = SyncedTable | (typeof PRIVATE_TABLES)[number];
 
 type Value = string | number | null;

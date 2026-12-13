@@ -77,7 +77,10 @@ function SignUp({ needed, daysLeft }: { needed: boolean; daysLeft: number | null
           <Text variant="heading">Always open</Text>
           <Card style={styles.list}>
             {stage === 'pregnant' ? (
-              <ListRow icon="timer" title="Time contractions" subtitle="Works without an account" onPress={() => router.push('/care/contractions')} />
+              <>
+                <ListRow icon="timer" title="Time contractions" subtitle="Works without an account" onPress={() => router.push('/care/contractions')} />
+                <ListRow icon="rocket" iconTone="secondary" title="Ready for the day" subtitle="Hospital, bag and who to call" onPress={() => router.push('/care/ready')} />
+              </>
             ) : null}
             <ListRow icon="call" iconTone="secondary" title="Help numbers" subtitle="Emergency, ambulance, someone to talk to" onPress={() => router.push('/care/help')} />
             <ListRow

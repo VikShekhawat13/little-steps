@@ -8,6 +8,7 @@ import { create } from 'zustand';
 import { decodeInvite, encodeInvite, parseRecoveryCode } from '@/crypto/codes';
 import { forgetFamilyKey, getFamilyKey, getOrCreateFamilyKey, setFamilyKey } from '@/crypto/familyKey';
 import { dbEvents } from '@/db/events';
+import { forgetRole } from '@/features/people/repo';
 import { clearSyncedData, enqueueAllRows, SYNCED_TABLES } from '@/db/write';
 import { markActive } from '@/features/account/activity';
 import { getHousehold } from '@/features/household/repo';
@@ -119,6 +120,7 @@ export const useSync = create<SyncStore>((set, get) => {
     applyingRemote = true;
     try {
       await clearSyncedData();
+      await forgetRole();
       await writeSyncState({ remote_household: householdId, pull_cursor: '0', last_synced_at: null });
       const { cursor } = await pull(householdId, key, 0);
       await writeSyncState({ pull_cursor: String(cursor), last_synced_at: new Date().toISOString() });

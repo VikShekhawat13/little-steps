@@ -3,11 +3,11 @@
  * Bump NOTICE_VERSION whenever the meaning changes; users are asked to agree again.
  * Keep in step with docs/PRIVACY.md.
  */
-export const NOTICE_VERSION = '2026-12-13';
+export const NOTICE_VERSION = '2026-12-13b';
 
 /** What changed in this version, for people who agreed to an earlier one. */
 export const noticeChanges =
-  'New in this version: you can record how long feeds, pumping and sleep take, whether a sleep was a nap or the night, and things you do together, such as tummy time, crawling, story time, a bath or an activity you name yourself. Reminders for feeds and medicine, and kind notes to add details, are planned on your phone only, and never show what they are about on the lock screen. \n\nAlso new if you skipped a version: after the first 5 days the app asks you to create a free account with your email address. We keep the address, the day you signed up, and in which weeks and with which version you used the app. What you write is not part of the account. You can also record nappy colour and texture, your baby’s weight, length and head size, notes such as temperature or crying, and firsts. The app makes weekly highlights from your entries, on your phone. You can also choose to share anonymous usage statistics; they stay off unless you turn them on.';
+  'New in this version: while you are expecting you can say whether you are the mom-to-be, the dad-to-be or a parent-to-be, suggest baby names and answer each other’s, write letters to your baby, and save names and phone numbers of people to call on the day. A letter you keep to yourself never leaves your phone. The rest syncs to your partner’s phone, encrypted, if you turned sync on. \n\nAlso new if you skipped a version: you can record how long feeds, pumping and sleep take, whether a sleep was a nap or the night, and things you do together, such as tummy time, crawling, story time, a bath or an activity you name yourself. Reminders for feeds and medicine, and kind notes to add details, are planned on your phone only, and never show what they are about on the lock screen. \n\nAnd: after the first 5 days the app asks you to create a free account with your email address. We keep the address, the day you signed up, and in which weeks and with which version you used the app. What you write is not part of the account. You can also record nappy colour and texture, your baby’s weight, length and head size, notes such as temperature or crying, and firsts. The app makes weekly highlights from your entries, on your phone. You can also choose to share anonymous usage statistics; they stay off unless you turn them on.';
 
 export const noticeSummary: { icon: 'phone-portrait' | 'mail' | 'lock-closed' | 'eye-off' | 'trash' | 'download'; title: string; body: string }[] = [
   {
@@ -46,8 +46,8 @@ export const noticeFull = [
   {
     heading: 'What Little Steps stores',
     body:
-      'Only what you type in: a family nickname, your due date, kick counts and contractions, visits and the questions you want to ask, vaccine and test dates, checklists, and short notes. After the birth: your baby’s nickname and birth date, feeds and pumping, nappies (with colour and texture if you like), naps and night sleep, medicines, activities such as tummy time, crawling, story time, outdoors, bath, massage, nails or one you name yourself, with start and end times, weight, length and head size, notes such as temperature, crying or skin, firsts, and your own mood journal. ' +
-      'Some of this is health information about you and your baby. We never ask for your real name, phone number, location, photos, reports or test results, and there is nowhere to add them. The only contact detail is the email address of your account.',
+      'Only what you type in: a family nickname, your due date, kick counts and contractions, visits and the questions you want to ask, vaccine and test dates, checklists, and short notes. Whether you are the mom, the dad or a parent, if you tell us; baby names you suggest, why you like them, and your answers; letters to your baby; and the names and phone numbers you add under Ready for the day. After the birth: your baby’s nickname and birth date, feeds and pumping, nappies (with colour and texture if you like), naps and night sleep, medicines, activities such as tummy time, crawling, story time, outdoors, bath, massage, nails or one you name yourself, with start and end times, weight, length and head size, notes such as temperature, crying or skin, firsts, and your own mood journal. ' +
+      'Some of this is health information about you and your baby. Please only add numbers of people who are fine with it. They are used for the call button and nothing else; the app never reads your phone’s contacts. We never ask for your own name or phone number, your location, photos, reports or test results, and there is nowhere to add them. The only contact detail is the email address of your account.',
   },
   {
     heading: 'Your account',
@@ -65,13 +65,13 @@ export const noticeFull = [
     heading: 'Where it is kept',
     body:
       'In an encrypted database on this phone. The encryption key is held by Android’s secure key store. Phone backups are turned off for this app so your data is not copied elsewhere. ' +
-      'If you turn on backup & partner sync, an end-to-end encrypted copy is also kept by Supabase in Mumbai, India. The server only ever holds data it cannot read. Your mood journal is left out of sync: it stays on the phone you wrote it on.',
+      'If you turn on backup & partner sync, an end-to-end encrypted copy is also kept by Supabase in Mumbai, India. The server only ever holds data it cannot read. Your mood journal, and letters you keep to yourself, are left out of sync: they stay on the phone you wrote them on.',
   },
   {
     heading: 'Optional usage statistics',
     body:
       'Off unless you turn them on. If you do, the app tells us simple things such as “the app was opened”, “Lists was opened” or “the theme was changed”, with the time, the app version and a random number made for this installation. ' +
-      'It is never connected to your account and never includes your email, names, dates, notes, anything you entered, or whether you are expecting or have a baby, and nothing at all about baby logs, kicks, contractions, vaccines or the mood journal. ' +
+      'It is never connected to your account and never includes your email, names, dates, notes, anything you entered, or whether you are expecting or have a baby, and nothing at all about baby logs, kicks, contractions, vaccines, the mood journal, baby names, letters or the people you call. ' +
       'They are handled for us by PostHog on servers in Frankfurt, Germany, and kept for up to one year. Like any internet connection, sending them shows PostHog your internet address; it is set not to be stored. ' +
       'You can turn them off at any time in More. That deletes the random number from your phone. Because what was already sent is not linked to you, we cannot pick it out afterwards.',
   },

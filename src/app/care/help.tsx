@@ -25,7 +25,7 @@ export default function Help() {
       <View>
         <Text variant="bodyStrong">Your own hospital and doctor</Text>
         <Text variant="small" tone="muted">
-          Save their numbers in your phone’s contacts, on both phones. They know you best.
+          Save their numbers in your phone’s contacts, on both phones. While you are expecting, you can also add them to Ready for the day.
         </Text>
       </View>
     </Screen>

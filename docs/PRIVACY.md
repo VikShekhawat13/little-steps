@@ -1,6 +1,6 @@
 # Little Steps — Privacy & Data Governance
 
-Status: **design record, v1 (personal use)** · Last updated: 2026-12-12
+Status: **design record, v1 (personal use)** · Last updated: 2026-12-13
 
 This document records how Little Steps stores and processes personal data, and how that maps
 to the laws it is designed to meet. It is the accountability record required by GDPR Art. 5(2)
@@ -63,6 +63,11 @@ Every field the app stores. Nothing else is collected.
 | Growth: weight, length, head size as typed | 3.25 kg | **Health** (child) | Same | Own record. No percentiles |
 | Firsts | "First smile", date | Personal (child) | Same | Keepsake |
 | Mood journal | mood 3, short note | **Health** | **Phone only. Never synced**, not even encrypted; included in the export | Personal journal, private from the partner |
+| Role on this phone, chosen freely or skipped | "Dad-to-be" | Personal. Says which parent, so **treated as health** while expecting | Same | What Today shows first; who suggested or wrote something |
+| Baby names suggested, the reason, and the other parent's answer | "Tara", "it means star", love it | Personal | Same | Agree on a name together |
+| Shared letters to the baby (≤ 1000 chars) | free text | May contain health data | Same | Keepsake for both parents |
+| Letters a parent keeps to themself | free text | May contain health data | **Phone only. Never synced**; included in the export | Personal keepsake |
+| People to call: kind, name and phone number, typed in | "Hospital", "Grandma", a number | Personal, **of other people** | Same | One-tap call through the phone's dialler |
 | Short notes (≤ 280 chars) | free text | May contain health data | Same | User context |
 | Consent record | notice version, date granted; separate sync consent | Accountability | Phone only | Proof of consent |
 | App settings | lock on, theme, drawing colours | Technical | Phone only | Preferences |
@@ -72,7 +77,12 @@ Every field the app stores. Nothing else is collected.
 | Weeks in which an account used the app, with app version and platform | 2026-12-07, 0.8.0, android | Personal | Supabase, 13 months | Counting active accounts. Read as totals only (`reports` schema) |
 | When the days without an account began | 2026-12-12 | Technical | Phone only | The 5-day period |
 
-**Never collected:** real names, phone number, location, contacts, photos, documents,
+**Other people's numbers:** typed in by a parent for their own household use (GDPR Art. 2(2)(c); DPDPA s.3(c)(i)). The app never
+reads the phone's address book, and the publisher only ever holds them as ciphertext.
+
+**Boy or girl:** the app never asks, stores, guesses or makes a game of it before the birth (India's PCPNDT Act).
+
+**Never collected:** the parents' real names and phone numbers, location, the phone's address book, photos, documents,
 reports, scans, lab results, device advertising ID. An email address is
 asked for after 5 days of use, for the account; before that the app works without any contact detail.
 
@@ -89,7 +99,7 @@ Off by default. A parent can turn them on during setup or in More, and off again
 - **Sent with each event:** a random id made when the parent agrees, time, app version, platform. No person profile
   and no location lookup (`$process_person_profile: false`, `$geoip_disable: true`).
 - **Never sent:** email or account id, names, dates, notes, counts, whether the family is expecting or has a baby, and any
-  event from kicks, contractions, baby logs, growth, vaccines or the mood journal. Not even the second tab is counted,
+  event from kicks, contractions, baby logs, growth, vaccines, the mood journal, names, letters, roles or contacts. Not even the second tab is counted,
   because its name would reveal which of the two it is.
 - **Why so strict:** using a pregnancy app can reveal health information by itself (GDPR Art. 9), and DPDPA s.9
   does not allow tracking children. So the events are about the app and the parent's use of it, never about the baby.
@@ -193,6 +203,7 @@ Full DPIA to be completed before any public release (GDPR Art. 35).
 | Date | Change |
 |---|---|
 | 2026-12-11 | Initial version: v1 personal-use design, no attachments, no task assignment, Supabase E2EE sync planned |
+| 2026-12-13 | 0.10.0: notice 2026-12-13b (asks for consent again). Roles, baby names with answers, letters (shared, or phone only), and people to call on the day, including other people's phone numbers |
 | 2026-12-13 | 0.9.0: notice 2026-12-13 (asks for consent again). Timers, nap or night, play and care activities, reminders for feeds and medicine, kind notes to add details. All reminders are planned on the phone. Android exact-alarm permission is declared and only used if the parent turns it on |
 | 2026-12-12 | 0.8.0: notice 2026-12-12c (asks for consent again). An account (email only) is needed after 5 days; contractions, help numbers, export and deletion stay open without one. Weeks of use per account for 13 months, to count active accounts; not linked to the anonymous statistics. Account can be deleted on its own. **Open point:** requiring an account mainly to count people needs a legal basis that a lawyer should confirm before the app is offered to others (GDPR Art. 5(1)(c) and 6; DPDPA s.6) |
 | 2026-12-12 | 0.5.0–0.7.0: notice 2026-12-12b (asks for consent again). Nappy details, baby notes, growth, firsts, on-phone highlights, kicks added later. Optional anonymous usage statistics with separate consent; reverses the earlier "no analytics" decision. No lawyer or doctor has reviewed the app yet, so wording stays neutral and descriptive |

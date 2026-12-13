@@ -201,6 +201,14 @@ entry. Both phones adding the same list therefore end up with one copy. Known li
 - `journal_entry(id, at, mood?: 1-5, note≤280)` — mood journal, no scoring. **Private table**: never
   written to the change log, so never synced. It is still exported and erased.
 
+**Expecting together (0.10.0)**
+- `person(id, role: mom|dad|parent)` — one row per parent. The phone remembers its own `personId` in settings
+- `baby_name(id, name, reason?, suggested_by, answer?: love|maybe|no, answer_by?, answered_at?)` — one row per suggestion,
+  with the other parent's answer in it
+- `birth_contact(id, kind, label, phone)`
+- `letter(id, at, author, body≤1000)` and `my_letter(…)` — same shape. `my_letter` is a **private table** like the journal;
+  sharing a letter moves it from one to the other
+
 **Sync (M2)**
 - `change_log(seq, table_name, row_id, op: upsert|delete, hlc, payload_json, pushed_at?)`
 - `sync_state(key, value)` — last pulled server sequence, device id, key version
@@ -213,7 +221,7 @@ entry. Both phones adding the same list therefore end up with one copy. Known li
 
 `src/content/schedules.ts` (pregnancy vaccines, pregnancy tests, child UIP, child IAP),
 `checklists.ts` (birth plan, hospital bag, baby essentials, paperwork, recovery),
-`essentials.ts` (what to look for per shopping item, with brands to compare) and `helplines.ts`.
+`essentials.ts` (what to look for per shopping item, with brands to compare), `weekIdeas.ts` and `helplines.ts`.
 Brands: at least three in A to Z order or none, never for feeding items (Infant Milk Substitutes Act),
 no shop links, nothing sponsored; tests enforce this. New list items go at the end of a pack, and
 families who already copied the list are offered them with one button. Each schedule pack carries its version and sources. The two child packs stay
@@ -304,7 +312,18 @@ Rules, in `src/features/reminders/details.ts`:
 - Feed and medicine reminders are set by the parent and also come at night. A medicine reminder is dropped when the same
   medicine is logged again on either phone (after sync).
 
-### 6.13 Settings
+### 6.13 Expecting together (0.10.0)
+- **Role** (mom-to-be, dad-to-be, parent-to-be) decides what Today shows first and which weekly idea appears. It never decides
+  what someone may do, and parents are never compared. Asked once per phone, can be skipped or changed. After the birth it
+  reads mom, dad or parent. If the role is taken, the app asks "is that you?", so names and letters follow to a new phone.
+- **This week**: one practical or keepsake idea (`src/content/weekIdeas.ts`). Never health advice; can't be ticked or missed.
+- **Names together**: rules in `src/features/names/names.ts`. One parent suggests, the other answers by swipe or button. Both
+  love it: on the list. Maybe: back after a week. Not for me: a paper plane, and the answer can be changed. Without sync the
+  parents hand over one phone. Suggesting a name the other already suggested counts as a yes, also when both did so offline.
+- **Ready for the day**: timer, hospital, bag and people to call. Open without an account, like the contraction timer.
+- Everything here is hidden with the pregnancy view. Nothing asks about boy or girl (PCPNDT Act).
+
+### 6.14 Settings
 Optional app lock, theme, export all data (JSON), delete everything, privacy notice, consent
 record, content sources, app version.
 

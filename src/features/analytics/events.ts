@@ -3,7 +3,7 @@
  *
  * Never add: names, dates, notes, counts, email or account ids, anything a parent typed, whether the
  * family is expecting or has a baby, and anything from the kick counter, contraction timer, baby logs,
- * vaccines or mood journal. Using a pregnancy app is sensitive in itself. Keep in step with
+ * vaccines, mood journal, baby names, letters, roles or contacts. Using a pregnancy app is sensitive in itself. Keep in step with
  * docs/PRIVACY.md §3 and the notice in src/features/privacy/notice.ts.
  */
 export type UsageEvents = {

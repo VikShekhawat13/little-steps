@@ -274,6 +274,30 @@ Install the same version on both phones first. 0.8.0 does not know activities.
 | X17 | Should | Exact times | Baby reminders → Come at the exact minute | Phone settings open; the row is gone after allowing |
 | X18 | Should | Day strip | Log a few things | Colours appear at the right time; a sleep over midnight starts at the left edge |
 
+## Y. Expecting together: roles, names, letters, ready for the day
+
+Install the same version on both phones first. Y4 to Y9 need no sync unless it says so.
+
+| ID | Priority | Scenario | Steps | Expected |
+|---|---|---|---|---|
+| Y1 | Must | Choose a role | Today → Who's using this phone? → Dad-to-be | Ready for the day comes first; the question is gone |
+| Y2 | Must | Skip and change | Skip, then More → Who are you? → Mom-to-be | Kicks come first on Today |
+| Y3 | Must | Same parent, new phone | Join the family on another phone, pick a role that is taken → Yes, it's me | Earlier names and letters say "you" |
+| Y4 | Must | Suggest and answer on one phone | Names together → suggest Tara → Hand over → swipe right | Hearts meet, vibration, "You both love Tara" |
+| Y5 | Must | Swipes | Swipe up; swipe left; a short swipe | Maybe; Not this one; the card springs back. The page does not scroll under the card |
+| Y6 | Must | Buttons do the same | Answer three names with the buttons | Same lists as with swipes |
+| Y7 | Must | Two phones | Phone A suggests, sync, phone B answers Love it, sync, open Names on A | Today says "something new for you two"; A sees the match once |
+| Y8 | Must | Change an answer | Our list → a name → another answer | Moves to the other group |
+| Y9 | Must | Same name twice | Suggest "tara" when Tara is on the list | Own: already on your list. The partner's: it is a match |
+| Y10 | Should | Maybe comes back | Answer Maybe, set the date 8 days ahead, reopen | The card is back |
+| Y11 | Must | Private letter | Write a letter, Only me, sync | Not on the other phone; in the export |
+| Y12 | Must | Share it, then take it back | Open it → Both of us → sync; then Only me → sync | Appears on phone B; disappears again |
+| Y13 | Must | Call the hospital | Ready for the day → add the hospital's number → Call | The dialler opens with the number; nothing is called by itself |
+| Y14 | Must | Open without an account | Date 6 days ahead, not signed in | Ready for the day still opens |
+| Y15 | Must | Hidden with the pregnancy view | Family → Hide the pregnancy view | No roles, names, letters or ready rows; back when shown again |
+| Y16 | Must | After the birth | Add the baby | More says Mom, Dad or Parent; names and letters are still there |
+| Y17 | Should | Animations off | Phone setting "Remove animations" | No flying cards; answers still work |
+
 ## Automated checks (run by the developer on every change)
 
 `npm run typecheck`, `npm run lint` and `npm test` cover:
@@ -287,6 +311,8 @@ Install the same version on both phones first. 0.8.0 does not know activities.
 - contraction, baby-log and shopping totals, and the reminder plan (`src/features/*/__tests__`)
 - new-parent flows, growth, corrections and kicks added later, against a real database (`src/db/__tests__/parent.test.ts`)
 - baby timers, details later, and feed and medicine reminders, against a real database (`src/db/__tests__/tracking.test.ts`)
+- roles, names, letters and people to call, against a real database (`src/db/__tests__/together.test.ts`)
+- weekly ideas: no health advice, nothing about boy or girl, every week has one (`src/content`)
 - kind notes: at most two a day, never in quiet hours, and wording that never says forgot or missing (`src/features/reminders`)
 - highlights never judge, gaps stay gaps, look-ahead dates (`src/features/highlights`)
 - usage statistics: nothing without consent, only listed events, offline queue, opt-out (`src/features/analytics`)

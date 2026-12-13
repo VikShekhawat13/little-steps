@@ -65,6 +65,8 @@ big day and the weeks after. Everything stays encrypted on the phone.
 | Free account after 5 days, by email link or code; owner numbers without personal data | 🧪 0.8.0, next build |
 | Baby tab with timers (feeds, pumping, sleep, tummy time and more), naps, time awake, a coloured day strip and Undo | 🧪 0.9.0, next build |
 | Reminders for feeds and medicine, and kind, rare notes to add details later | 🧪 0.9.0, next build |
+| Expecting together: roles for mom-to-be and dad-to-be, a weekly idea, Ready for the day, letters to baby | 🧪 0.10.0, next build |
+| Names together: one parent suggests, the other swipes, and you get one list you both love | 🧪 0.10.0, next build |
 | End-to-end encrypted backup & partner sync (Supabase free tier, email link sign-in, QR pairing) | 🧪 0.2.0, in testing |
 
 ## Tech stack

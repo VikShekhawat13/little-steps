@@ -2,6 +2,7 @@ import { addAge } from '@/lib/dates';
 import { checklistPacks } from '../checklists';
 import { buyingGuides } from '../essentials';
 import { hintFor, schedulePacks } from '../schedules';
+import { allIdeas, ideaFor } from '../weekIdeas';
 
 const names = (id: string, when: string) => schedulePacks.find((p) => p.id === id)!.items.filter((i) => i.when === when).map((i) => i.ref);
 
@@ -71,5 +72,21 @@ describe('baby arrival buying tips', () => {
 
   it('name no brands for feeding items', () => {
     for (const g of Object.values(buyingGuides)) if (g.section === 'Feeding') expect(g.brands).toBeUndefined();
+  });
+});
+
+describe('weekly ideas', () => {
+  it('there is one for every week and every role, and it changes from week to week', () => {
+    for (const role of ['mom', 'dad', 'parent', null] as const) {
+      for (let w = 0; w <= 43; w++) expect(ideaFor(w, role).text.length).toBeGreaterThan(10);
+      for (let w = 5; w < 40; w++) expect(ideaFor(w, role).text).not.toBe(ideaFor(w + 1, role).text);
+    }
+    expect(ideaFor(20, 'mom').text).toContain('Halfway');
+  });
+  it('are short, and never about health, boy or girl, or having missed something', () => {
+    for (const { text } of allIdeas()) {
+      expect(text.length).toBeLessThan(80);
+      expect(text).not.toMatch(/\b(vitamin|exercise|diet|eat|drink|medicine|weight|pain|symptom|doctor|boy|girl|son|daughter|gender|must|forgot|missed|don’t)\b/i);
+    }
   });
 });

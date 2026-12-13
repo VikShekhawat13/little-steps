@@ -252,6 +252,48 @@ export const migrations: string[] = [
 
   DELETE FROM sync_state WHERE key = 'pull_cursor';
   `,
+
+  // 6 — Expecting together: who is who, names, letters, and numbers for the day.
+  `
+  CREATE TABLE person (
+    id TEXT PRIMARY KEY NOT NULL,
+    role TEXT NOT NULL,${SYNC_COLS}
+  );
+
+  -- A name one parent suggests. The other parent's answer is kept in the same row.
+  CREATE TABLE baby_name (
+    id TEXT PRIMARY KEY NOT NULL,
+    name TEXT NOT NULL,
+    reason TEXT,
+    suggested_by TEXT NOT NULL,
+    answer TEXT,
+    answer_by TEXT,
+    answered_at TEXT,${SYNC_COLS}
+  );
+
+  CREATE TABLE birth_contact (
+    id TEXT PRIMARY KEY NOT NULL,
+    kind TEXT NOT NULL,
+    label TEXT NOT NULL,
+    phone TEXT NOT NULL,${SYNC_COLS}
+  );
+
+  -- Letters to the baby. Shared ones sync; the others stay on the phone they were written on.
+  CREATE TABLE letter (
+    id TEXT PRIMARY KEY NOT NULL,
+    at TEXT NOT NULL,
+    author TEXT NOT NULL,
+    body TEXT NOT NULL,${SYNC_COLS}
+  );
+  CREATE TABLE my_letter (
+    id TEXT PRIMARY KEY NOT NULL,
+    at TEXT NOT NULL,
+    author TEXT NOT NULL,
+    body TEXT NOT NULL,${SYNC_COLS}
+  );
+
+  DELETE FROM sync_state WHERE key = 'pull_cursor';
+  `,
 ];
 
 export async function migrate(db: SQLiteDatabase): Promise<void> {
