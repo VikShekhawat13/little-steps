@@ -75,6 +75,8 @@ Every field the app stores. Nothing else is collected.
 | Device id | random UUID | Technical identifier | Phone (+ server if sync is on) | Sync routing |
 | Account: email address, sign-up time, last sign-in (asked for after 5 days) | parent@example.com | Personal (contact). **Treated as sensitive**: an account in this app suggests a pregnancy or a baby | Supabase Auth, until deleted. Never confirmed: 30 to 37 days | Sign-in; family membership; counting. Never marketing |
 | Weeks in which an account used the app, with app version and platform | 2026-12-07, 0.8.0, android | Personal | Supabase, 13 months | Counting active accounts. Read as totals only (`reports` schema) |
+| Plan: the day a 30-day trial began | 2026-12-14 | Personal | Supabase, until the account is deleted; the answer (free, family, end date) also on the phone | One trial per family. The server never learns why it was started, for example a birth |
+| Gift list: email, short note, end date, typed in by the owner | friend@example.com, "friend" | Personal (contact). **Sensitive**, like an account | Supabase, `reports.gifts`, which the app can't reach. Until taken off, or the account is deleted. Nobody signed up with it: about 90 days | Free access for family and friends. **Ask the person before adding them** (GDPR Art. 14) |
 | When the days without an account began | 2026-12-12 | Technical | Phone only | The 5-day period |
 
 **Other people's numbers:** typed in by a parent for their own household use (GDPR Art. 2(2)(c); DPDPA s.3(c)(i)). The app never
@@ -202,6 +204,7 @@ Full DPIA to be completed before any public release (GDPR Art. 35).
 
 | Date | Change |
 |---|---|
+| 2026-12-14 | 0.11.0: notice 2026-12-14 (asks for consent again). Plans: the day a trial began, and an owner-only list of people with free access |
 | 2026-12-11 | Initial version: v1 personal-use design, no attachments, no task assignment, Supabase E2EE sync planned |
 | 2026-12-13 | 0.10.0: notice 2026-12-13b (asks for consent again). Roles, baby names with answers, letters (shared, or phone only), and people to call on the day, including other people's phone numbers |
 | 2026-12-13 | 0.9.0: notice 2026-12-13 (asks for consent again). Timers, nap or night, play and care activities, reminders for feeds and medicine, kind notes to add details. All reminders are planned on the phone. Android exact-alarm permission is declared and only used if the parent turns it on |

@@ -323,7 +323,24 @@ Rules, in `src/features/reminders/details.ts`:
 - **Ready for the day**: timer, hospital, bag and people to call. Open without an account, like the contraction timer.
 - Everything here is hidden with the pregnancy view. Nothing asks about boy or girl (PCPNDT Act).
 
-### 6.14 Settings
+### 6.14 Plans (0.11.0)
+- **Rules** (`src/features/plan/plan.ts`, pure and tested): `free` or `family`. A plan belongs to the family, so one parent
+  having it is enough. Noting down, reading entries, contractions, reminders, the second parent, backup, export and
+  delete are never part of it.
+- **Limits are off.** They only exist in a build with `EXPO_PUBLIC_PLAN_LIMITS=on` and a server. Until then everything is
+  open for everyone. When on, the free plan has 5 names for each parent, this week and last week in highlights, and two
+  themes. Nothing in highlights is closed in the first 14 days after the birth, and a theme in use is never taken away.
+- **Server** (`20261214000001_plans.sql`): `my_plan()` answers with the plan, where it comes from, when it ends and whether
+  a trial is left. `start_trial()` starts 30 days, once for each family. Both answer only for the caller.
+- **Gifts:** `reports.gifts` is the owner's list, changed in the Supabase SQL editor
+  ([`ACCOUNTS-SETUP.md`](ACCOUNTS-SETUP.md#free-access-for-family-and-friends)). There is no admin screen in the app on purpose.
+- **On the phone** the last answer is kept in `app_setting` (`plan`), so it works offline. It is asked again at sign-in, when
+  *Your plan* opens, and at most every 6 hours when the app comes to the front. If the server can't be reached or
+  answers something odd, the last answer stays.
+- **The phone decides what to show.** That is fine for features made from the family's own entries. Anything that costs
+  money or lets other people in (relatives, later) must be checked on the server.
+
+### 6.15 Settings
 Optional app lock, theme, export all data (JSON), delete everything, privacy notice, consent
 record, content sources, app version.
 

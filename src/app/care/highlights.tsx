@@ -12,10 +12,13 @@ import { activityTotals, isFeed, isNight, periodStats, weekNumber, weekRange } f
 import { gapNote, kindWords, lookAhead, metricOf, monthNumber, monthRange, nappiesPerWeek, weeklyTrend, type Metric, type Range } from '@/features/highlights/highlights';
 import { useHousehold, type Child } from '@/features/household/repo';
 import { buildHeatmap } from '@/features/observations/stats';
+import { lookBackOpen } from '@/features/plan/plan';
+import { PlanHint } from '@/features/plan/PlanHint';
+import { usePlan } from '@/features/plan/store';
 import { refreshReminders } from '@/features/reminders/reminders';
 import { useSchedule } from '@/features/schedules/repo';
 import { useSettings } from '@/features/settings/store';
-import { addDays, formatDate, formatDuration, parseISODate, today } from '@/lib/dates';
+import { addDays, daysBetween, formatDate, formatDuration, parseISODate, today } from '@/lib/dates';
 import { useNow } from '@/lib/useNow';
 import { space } from '@/theme/tokens';
 import { useTheme } from '@/theme/useTheme';
@@ -59,6 +62,7 @@ function LookBack({ baby, unit, start }: { baby: Child; unit: 'week' | 'month'; 
   const day = today();
   const current = unit === 'week' ? weekNumber(baby.birth_date, day) : monthNumber(baby.birth_date, day);
   const [n, setN] = useState(Math.min(start ?? current, current));
+  const allowed = lookBackOpen(usePlan().open, daysBetween(baby.birth_date, day), unit, current - n);
   const range = unit === 'week' ? weekRange(baby.birth_date, n) : monthRange(baby.birth_date, n);
   return (
     <>
@@ -75,7 +79,14 @@ function LookBack({ baby, unit, start }: { baby: Child; unit: 'week' | 'month'; 
         </View>
         <Button label="Later" icon="chevron-forward" variant="ghost" size="md" disabled={n >= current} onPress={() => setN(n + 1)} />
       </View>
-      <Period baby={baby} range={range} unit={unit} isCurrent={n === current} />
+      {allowed ? (
+        <Period baby={baby} range={range} unit={unit} isCurrent={n === current} />
+      ) : (
+        <PlanHint
+          title={unit === 'week' ? 'Look back on every week' : 'See a whole month at once'}
+          body="The Family plan opens all weeks and months. This week and last week are always free, and so is every single entry in Baby history."
+        />
+      )}
     </>
   );
 }
@@ -232,6 +243,7 @@ function Trends({ baby }: { baby: Child }) {
   const [metric, setMetric] = useState<Metric>('feeds');
   const now = useNow(60_000);
   const day = today();
+  const allowed = lookBackOpen(usePlan().open, daysBetween(baby.birth_date, day), 'trends');
   const logs = useLogsBetween(baby.id, addDays(day, -7 * WEEKS), day).data;
   if (!logs) return null;
 
@@ -268,25 +280,31 @@ function Trends({ baby }: { baby: Child }) {
         </Text>
       </Card>
 
-      <Card style={styles.card}>
-        <Text variant="heading">Week by week</Text>
-        <BarChart
-          label={`Average ${chosen.unit} per day, by week`}
-          bars={perWeek.map((p) => ({ key: `${p.week}`, name: `Wk ${p.week}`, value: p.value, text: p.value == null ? '' : round(p.value) }))}
-        />
-        <Text variant="small" tone="muted">
-          Average {chosen.unit} per day, counting only days with {chosen.label.toLowerCase()} logged.
-        </Text>
-        {nappies ? <Line icon="cart">About {nappies} nappies next week at this pace.</Line> : null}
-      </Card>
+      {allowed ? (
+        <>
+          <Card style={styles.card}>
+            <Text variant="heading">Week by week</Text>
+            <BarChart
+              label={`Average ${chosen.unit} per day, by week`}
+              bars={perWeek.map((p) => ({ key: `${p.week}`, name: `Wk ${p.week}`, value: p.value, text: p.value == null ? '' : round(p.value) }))}
+            />
+            <Text variant="small" tone="muted">
+              Average {chosen.unit} per day, counting only days with {chosen.label.toLowerCase()} logged.
+            </Text>
+            {nappies ? <Line icon="cart">About {nappies} nappies next week at this pace.</Line> : null}
+          </Card>
 
-      <Card style={styles.card}>
-        <Text variant="heading">Day and night</Text>
-        <Heatmap data={times} unit={metric === 'sleep' ? 'sleeps started' : metric === 'play' ? 'playtimes' : metric} />
-        <Text variant="small" tone="muted">
-          {metric === 'sleep' ? 'When sleeps started' : `When ${metric === 'play' ? 'playtimes' : metric} were logged`} in the last 7 days. 12a is midnight, 9p is 9 pm. Darker means more.
-        </Text>
-      </Card>
+          <Card style={styles.card}>
+            <Text variant="heading">Day and night</Text>
+            <Heatmap data={times} unit={metric === 'sleep' ? 'sleeps started' : metric === 'play' ? 'playtimes' : metric} />
+            <Text variant="small" tone="muted">
+              {metric === 'sleep' ? 'When sleeps started' : `When ${metric === 'play' ? 'playtimes' : metric} were logged`} in the last 7 days. 12a is midnight, 9p is 9 pm. Darker means more.
+            </Text>
+          </Card>
+        </>
+      ) : (
+        <PlanHint title="See how the weeks change" body="The Family plan compares your weeks and shows the pattern of day and night." />
+      )}
       <Text variant="small" tone="muted" align="center">
         This shows what you logged. Babies differ, and so do days.
       </Text>

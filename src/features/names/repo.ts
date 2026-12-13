@@ -2,7 +2,7 @@ import { getDatabase } from '@/db/client';
 import { useQuery } from '@/db/useQuery';
 import { insertRow, softDeleteRows, updateRow } from '@/db/write';
 import { currentHouseholdId } from '@/features/household/repo';
-import { nameKey, tidyName, type Answer, type BabyName } from './names';
+import { nameKey, placesUsed, tidyName, type Answer, type BabyName } from './names';
 
 export async function listNames(): Promise<BabyName[]> {
   const { db } = getDatabase();
@@ -17,14 +17,15 @@ async function sameName(name: string): Promise<BabyName[]> {
   return (await listNames()).filter((r) => nameKey(r.name) === key);
 }
 
-/** Suggesting a name the other parent already suggested is a yes to it. */
-export async function suggestName(by: string, name: string, reason: string): Promise<'sent' | 'match' | 'already'> {
+/** Suggesting a name the other parent already suggested is a yes to it, and takes no place. */
+export async function suggestName(by: string, name: string, reason: string, places = Infinity): Promise<'sent' | 'match' | 'already' | 'full'> {
   const rows = await sameName(name);
   if (rows.length) {
     if (rows.some((r) => r.suggested_by === by) || rows.some((r) => r.answer === 'love')) return 'already';
     await answerName(rows[0], 'love', by);
     return 'match';
   }
+  if (placesUsed(await listNames(), by) >= places) return 'full';
   await insertRow('baby_name', await currentHouseholdId(), {
     name: tidyName(name),
     reason: reason.trim() || null,

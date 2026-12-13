@@ -11,6 +11,7 @@ import { setUsageStats, track, usageConfigured } from '@/features/analytics/usag
 import { stageOf, useHousehold } from '@/features/household/repo';
 import { authenticate, canUseAppLock } from '@/features/lock/lock';
 import { roleLabel } from '@/features/people/roles';
+import { usePlan } from '@/features/plan/store';
 import { useDataActions } from '@/features/privacy/useDataActions';
 import { refreshReminders } from '@/features/reminders/reminders';
 import { useSettings, type ThemePref } from '@/features/settings/store';
@@ -29,6 +30,7 @@ export default function More() {
   const syncError = useSync((s) => s.error);
   const email = useSync((s) => s.email);
   const account = useAccount();
+  const plan = usePlan();
   const { exporting, onExport, onDelete } = useDataActions();
 
   useTour('more', [
@@ -135,6 +137,21 @@ export default function More() {
                   : undefined
             }
             onPress={() => router.push('/settings/account')}
+          />
+          <ListRow
+            icon={plan.source === 'gift' ? 'gift' : 'sparkles'}
+            iconTone="secondary"
+            title="Your plan"
+            subtitle={
+              plan.source === 'gift'
+                ? 'Family plan, a gift'
+                : plan.source === 'trial'
+                  ? `Trying the Family plan, ${plan.daysLeft} more day${plan.daysLeft === 1 ? '' : 's'}`
+                  : plan.limited
+                    ? 'Free'
+                    : 'Everything is open'
+            }
+            onPress={() => router.push('/settings/plan')}
           />
           <ListRow
             icon={syncStatus === 'on' ? 'cloud-done' : 'cloud-outline'}

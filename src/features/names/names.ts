@@ -19,6 +19,9 @@ export const NAME_MAX = 40;
 export const tidyName = (name: string) => name.normalize('NFC').trim().replace(/\s+/g, ' ');
 export const nameKey = (name: string) => tidyName(name).toLocaleLowerCase();
 
+/** How many names this parent has on the list. A "Not for me" gives the place back. */
+export const placesUsed = (rows: BabyName[], by: string) => rows.filter((r) => r.suggested_by === by && r.answer !== 'no').length;
+
 export type NameLists = {
   /** Cards for this parent to answer, oldest first. */
   deck: BabyName[];

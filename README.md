@@ -67,6 +67,7 @@ big day and the weeks after. Everything stays encrypted on the phone.
 | Reminders for feeds and medicine, and kind, rare notes to add details later | 🧪 0.9.0, next build |
 | Expecting together: roles for mom-to-be and dad-to-be, a weekly idea, Ready for the day, letters to baby | 🧪 0.10.0, next build |
 | Names together: one parent suggests, the other swipes, and you get one list you both love | 🧪 0.10.0, next build |
+| Plans: a Family plan switch, free access given by the owner, and a 30-day trial. Limits are off until the store launch | 🧪 0.11.0, next build |
 | End-to-end encrypted backup & partner sync (Supabase free tier, email link sign-in, QR pairing) | 🧪 0.2.0, in testing |
 
 ## Tech stack

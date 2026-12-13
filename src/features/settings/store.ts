@@ -2,6 +2,7 @@ import { create } from 'zustand';
 
 import { getDatabase } from '@/db/client';
 import type { Role } from '@/features/people/roles';
+import type { PlanInfo } from '@/features/plan/plan';
 import type { Look } from '@/theme/tokens';
 
 export type ThemePref = 'system' | 'light' | 'dark';
@@ -46,6 +47,8 @@ export type SettingsValues = {
   trialExtraUntil: string | null;
   /** The last week (and version) the server was told this account is in use. */
   activeMark: string | null;
+  /** Free or Family, as the server said last. See src/features/plan. */
+  plan: PlanInfo | null;
 };
 
 const defaults: SettingsValues = {
@@ -75,6 +78,7 @@ const defaults: SettingsValues = {
   trialStartedAt: null,
   trialExtraUntil: null,
   activeMark: null,
+  plan: null,
 };
 
 type SettingsStore = SettingsValues & {

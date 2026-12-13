@@ -12,6 +12,7 @@ import { forgetRole } from '@/features/people/repo';
 import { clearSyncedData, enqueueAllRows, SYNCED_TABLES } from '@/db/write';
 import { markActive } from '@/features/account/activity';
 import { getHousehold } from '@/features/household/repo';
+import { forgetPlan, refreshPlan } from '@/features/plan/store';
 import { getOptionalConsent, grantOptionalConsent, withdrawOptionalConsent } from '@/features/privacy/repo';
 import { useSettings } from '@/features/settings/store';
 import { SYNC_NOTICE_VERSION } from '@/features/sync/notice';
@@ -73,6 +74,7 @@ export const useSync = create<SyncStore>((set, get) => {
     set({ email, status: householdId ? 'on' : 'signed_in', checked: true, error: null });
     startAutoSync();
     void markActive();
+    void refreshPlan(true);
   }
 
   /** Keeps up with a sign-in that ends or is renewed by itself. Only notes it: calling Supabase in here would wait forever. */
@@ -90,6 +92,7 @@ export const useSync = create<SyncStore>((set, get) => {
     await supabase().auth.signOut({ scope: 'local' }).catch(() => undefined);
     await writeSyncState({ remote_household: null, pull_cursor: null, last_synced_at: null });
     await useSettings.getState().set('activeMark', null);
+    await forgetPlan();
     set({ status: 'signed_out', email: null, householdId: null, error: null, checked: true });
   }
 
@@ -107,7 +110,9 @@ export const useSync = create<SyncStore>((set, get) => {
     AppState.addEventListener('change', (s) => {
       if (s !== 'active') return;
       void get().syncNow();
-      if (signedIn()) void markActive();
+      if (!signedIn()) return;
+      void markActive();
+      void refreshPlan();
     });
     setInterval(() => {
       if (AppState.currentState === 'active') void get().syncNow();
@@ -129,6 +134,8 @@ export const useSync = create<SyncStore>((set, get) => {
     }
     if (!(await getOptionalConsent(SYNC_NOTICE_VERSION))) await grantOptionalConsent(SYNC_NOTICE_VERSION);
     set({ status: 'on', error: null });
+    // The family joined here may have another plan.
+    void refreshPlan(true);
     await refresh();
   }
 
@@ -157,7 +164,10 @@ export const useSync = create<SyncStore>((set, get) => {
           status: !known ? 'signed_out' : householdId ? 'on' : 'signed_in',
           checked: true,
         });
-        if (user) void markActive();
+        if (user) {
+          void markActive();
+          void refreshPlan();
+        }
       } catch (e) {
         set({ error: friendlyError(e) });
       }

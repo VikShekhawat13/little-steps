@@ -1,4 +1,4 @@
-# Test scenarios (0.8.0)
+# Test scenarios (0.11.0)
 
 Manual checks to run on a real Android phone before the release is used day to day.
 Run the **Must** scenarios on every build; **Should** ones when time allows.
@@ -298,6 +298,25 @@ Install the same version on both phones first. Y4 to Y9 need no sync unless it s
 | Y16 | Must | After the birth | Add the baby | More says Mom, Dad or Parent; names and letters are still there |
 | Y17 | Should | Animations off | Phone setting "Remove animations" | No flying cards; answers still work |
 
+## Z. Plans and free access
+
+Z1–Z6 need the plans script in Supabase. Z7–Z12 need a build with `EXPO_PUBLIC_PLAN_LIMITS=on`.
+
+| ID | Priority | Scenario | Steps | Expected |
+|---|---|---|---|---|
+| Z1 | Must | Nothing is closed | More → Your plan, no gift | "Everything is open"; names, months, trends and themes all work |
+| Z2 | Must | Give access | `give_access` with your own email, open Your plan | "Family plan, a gift" |
+| Z3 | Must | The partner has it too | Partner's phone in the same family → Your plan | Also a gift |
+| Z4 | Must | Take it back | `take_back`, open Your plan | "Everything is open" |
+| Z5 | Should | With an end date | Give access until today | Says until today; gone tomorrow |
+| Z6 | Must | Offline | With a gift, flight mode, restart | Still the Family plan |
+| Z7 | Must | Sixth name | Suggest 6 names as one parent | The sixth shows the Family plan; what you typed is still there |
+| Z8 | Must | A place comes back | Partner answers "Not for me" to one, try again | The name is added |
+| Z9 | Must | Older weeks | Baby of 3 weeks or more: Highlights → Earlier, twice | Last week opens; the one before shows the Family plan. Baby history shows everything |
+| Z10 | Must | First two weeks | Baby of 1 week: Month and Trends | Open |
+| Z11 | Must | 30 days | Your plan → Try it for 30 days | Everything opens, on both phones; it can't be started again |
+| Z12 | Must | Never in the way | Contractions, kicks, Ready for the day, export, without the plan | No mention of a plan |
+
 ## Automated checks (run by the developer on every change)
 
 `npm run typecheck`, `npm run lint` and `npm test` cover:
@@ -312,6 +331,7 @@ Install the same version on both phones first. Y4 to Y9 need no sync unless it s
 - new-parent flows, growth, corrections and kicks added later, against a real database (`src/db/__tests__/parent.test.ts`)
 - baby timers, details later, and feed and medicine reminders, against a real database (`src/db/__tests__/tracking.test.ts`)
 - roles, names, letters and people to call, against a real database (`src/db/__tests__/together.test.ts`)
+- plans: what is free, the end of a trial or gift, five names, offline and odd answers (`src/features/plan`)
 - weekly ideas: no health advice, nothing about boy or girl, every week has one (`src/content`)
 - kind notes: at most two a day, never in quiet hours, and wording that never says forgot or missing (`src/features/reminders`)
 - highlights never judge, gaps stay gaps, look-ahead dates (`src/features/highlights`)

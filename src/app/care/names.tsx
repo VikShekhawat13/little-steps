@@ -11,6 +11,9 @@ import { NAME_MAX, nameLists, type Answer, type BabyName, type NameLists } from 
 import { answerName, suggestName, useNames } from '@/features/names/repo';
 import { addPartner, myId, usePeople } from '@/features/people/repo';
 import { otherRole, roleLabel } from '@/features/people/roles';
+import { FREE_NAMES } from '@/features/plan/plan';
+import { PlanHint } from '@/features/plan/PlanHint';
+import { usePlan } from '@/features/plan/store';
 import { useSettings } from '@/features/settings/store';
 import { haptic } from '@/lib/haptics';
 import { space } from '@/theme/tokens';
@@ -137,11 +140,15 @@ function Suggest({ viewer }: { viewer: string }) {
   const [name, setName] = useState('');
   const [reason, setReason] = useState('');
   const [busy, setBusy] = useState(false);
+  const [full, setFull] = useState(false);
+  const { open } = usePlan();
 
   const send = async () => {
     setBusy(true);
     try {
-      const result = await suggestName(viewer, name, reason);
+      const result = await suggestName(viewer, name, reason, open ? undefined : FREE_NAMES);
+      setFull(result === 'full');
+      if (result === 'full') return;
       if (result === 'already') return showToast(`${name.trim()} is already on your list`, 'list');
       if (result === 'sent') {
         haptic.success();
@@ -160,6 +167,12 @@ function Suggest({ viewer }: { viewer: string }) {
       <TextField label="Name" value={name} onChangeText={setName} maxLength={NAME_MAX} autoCapitalize="words" autoCorrect={false} />
       <TextField label="Why I like it (optional)" value={reason} onChangeText={setReason} maxLength={120} placeholder="e.g. it means star" />
       <Button label="Add to the pile" icon="add" disabled={!name.trim()} loading={busy} onPress={() => void send()} />
+      {full && !open ? (
+        <PlanHint
+          title={`Your ${FREE_NAMES} places are taken`}
+          body="A name gives its place back when the answer is “Not for me”, or when you take it off the list. With the Family plan there is no limit."
+        />
+      ) : null}
     </Card>
   );
 }

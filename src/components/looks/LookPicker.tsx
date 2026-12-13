@@ -1,8 +1,10 @@
 import { Ionicons } from '@expo/vector-icons';
+import { router } from 'expo-router';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { Text } from '@/components/ui/Text';
 import { track } from '@/features/analytics/usage';
+import { usePlan } from '@/features/plan/store';
 import { useSettings } from '@/features/settings/store';
 import { haptic } from '@/lib/haptics';
 import { palettes, radius, space, type Look } from '@/theme/tokens';
@@ -10,9 +12,9 @@ import { useTheme } from '@/theme/useTheme';
 import { Drawing, Elephant, HeartShape, Plant } from './art';
 import { crayons } from './crayons';
 
-const looks: { id: Look; name: string; about: string }[] = [
+const looks: { id: Look; name: string; about: string; family?: boolean }[] = [
   { id: 'classic', name: 'Classic', about: 'Soft, simple and calm' },
-  { id: 'jungle', name: 'Little Jungle', about: 'Two elephants in a jungle that grows with your weeks' },
+  { id: 'jungle', name: 'Little Jungle', about: 'Two elephants in a jungle that grows with your weeks', family: true },
   { id: 'crayon', name: 'Crayon Box', about: 'A sketchbook of your life that you colour in' },
 ];
 
@@ -20,18 +22,22 @@ const looks: { id: Look; name: string; about: string }[] = [
 export function LookPicker() {
   const { c, look, scheme, shape } = useTheme();
   const setSetting = useSettings((s) => s.set);
+  const { open } = usePlan();
   return (
     <View accessibilityRole="radiogroup" accessibilityLabel="Theme" style={styles.list}>
       {looks.map((l) => {
         const selected = l.id === look;
+        // Somebody who already uses it keeps it when a plan ends.
+        const closed = !!l.family && !open && !selected;
         return (
           <Pressable
             key={l.id}
             accessibilityRole="radio"
             accessibilityState={{ selected, checked: selected }}
-            accessibilityLabel={`${l.name}. ${l.about}`}
+            accessibilityLabel={`${l.name}. ${l.about}${closed ? '. In the Family plan' : ''}`}
             onPress={() => {
               if (selected) return;
+              if (closed) return router.push('/settings/plan');
               void haptic.success();
               void setSetting('look', l.id);
               track('look_changed', { look: l.id });
@@ -52,11 +58,11 @@ export function LookPicker() {
             <View style={styles.flex}>
               <Text variant="bodyStrong">{l.name}</Text>
               <Text variant="small" tone="muted">
-                {l.about}
+                {closed ? 'In the Family plan' : l.about}
               </Text>
             </View>
             <Ionicons
-              name={selected ? 'checkmark-circle' : 'ellipse-outline'}
+              name={selected ? 'checkmark-circle' : closed ? 'sparkles' : 'ellipse-outline'}
               size={24}
               color={selected ? c.primary : c.textMuted}
             />

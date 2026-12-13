@@ -94,10 +94,38 @@ It runs every Monday at 03:17 UTC.
 
 ---
 
+## Free access for family and friends
+
+From 0.11.0 you can give people the Family plan without payment. First run
+[`supabase/migrations/20261214000001_plans.sql`](../supabase/migrations/20261214000001_plans.sql) once, the same way as step 1.
+
+Then, in the SQL Editor, change the example and **Run**:
+
+```sql
+select reports.give_access('cousin@example.com', 'cousin');                -- no end
+select reports.give_access('friend@example.com', 'friend', '2027-12-31');  -- until and including this day
+select reports.take_back('cousin@example.com');                            -- take it back
+select * from reports.gift_list;                                           -- who has it, and whether they use it
+```
+
+- Use the email they sign in with. It also works before they have signed up.
+- It covers their whole family. The app notices when it is opened with internet, or straight away under **More → Your plan**.
+- Running `give_access` again for the same address changes the end date.
+- **Ask people before you add them.** Being on this list suggests a pregnancy or a baby. Never put the list in a file, a chat or a commit.
+- Somebody who deletes their account is taken off the list too.
+
+Delete addresses that nobody signed up with after 90 days, as the privacy notice promises. Run once (needs step 5):
+
+```sql
+select cron.schedule('forget-unused-gifts', '23 3 * * 1', 'select reports.forget_unused_gifts()');
+```
+
+How many families are trying the plan: `select * from reports.trials;`
+
 ## Your numbers
 
 SQL Editor → paste → **Run**. Save each as a query called "Numbers", "Weeks" and so on, to open it with one click.
-They show totals only, never an email address.
+They show totals only. The one list with email addresses is `reports.gift_list`, with those you typed in yourself.
 
 ```sql
 select * from reports.overview;

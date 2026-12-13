@@ -21,7 +21,7 @@ export function WeekCard({ baby }: { baby: Child }) {
   const logs = useLogsBetween(baby.id, from, to).data;
   if (!logs) return null;
   const s = periodStats(logs, from, to, now);
-  const numbers = [`${s.feeds} feeds`, `${s.nappies} nappies`, s.sleepMs ? `${Math.round(s.sleepMs / 3_600_000)} h of sleep` : null].filter(Boolean).join(' · ');
+  const numbers = [`${s.feeds} feed${s.feeds === 1 ? '' : 's'}`, `${s.nappies} ${s.nappies === 1 ? 'nappy' : 'nappies'}`, s.sleepMs ? `${Math.round(s.sleepMs / 3_600_000)} h of sleep` : null].filter(Boolean).join(' · ');
   const title = finished ? `Week ${week} with ${baby.nickname} is complete` : `Week ${week} with ${baby.nickname}`;
   return (
     <Card
