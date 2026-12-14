@@ -38,6 +38,8 @@ type SyncStore = {
   completeLink: (code: string) => Promise<void>;
   /** Finishes sign-in with the number in the email, for when the link can't be opened on this phone. */
   verifyCode: (email: string, code: string) => Promise<void>;
+  /** For the few accounts that were given a password in Supabase, such as the one for store reviewers. */
+  signInWithPassword: (email: string, password: string) => Promise<void>;
   /** First phone: register the family, create the key and upload everything. */
   turnOn: () => Promise<void>;
   syncNow: () => Promise<void>;
@@ -196,6 +198,12 @@ export const useSync = create<SyncStore>((set, get) => {
         type: 'email',
       });
       if (error) throw new Error(friendlyError(error));
+      await welcome(data.user?.email ?? null);
+    },
+
+    async signInWithPassword(email, password) {
+      const { data, error } = await supabase().auth.signInWithPassword({ email: email.trim().toLowerCase(), password });
+      if (error) throw new Error(/credentials/i.test(error.message) ? 'That email and password don’t match.' : friendlyError(error));
       await welcome(data.user?.email ?? null);
     },
 

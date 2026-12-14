@@ -5,23 +5,35 @@ import {
   Nunito_800ExtraBold,
   useFonts,
 } from '@expo-google-fonts/nunito';
-import { Stack } from 'expo-router';
+import { Stack, type ErrorBoundaryProps } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
-import { Platform, StyleSheet, View } from 'react-native';
+import { Platform } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { CoachmarkProvider } from '@/components/coachmarks/Coachmarks';
-import { Button, Text, ToastHost } from '@/components/ui';
+import { ToastHost } from '@/components/ui';
 import { useBoot } from '@/features/app/boot';
+import { ErrorScreen } from '@/features/app/ErrorScreen';
 import { LockGate } from '@/features/lock/LockGate';
 import { configureNotifications } from '@/lib/notifications';
-import { space } from '@/theme/tokens';
 import { useTheme } from '@/theme/useTheme';
 
 void SplashScreen.preventAutoHideAsync();
 configureNotifications();
+
+/** Shown instead of a blank or closed app when a screen fails. */
+export function ErrorBoundary({ error, retry }: ErrorBoundaryProps) {
+  useEffect(() => {
+    void SplashScreen.hideAsync();
+  }, []);
+  return (
+    <SafeAreaProvider>
+      <ErrorScreen title="Sorry, something went wrong" body="What you saved is still on this phone." detail={error.message} onRetry={() => void retry()} />
+    </SafeAreaProvider>
+  );
+}
 
 export default function RootLayout() {
   const [fontsLoaded] = useFonts({ Nunito_400Regular, Nunito_600SemiBold, Nunito_700Bold, Nunito_800ExtraBold });
@@ -73,22 +85,7 @@ function App() {
 }
 
 function BootError() {
-  const { c } = useTheme();
   const error = useBoot((s) => s.error);
   const boot = useBoot((s) => s.boot);
-  return (
-    <View style={[styles.error, { backgroundColor: c.bg }]}>
-      <Text variant="title" align="center">
-        Something went wrong opening your data
-      </Text>
-      <Text tone="muted" align="center">
-        {error}
-      </Text>
-      <Button label="Try again" icon="refresh" onPress={() => void boot()} />
-    </View>
-  );
+  return <ErrorScreen title="Your data couldn’t be opened" body="Nothing was deleted. Please try again." detail={error} onRetry={() => void boot()} />;
 }
-
-const styles = StyleSheet.create({
-  error: { flex: 1, justifyContent: 'center', padding: space.xl, gap: space.lg },
-});

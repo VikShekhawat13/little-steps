@@ -25,8 +25,10 @@ export function EmailSignIn({ onStuck, onSignedIn }: Props) {
   const { c } = useTheme();
   const sendLink = useSync((s) => s.sendLink);
   const verifyCode = useSync((s) => s.verifyCode);
+  const signInWithPassword = useSync((s) => s.signInWithPassword);
   const [email, setEmail] = useState('');
   const [code, setCode] = useState('');
+  const [password, setPassword] = useState<string | null>(null);
   const [sentTo, setSentTo] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -57,11 +59,11 @@ export function EmailSignIn({ onStuck, onSignedIn }: Props) {
     }
   };
 
-  const signInWithCode = async () => {
+  const signIn = async (how: () => Promise<void>) => {
     setBusy(true);
     setError(null);
     try {
-      await verifyCode(sentTo!, code);
+      await how();
       haptic.success();
       onSignedIn?.();
     } catch (e) {
@@ -70,6 +72,49 @@ export function EmailSignIn({ onStuck, onSignedIn }: Props) {
       setBusy(false);
     }
   };
+
+  // Only for accounts that were given a password, such as the one for store reviewers, who can't read our emails.
+  if (password != null) {
+    return (
+      <View style={styles.wrap}>
+        <TextField
+          label="Your email"
+          value={email}
+          onChangeText={setEmail}
+          keyboardType="email-address"
+          autoCapitalize="none"
+          autoComplete="email"
+          autoCorrect={false}
+        />
+        <TextField
+          label="Password"
+          value={password}
+          onChangeText={setPassword}
+          secureTextEntry
+          autoCapitalize="none"
+          autoComplete="current-password"
+          autoCorrect={false}
+          error={error ?? undefined}
+          hint="Only for accounts that were given a password. Most people sign in with a link by email."
+        />
+        <Button
+          label="Sign in"
+          loading={busy}
+          disabled={!EMAIL.test(email.trim()) || !password}
+          onPress={() => void signIn(() => signInWithPassword(email, password))}
+        />
+        <Button
+          label="Use a link by email instead"
+          variant="ghost"
+          size="md"
+          onPress={() => {
+            setPassword(null);
+            setError(null);
+          }}
+        />
+      </View>
+    );
+  }
 
   if (!sentTo) {
     return (
@@ -87,6 +132,15 @@ export function EmailSignIn({ onStuck, onSignedIn }: Props) {
           hint="We’ll email you a sign-in link. No password needed."
         />
         <Button label="Email me a sign-in link" icon="mail" loading={busy} disabled={!EMAIL.test(email.trim())} onPress={() => void send()} />
+        <Button
+          label="I was given a password"
+          variant="ghost"
+          size="md"
+          onPress={() => {
+            setPassword('');
+            setError(null);
+          }}
+        />
       </View>
     );
   }
@@ -115,7 +169,7 @@ export function EmailSignIn({ onStuck, onSignedIn }: Props) {
         maxLength={12}
         hint="For when you read your email on another device. If the email has no code, use the link."
       />
-      {code ? <Button label="Sign in with the code" loading={busy} disabled={!/^\d{6,10}$/.test(code.replace(/\s/g, ''))} onPress={() => void signInWithCode()} /> : null}
+      {code ? <Button label="Sign in with the code" loading={busy} disabled={!/^\d{6,10}$/.test(code.replace(/\s/g, ''))} onPress={() => void signIn(() => verifyCode(sentTo, code))} /> : null}
       {error ? <Text tone="danger">{error}</Text> : null}
       <View style={styles.row}>
         <Button

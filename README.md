@@ -4,7 +4,7 @@
 Count kicks, keep track of doctor visits, vaccines and tests, and work through checklists for the
 big day and the weeks after. Everything stays encrypted on the phone.
 
-> Status: **in active development** (all planned features built; 0.3.0 in testing). Android first, iOS later.
+> Status: **in active development** (all planned features built; preparing the Google Play test). Android first, iOS later.
 
 ---
 
@@ -68,6 +68,7 @@ big day and the weeks after. Everything stays encrypted on the phone.
 | Expecting together: roles for mom-to-be and dad-to-be, a weekly idea, Ready for the day, letters to baby | 🧪 0.10.0, next build |
 | Names together: one parent suggests, the other swipes, and you get one list you both love | 🧪 0.10.0, next build |
 | Plans: a Family plan switch, free access given by the owner, and a 30-day trial. Limits are off until the store launch | 🧪 0.11.0, next build |
+| Ready for the store: own icon, contact, error screen, public privacy and delete-account pages | 🧪 0.12.0, next build |
 | End-to-end encrypted backup & partner sync (Supabase free tier, email link sign-in, QR pairing) | 🧪 0.2.0, in testing |
 
 ## Tech stack
@@ -133,6 +134,7 @@ npx expo start          # Expo Go works for UI; the database is NOT encrypted th
 npm run typecheck
 npm run lint
 npm test
+npm run site            # builds the privacy and delete-account pages into dist/site
 ```
 
 Encrypted storage needs a real build (SQLCipher isn't in Expo Go):

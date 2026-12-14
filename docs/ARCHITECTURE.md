@@ -340,7 +340,16 @@ Rules, in `src/features/reminders/details.ts`:
 - **The phone decides what to show.** That is fine for features made from the family's own entries. Anything that costs
   money or lets other people in (relatives, later) must be checked on the server.
 
-### 6.15 Settings
+### 6.15 Contact, errors and the website (0.12.0)
+
+- `src/features/privacy/notice.ts` is the one source for the notice, the contact address and the website's address.
+  `scripts/build-site.mjs` turns it into static pages; `.github/workflows/website.yml` publishes them.
+- The root layout exports `ErrorBoundary`. It shows `ErrorScreen`, which uses as little of the app as possible. The error
+  text stays on the phone: it is not sent, and not put into the email to us.
+- Sign-in with a password exists only for accounts that were given one in Supabase (store reviewers).
+- `join_household` refuses a third parent. The family's row is locked, so two people can't both take the last place.
+
+### 6.16 Settings
 Optional app lock, theme, export all data (JSON), delete everything, privacy notice, consent
 record, content sources, app version.
 

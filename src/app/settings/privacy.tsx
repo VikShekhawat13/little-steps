@@ -3,7 +3,8 @@ import { Alert, StyleSheet, View } from 'react-native';
 
 import { Button, Card, Screen, Text } from '@/components/ui';
 import { useBoot } from '@/features/app/boot';
-import { noticeFull, NOTICE_VERSION } from '@/features/privacy/notice';
+import { emailUs, openPage } from '@/features/app/contact';
+import { noticeFull, NOTICE_VERSION, PRIVACY_PAGE } from '@/features/privacy/notice';
 import { getCurrentConsent, type ConsentRecord } from '@/features/privacy/repo';
 import { useQuery } from '@/db/useQuery';
 import { authenticate } from '@/features/lock/lock';
@@ -61,6 +62,8 @@ export default function PrivacySettings() {
         </View>
       ))}
 
+      <Button label="Write to us" variant="secondary" icon="mail" onPress={emailUs} />
+      <Button label="Open this notice as a web page" variant="ghost" icon="open-outline" onPress={() => openPage(PRIVACY_PAGE)} />
       <Button label="Withdraw consent" variant="danger" icon="close-circle" onPress={withdraw} />
     </Screen>
   );

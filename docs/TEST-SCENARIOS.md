@@ -317,6 +317,19 @@ Z1–Z6 need the plans script in Supabase. Z7–Z12 need a build with `EXPO_PUBL
 | Z11 | Must | 30 days | Your plan → Try it for 30 days | Everything opens, on both phones; it can't be started again |
 | Z12 | Must | Never in the way | Contractions, kicks, Ready for the day, export, without the plan | No mention of a plan |
 
+## AA. Ready for the store (0.12.0)
+
+AA4 needs the two-parents script in Supabase, AA5 an account with a password (see ACCOUNTS-SETUP.md).
+
+| ID | Priority | Scenario | Steps | Expected |
+|---|---|---|---|---|
+| AA1 | Gate | Update keeps everything | Install 0.12.0 over the app you have | All entries are still there; the icon is two baby footprints |
+| AA2 | Must | Write to us | More → Write to us | Your email app opens with the address and the version, nothing about you |
+| AA3 | Must | Privacy page | More → Privacy & consent → Open this notice as a web page | The page opens with the same text |
+| AA4 | Must | No third parent | With both parents in the family, scan an invite with a third account | "This family already has two parents." |
+| AA5 | Must | Sign in with a password | Your account → I was given a password | Signed in. A wrong password says the two don't match |
+| AA6 | Should | Reminder icon | Wait for any reminder | Two small footprints, not a grey square |
+
 ## Automated checks (run by the developer on every change)
 
 `npm run typecheck`, `npm run lint` and `npm test` cover:

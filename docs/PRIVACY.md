@@ -1,6 +1,6 @@
 # Little Steps — Privacy & Data Governance
 
-Status: **design record, v1 (personal use)** · Last updated: 2026-12-13
+Status: **design record, v1 (personal use)** · Last updated: 2026-12-14
 
 This document records how Little Steps stores and processes personal data, and how that maps
 to the laws it is designed to meet. It is the accountability record required by GDPR Art. 5(2)
@@ -36,7 +36,9 @@ obtain. Optional later: Google Play independent security review (MASVS-based).
 | Data principal / data subject | The parents using the app; the baby (data entered by a parent) |
 | Data fiduciary / controller | The app publisher (personal use: the household itself) |
 | Processor | Supabase Inc., under its Data Processing Agreement; region **ap-south-1 (Mumbai)**. Stores the account (email, sign-up and last sign-in time, weeks of use with app version) and, if sync is turned on, ciphertext. Nothing before a person signs in |
-| Processor | The email sender connected to Supabase (see ACCOUNTS-SETUP.md). Sees the address and the sign-in email. Name it here once chosen |
+| Processor | The email sender connected to Supabase (see ACCOUNTS-SETUP.md). **Google (Gmail)**, through the app's own mailbox, until a domain replaces it. Sees the address and the sign-in email |
+| Processor (only when someone writes to us) | Google (Gmail): the message and the sender's address, deleted when the matter is closed |
+| Website host | GitHub Pages: the privacy policy and the delete-account page. No cookies, scripts or counting; GitHub sees the visitor's internet address |
 | Processor (only if a parent turns on usage statistics) | PostHog Inc., **EU Cloud (Frankfurt)**, under its Data Processing Agreement. Receives only the events in §3a |
 | Others | None. No ads, crash reporting or other third parties |
 
@@ -138,9 +140,9 @@ Off by default. A parent can turn them on during setup or in More, and off again
 |---|---|
 | Access & portability (GDPR Art. 15, 20; DPDPA s.11) | Settings → **Export all data** (readable JSON) |
 | Correction (GDPR Art. 16; DPDPA s.12) | Edit any record in place |
-| Erasure (GDPR Art. 17; DPDPA s.12) | Settings → **Delete everything** (phone + cloud copy + sign-in account when sync is on); Backup & partner sync → **Delete the cloud copy** |
+| Erasure (GDPR Art. 17; DPDPA s.12) | Settings → **Delete everything** (phone + cloud copy + sign-in account when sync is on); Backup & partner sync → **Delete the cloud copy**. Without the app: by email, then `reports.delete_account('…')` in Supabase |
 | Withdraw consent (GDPR Art. 7(3); DPDPA s.6(4)) | Settings → withdraw; app stops and offers deletion. Usage statistics: one switch in More |
-| Grievance (DPDPA s.13) | Contact address in the privacy notice (needed before public release) |
+| Grievance (DPDPA s.13) | Contact address in the privacy notice, the app (More → Write to us) and the website. Answer within 30 days |
 | Nomination (DPDPA s.14) | Partner pairing (invite QR) gives the other parent full access; formal process before public release |
 
 ---
@@ -190,9 +192,9 @@ Full DPIA to be completed before any public release (GDPR Art. 35).
 ## 9. Pre-release checklist (later, not needed for personal use)
 
 - [ ] Lawyer review of notice, consent flow and this document
-- [ ] Public privacy policy URL and grievance contact
+- [x] Public privacy policy URL and grievance contact
 - [ ] Google Play Data safety form and Health apps declaration
-- [ ] Medical disclaimer in app and store listing
+- [x] Medical disclaimer in app and store listing
 - [ ] Clinician review of all bundled templates
 - [ ] OWASP MASVS L1 self-assessment recorded
 - [ ] Full DPIA
@@ -204,6 +206,7 @@ Full DPIA to be completed before any public release (GDPR Art. 35).
 
 | Date | Change |
 |---|---|
+| 2026-12-14 | 0.12.0: contact address, who is responsible, how long data is kept, complaints and "18 or older" added to the notice, still version 2026-12-14 because nothing about the processing changed and 0.11.0 was never released. Public website built from the same text. At most two parents per family, enforced on the server. Unused storage and overlay permissions removed |
 | 2026-12-14 | 0.11.0: notice 2026-12-14 (asks for consent again). Plans: the day a trial began, and an owner-only list of people with free access |
 | 2026-12-11 | Initial version: v1 personal-use design, no attachments, no task assignment, Supabase E2EE sync planned |
 | 2026-12-13 | 0.10.0: notice 2026-12-13b (asks for consent again). Roles, baby names with answers, letters (shared, or phone only), and people to call on the day, including other people's phone numbers |

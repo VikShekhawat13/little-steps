@@ -122,6 +122,22 @@ select cron.schedule('forget-unused-gifts', '23 3 * * 1', 'select reports.forget
 
 How many families are trying the plan: `select * from reports.trials;`
 
+## Two parents, deletion by email, and the reviewers' account (0.12.0)
+
+Run `supabase/migrations/20261214000002_two_parents.sql` once (SQL Editor → New query → paste → Run).
+From then on the server lets at most two parents into a family.
+
+**Someone asks by email to delete their account.** Check that the email comes from the address of the account. If in
+doubt, write back to that address and wait for a yes. Then:
+
+```sql
+select reports.delete_account('parent@example.com');   -- can't be undone
+```
+
+**Google's reviewers** can't read emailed codes, so they need one account with a password:
+Authentication → Users → **Add user** → a made-up address, a new password, **Auto Confirm User** on. Type both only
+there and in Play Console → App content → Sign-in details. In the app: Your account → **I was given a password**.
+
 ## Your numbers
 
 SQL Editor → paste → **Run**. Save each as a query called "Numbers", "Weeks" and so on, to open it with one click.
@@ -158,8 +174,7 @@ select * from reports.versions;   -- which app versions are in use this week
 
 - Move Supabase to the **Pro** plan: the free plan has no backups and pauses after a week without use.
 - Use your own domain for email (option B).
-- Put up a web page where people can ask for their account to be deleted. Google Play asks for one besides the
-  button in the app.
+- Check that the website is up: `npm run site` builds it, GitHub Pages publishes it on every change of the notice.
 - Sign in to Supabase with two-factor authentication. The list of accounts is a list of people who are expecting
   or have a baby: treat it as sensitive.
 

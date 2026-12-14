@@ -1,9 +1,15 @@
 /**
- * The privacy notice shown at first launch and in More → Privacy.
+ * The privacy notice shown at first launch and in More → Privacy, and on the public website
+ * (scripts/build-site.mjs reads this file, so it must not import anything).
  * Bump NOTICE_VERSION whenever the meaning changes; users are asked to agree again.
  * Keep in step with docs/PRIVACY.md.
  */
 export const NOTICE_VERSION = '2026-12-14';
+
+/** Public on purpose: shown in the app, on the website and in the store. */
+export const CONTACT_EMAIL = 'littlesteps.guardians@gmail.com';
+export const WEBSITE = 'https://vikshekhawat13.github.io/little-steps/';
+export const PRIVACY_PAGE = `${WEBSITE}privacy/`;
 
 /** What changed in this version, for people who agreed to an earlier one. */
 export const noticeChanges =
@@ -56,7 +62,7 @@ export const noticeFull = [
       'We keep your email address, the day you signed up, the last sign-in, and for 13 months in which weeks you used the app and with which version. We use this to sign you in, to keep your backup and your family apart from others, and to count how many people use the app. For those counts we only look at totals. ' +
       'We also keep which plan your family has: the day you started the 30 days to try the Family plan, if you did, and, if we gave you the plan as a gift, your email address with a short note such as “cousin” and an end date. An address on that gift list that nobody signs up with is deleted after about three months. ' +
       'Because this is an app for pregnancy and babies, having an account already says something personal about you. So we never give the list to anyone, and never use it for advertising. ' +
-      'Accounts are kept by Supabase in Mumbai, India, until you delete yours under More → Your account. An address that was typed in but never confirmed is deleted after about a month. The emails are sent for us by an email service, which sees your address but not what you write in the app.',
+      'Accounts are kept by Supabase in Mumbai, India, until you delete yours under More → Your account. An address that was typed in but never confirmed is deleted after about a month. The sign-in emails are sent through Google’s email service (Gmail), which sees your address but not what you write in the app.',
   },
   {
     heading: 'Why',
@@ -77,9 +83,23 @@ export const noticeFull = [
       'You can turn them off at any time in More. That deletes the random number from your phone. Because what was already sent is not linked to you, we cannot pick it out afterwards.',
   },
   {
+    heading: 'How long we keep it',
+    body:
+      'What is on your phone stays until you delete it or remove the app. Your account and the encrypted copy stay on the server until you delete them. Then they are gone from the server at once, and from the server company’s own backup copies after about a week.',
+  },
+  {
     heading: 'Your rights',
     body:
-      'You can see, correct, export and delete all of your data at any time from inside the app. You can withdraw this consent at any time from More → Privacy; the app will then offer to delete everything.',
+      'You can see, correct, export and delete all of your data at any time from inside the app. You can withdraw this consent at any time from More → Privacy & consent; the app then deletes everything. ' +
+      'You can also ask us by email, name someone to act for you, and complain. If our answer doesn’t help, you can turn to the Data Protection Board of India, or to the data protection authority where you live.',
+  },
+  {
+    heading: 'How to reach us',
+    body: `Little Steps is made by an independent developer in India, named on the app’s Google Play page, who is responsible for your data. Write to ${CONTACT_EMAIL} with any question, request or complaint. We answer within 30 days. We then have your email and its contents in our mailbox at Google, and delete them when the matter is closed. Please don’t send health details.`,
+  },
+  {
+    heading: 'Who it is for',
+    body: 'For parents and parents-to-be aged 18 or older. It is not meant for children to use.',
   },
   {
     heading: 'About your baby’s information',

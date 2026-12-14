@@ -7,11 +7,13 @@ import { LookPicker } from '@/components/looks/LookPicker';
 import { Card, ListRow, Screen, Segmented, showToast, Text } from '@/components/ui';
 import { useAccount } from '@/features/account/useAccount';
 import { useBoot } from '@/features/app/boot';
+import { emailUs } from '@/features/app/contact';
 import { setUsageStats, track, usageConfigured } from '@/features/analytics/usage';
 import { stageOf, useHousehold } from '@/features/household/repo';
 import { authenticate, canUseAppLock } from '@/features/lock/lock';
 import { roleLabel } from '@/features/people/roles';
 import { usePlan } from '@/features/plan/store';
+import { CONTACT_EMAIL } from '@/features/privacy/notice';
 import { useDataActions } from '@/features/privacy/useDataActions';
 import { refreshReminders } from '@/features/reminders/reminders';
 import { useSettings, type ThemePref } from '@/features/settings/store';
@@ -225,6 +227,7 @@ export default function More() {
             router.navigate('/');
           }}
         />
+        <ListRow icon="mail" title="Write to us" subtitle={CONTACT_EMAIL} onPress={emailUs} />
       </Section>
 
       <CoachTarget id="more.data">
@@ -258,6 +261,7 @@ export default function More() {
 
       <Text variant="small" tone="muted" align="center">
         Little Steps {Constants.expoConfig?.version ?? ''} · {encrypted ? 'Encrypted storage on' : 'Dev build: storage not encrypted'}
+        {'\n'}A diary, not medical advice. Ask your doctor or midwife.
         {'\n'}Made with care for your family 💗
       </Text>
     </Screen>

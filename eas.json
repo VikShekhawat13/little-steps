@@ -3,7 +3,7 @@
   "build": {
     "development": { "developmentClient": true, "distribution": "internal" },
     "preview": { "distribution": "internal", "environment": "preview", "android": { "buildType": "apk" } },
-    "production": { "android": { "buildType": "app-bundle" }, "autoIncrement": true }
+    "production": { "distribution": "store", "environment": "preview", "android": { "buildType": "app-bundle" } }
   },
   "submit": { "production": {} }
 }

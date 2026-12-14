@@ -29,7 +29,7 @@ jest.mock('expo-constants', () => ({ __esModule: true, default: { expoConfig: { 
 const mockForget = jest.fn(async () => undefined);
 jest.mock('@/crypto/familyKey', () => ({ getFamilyKey: async () => null, forgetFamilyKey: () => mockForget() }));
 
-const mockAuth = { getSession: jest.fn(), verifyOtp: jest.fn(), signOut: jest.fn(), onAuthStateChange: jest.fn() };
+const mockAuth = { getSession: jest.fn(), verifyOtp: jest.fn(), signInWithPassword: jest.fn(), signOut: jest.fn(), onAuthStateChange: jest.fn() };
 const mockRpc = jest.fn();
 jest.mock('../supabase', () => ({
   ...jest.requireActual<typeof import('../supabase')>('../supabase'),
@@ -82,6 +82,16 @@ it('a wrong code says so and changes nothing', async () => {
   mockAuth.verifyOtp.mockResolvedValue({ data: { user: null }, error: new AuthError('Token has expired or is invalid', 403) });
   await expect(useSync.getState().verifyCode('a@example.com', '000000')).rejects.toThrow(/link or code didn’t work/);
   expect(useSync.getState().status).toBe('signed_out');
+});
+
+it('signs in with a password when the account was given one', async () => {
+  mockAuth.signInWithPassword.mockResolvedValueOnce({ data: { user: null }, error: new AuthError('Invalid login credentials', 400) });
+  await expect(useSync.getState().signInWithPassword('a@example.com', 'wrong')).rejects.toThrow(/don’t match/);
+  expect(useSync.getState().status).toBe('signed_out');
+  mockAuth.signInWithPassword.mockResolvedValueOnce({ data: { user: { email: 'a@example.com' } }, error: null });
+  await useSync.getState().signInWithPassword(' A@Example.com ', ' as typed ');
+  expect(mockAuth.signInWithPassword).toHaveBeenLastCalledWith({ email: 'a@example.com', password: ' as typed ' });
+  expect(useSync.getState()).toMatchObject({ status: 'signed_in', email: 'a@example.com' });
 });
 
 it('marks an account as in use once a week and once per version, and tries again after a failure', async () => {
