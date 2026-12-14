@@ -1,0 +1,88 @@
+/* Made-up data for store pictures. Copy to src/app/seed.tsx, take the pictures, then delete it. Never ship it. */
+import { router } from 'expo-router';
+import { useEffect, useState } from 'react';
+import { Text } from 'react-native';
+import { schedulePacks } from '@/content/schedules';
+import { useBoot } from '@/features/app/boot';
+import { createLog } from '@/features/baby/repo';
+import { createGrowth } from '@/features/baby/growth';
+import { createFirst } from '@/features/baby/firsts';
+import { createAppointment, addQuestion } from '@/features/appointments/repo';
+import { addPack, setDone } from '@/features/checklists/repo';
+import { createHousehold, listChildren, getActivePregnancy } from '@/features/household/repo';
+import { createPastSession, logMovement } from '@/features/kicks/repo';
+import { answerName, suggestName } from '@/features/names/repo';
+import { addPartner, chooseRole, myId } from '@/features/people/repo';
+import { grantConsent } from '@/features/privacy/repo';
+import { addSchedulePack } from '@/features/schedules/repo';
+import { useSettings } from '@/features/settings/store';
+import { getDatabase } from '@/db/client';
+
+const day = (d: number) => { const x = new Date(); x.setDate(x.getDate() + d); return x; };
+const ymd = (d: number) => { const x = day(d); return `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`; };
+const at = (d: number, h: number, m = 0) => { const x = day(d); x.setHours(h, m, 0, 0); return x.toISOString(); };
+const blank = { ended_at: null, method: null, amount_ml: null, name: null, dose: null, note: null, stool_color: null, stool_texture: null, stool_size: null };
+
+async function seed(who: string, look: string) {
+  const s = useSettings.getState();
+  await grantConsent();
+  await s.set('seenTips', ['today', 'today-baby-2', 'baby-3', 'calendar', 'kicks', 'lists', 'more', 'contractions', 'shopping', 'list', 'visit', 'kick-session']);
+  await s.set('look', look as never); await s.set('theme', 'light'); await s.set('detailNotes', false);
+  const { childId } = await createHousehold(who === 'baby' ? { nickname: 'Our family', baby: { nickname: 'Mia', birthDate: ymd(-74) } } : { nickname: 'Our family', dueDate: ymd(84), lmpDate: null });
+  await chooseRole('mom', true);
+  const dad = await addPartner('dad');
+  const me = await myId();
+  if (who !== 'baby') {
+    for (const [d, h, n] of [[-6, 21, 10], [-5, 20, 11], [-4, 21, 12], [-3, 13, 8], [-3, 21, 10], [-2, 21, 13], [-1, 9, 9], [-1, 21, 12], [0, 9, 10]]) {
+      await createPastSession({ startedAt: at(d, h, 5), lengthMs: (18 + n) * 60000, addedCount: n, intensity: null, position: 'left_side', note: null });
+      for (let i = 0; i < 3; i++) await logMovement({ at: at(d, Math.max(7, h - 3 + i), 12 * i), type: 'kick' });
+    }
+    const v = await createAppointment({ starts_at: at(3, 10, 30), kind: 'checkup', title: 'Check-up', place: 'City Clinic', note: null, reminder_minutes: null });
+    await addQuestion(v, 'Can I still travel in the holidays?'); await addQuestion(v, 'Which classes do you suggest?');
+    await createAppointment({ starts_at: at(16, 11, 0), kind: 'scan', title: 'Growth scan', place: 'City Clinic', note: null, reminder_minutes: null });
+    const p = await getActivePregnancy();
+    await addSchedulePack(schedulePacks.find((x) => x.id === 'preg-vaccines')!, p!.id);
+    const { db } = getDatabase();
+    for (const k of ['hospital_bag', 'baby_essentials']) { try { const id = await addPack(k as never); const items = await db.getAllAsync<{ id: string }>('SELECT id FROM checklist_item WHERE checklist_id = ? ORDER BY sort', [id]); for (const i of items.slice(0, 7)) await setDone(i.id, true); } catch (e) { console.log(k, String(e)); } }
+    for (const [n, r, by] of [['Kiran', 'It means ray of light', dad], ['Arya', 'Short, and easy in every language', dad], ['Noor', 'After grandma’s favourite song', dad]]) await suggestName(by, n, r);
+    await suggestName(me, 'Ari', 'It sounds like a smile'); await suggestName(me, 'Roshan', 'Bright');
+    await answerName({ name: 'Roshan' }, 'love', dad);
+    await s.set('namesSeen', (await db.getAllAsync<{ id: string }>('SELECT id FROM baby_name')).map((x) => x.id));
+  } else {
+    const c = childId ?? (await listChildren())[0].id;
+    const log = (x: object) => createLog({ ...blank, child_id: c, ...x } as never);
+    for (let d = -9; d <= 0; d++) {
+      const j = (d * 7) % 13;
+      await log({ kind: 'sleep', method: 'night', at: at(d - 1, 21, 30), ended_at: at(d, 2, 10 + j) });
+      await log({ kind: 'feed', method: 'breast_left', at: at(d, 2, 25 + j), ended_at: at(d, 2, 42 + j) });
+      await log({ kind: 'sleep', method: 'night', at: at(d, 3, 0), ended_at: at(d, 6, 20 + j) });
+      await log({ kind: 'feed', method: 'breast_right', at: at(d, 6, 40), ended_at: at(d, 6, 58) });
+      await log({ kind: 'nappy', method: 'wet', at: at(d, 7, 5) });
+      await log({ kind: 'activity', method: 'tummy', at: at(d, 8, 10), ended_at: at(d, 8, 18) });
+      await log({ kind: 'sleep', method: 'nap', at: at(d, 8, 45), ended_at: at(d, 10, 5) });
+      await log({ kind: 'feed', method: 'bottle', amount_ml: 90, at: at(d, 10, 20), ended_at: at(d, 10, 35) });
+      await log({ kind: 'nappy', method: 'both', stool_color: 'yellow', at: at(d, 10, 50) });
+      await log({ kind: 'activity', method: 'story', at: at(d, 11, 20), ended_at: at(d, 11, 32) });
+      await log({ kind: 'sleep', method: 'nap', at: at(d, 12, 0), ended_at: at(d, 13, 40 + j) });
+      await log({ kind: 'feed', method: 'breast_left', at: at(d, 14, 5), ended_at: at(d, 14, 22) });
+      await log({ kind: 'nappy', method: 'wet', at: at(d, 14, 30) });
+      await log({ kind: 'activity', method: 'bath', at: at(d, 15, 10), ended_at: at(d, 15, 25) });
+      if (d < 0) { await log({ kind: 'sleep', method: 'nap', at: at(d, 16, 0), ended_at: at(d, 17, 5) }); await log({ kind: 'feed', method: 'breast_right', at: at(d, 18, 10), ended_at: at(d, 18, 30) }); await log({ kind: 'nappy', method: 'wet', at: at(d, 19, 0) }); }
+    }
+    for (const [d, w, l] of [[-74, 3100, 495], [-60, 3500, 515], [-40, 4250, 540], [-12, 5200, 575]]) await createGrowth({ child_id: c, measured_on: ymd(d), weight_g: w, length_mm: l, head_mm: null, note: null } as never);
+    for (const [t, d] of [['First smile', -30], ['First laugh', -6]] as const) await createFirst({ child_id: c, title: t, template_ref: null, happened_on: ymd(d), note: null });
+    await addSchedulePack(schedulePacks.find((x) => x.id === 'child-uip')!, c);
+    await createAppointment({ starts_at: at(4, 10, 30), kind: 'baby', title: 'Baby check-up', place: 'City Clinic', note: null, reminder_minutes: null });
+  }
+  await useBoot.getState().refreshGate();
+}
+let started = false;
+export default function Seed() {
+  const [msg, setMsg] = useState('seeding');
+  useEffect(() => {
+    if (started) return; started = true;
+    const q = new URLSearchParams(window.location.search);
+    seed(q.get('who') ?? '', q.get('look') ?? 'classic').then(() => { setMsg('SEEDED'); }, (e) => setMsg('FAILED ' + e));
+  }, []);
+  return <Text onPress={() => router.replace('/')}>{msg}</Text>;
+}

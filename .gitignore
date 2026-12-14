@@ -51,3 +51,8 @@ service-account*.json
 
 # local Claude Code settings
 .claude/settings.local.json
+
+# output of tools/store-art
+tools/store-art/out/
+tools/store-art/raw/
+tools/store-art/profile-*/
