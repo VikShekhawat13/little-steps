@@ -107,7 +107,7 @@ export const noticeFull = [
   },
   {
     heading: 'Not medical advice',
-    body: 'Little Steps is a personal tracker. It does not diagnose, interpret or advise. Always follow the guidance of your doctor or midwife.',
+    body: 'Little Steps is a personal tracker. It is not a medical device and does not diagnose, treat, cure or prevent any medical condition, and it does not interpret what you enter. Always ask your doctor, midwife or another health professional for medical advice.',
   },
   {
     heading: 'Laws we follow',
