@@ -343,6 +343,16 @@ AA4 needs the two-parents script in Supabase, AA5 an account with a password (se
 | AB7 | Should | Kept after a plan ends | Choose another style, then let the plan end | The chosen style stays |
 | AB8 | Should | Remove animations | Turn on the phone's remove animations setting | Nothing moves; everything still works |
 
+## AC. New family or join (0.13.2)
+
+| ID | Priority | Scenario | Steps | Expected |
+|---|---|---|---|---|
+| AC1 | Gate | Start a new family | Fresh install → privacy → Start our family here | Sign up or try it first, then the family questions, then Today |
+| AC2 | Gate | Join a partner | Second phone: fresh install → privacy → Join my partner → email link → scan the invite | No trial offer and no family questions; the shared family opens with the partner's plan |
+| AC3 | Must | Email link while joining | On AC2, open the email link | The app comes back to Join your partner, signed in, at the scan step |
+| AC4 | Must | New phone | Fresh install → privacy → Moving to a new phone? | Join opens on Recovery code |
+| AC5 | Should | Changed mind | Join my partner → Start a new family instead | Back on the choice screen |
+
 ## Automated checks (run by the developer on every change)
 
 `npm run typecheck`, `npm run lint` and `npm test` cover:

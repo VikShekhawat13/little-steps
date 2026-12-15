@@ -2,6 +2,7 @@ import { create } from 'zustand';
 
 import { getDatabase } from '@/db/client';
 import type { Role } from '@/features/people/roles';
+import type { OnboardingPath } from '@/features/app/onboardingPath';
 import type { PlanInfo } from '@/features/plan/plan';
 import type { ScreenStyles } from './screens';
 import type { Look } from '@/theme/tokens';
@@ -52,6 +53,8 @@ export type SettingsValues = {
   activeMark: string | null;
   /** Free or Family, as the server said last. See src/features/plan. */
   plan: PlanInfo | null;
+  /** First run: new family, joining a partner, or a new phone. Brings the email link back to the right step. */
+  onboardingPath: OnboardingPath | null;
 };
 
 const defaults: SettingsValues = {
@@ -83,6 +86,7 @@ const defaults: SettingsValues = {
   trialExtraUntil: null,
   activeMark: null,
   plan: null,
+  onboardingPath: null,
 };
 
 type SettingsStore = SettingsValues & {

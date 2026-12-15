@@ -1,22 +1,40 @@
+import { Ionicons } from '@expo/vector-icons';
 import { StyleSheet, View } from 'react-native';
 
-import { Screen, Text } from '@/components/ui';
+import { Card, Screen, Text } from '@/components/ui';
 import { useBoot } from '@/features/app/boot';
+import { useSettings } from '@/features/settings/store';
 import { JoinFlow } from '@/features/sync/JoinFlow';
 import { goBackOr } from '@/lib/nav';
 import { space } from '@/theme/tokens';
+import { useTheme } from '@/theme/useTheme';
 
+/** Joining a partner's family (or your own, on a new phone). Sign in, then scan or type the code. */
 export default function JoinPartnerStep() {
+  const { c } = useTheme();
   const refreshGate = useBoot((s) => s.refreshGate);
+  const restore = useSettings((s) => s.onboardingPath) === 'restore';
   return (
     <Screen>
       <View style={styles.head}>
-        <Text variant="title">Join your partner</Text>
-        <Text tone="muted">If your partner already set up Little Steps, connect to the same family so you both see the same things.</Text>
+        <Text variant="title">{restore ? 'Bring your family back' : 'Join your partner'}</Text>
+        <Text tone="muted">
+          {restore
+            ? 'Sign in with the email you used before, then type the recovery code you wrote down.'
+            : 'Two steps: sign in with your email, then scan the code on your partner’s phone. You’ll see the same family, and share their plan.'}
+        </Text>
       </View>
-      <JoinFlow replacesData={false} onJoined={() => void refreshGate()} />
-      <Text variant="small" tone="primary" align="center" onPress={() => goBackOr('/onboarding/family')} accessibilityRole="link" style={styles.link}>
-        Set up a new family instead
+      {restore ? null : (
+        <Card tone="secondary" style={styles.row}>
+          <Ionicons name="phone-portrait" size={22} color={c.secondary} />
+          <Text variant="small" style={styles.flex}>
+            Ask your partner to open <Text variant="small" style={styles.strong}>More → Backup & partner sync → Invite partner</Text>. The code works once, until tomorrow.
+          </Text>
+        </Card>
+      )}
+      <JoinFlow replacesData={false} initialMode={restore ? 'code' : 'qr'} onJoined={() => void refreshGate()} />
+      <Text variant="small" tone="primary" align="center" onPress={() => goBackOr('/onboarding/start')} accessibilityRole="link" style={styles.link}>
+        {restore ? 'Go back' : 'Start a new family instead'}
       </Text>
     </Screen>
   );
@@ -24,5 +42,8 @@ export default function JoinPartnerStep() {
 
 const styles = StyleSheet.create({
   head: { gap: space.sm },
+  row: { flexDirection: 'row', alignItems: 'center', gap: space.md },
+  flex: { flex: 1 },
+  strong: { fontWeight: '700' },
   link: { paddingVertical: space.md },
 });

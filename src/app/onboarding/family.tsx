@@ -8,6 +8,7 @@ import { Button, Card, DateField, Screen, Segmented, Text, TextField } from '@/c
 import { VaccinePicker } from '@/features/baby/VaccinePicker';
 import { useOnboardingDraft } from '@/features/app/onboardingDraft';
 import { oldestBirthDate } from '@/features/household/child';
+import { useSettings } from '@/features/settings/store';
 import { dueDateBounds, dueDateFromLmp, pregnancyProgress } from '@/features/household/pregnancy';
 import { addDays, formatDate, today } from '@/lib/dates';
 import { syncConfigured } from '@/sync/supabase';
@@ -42,7 +43,9 @@ export default function FamilyStep() {
         <Text tone="muted">A few things, so the app shows what you need right now.</Text>
       </View>
       {syncConfigured ? (
-        <Card onPress={() => router.push('/onboarding/join')} style={styles.preview} accessibilityLabel="My partner already uses Little Steps. Join their family.">
+        <Card
+          onPress={() => void useSettings.getState().set('onboardingPath', 'join').then(() => router.push('/onboarding/join'))}
+          style={styles.preview} accessibilityLabel="My partner already uses Little Steps. Join their family.">
           <Ionicons name="people" size={22} color={c.primary} />
           <View style={styles.flex}>
             <Text variant="bodyStrong">Partner already set up?</Text>

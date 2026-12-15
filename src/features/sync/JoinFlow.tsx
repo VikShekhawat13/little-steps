@@ -17,12 +17,21 @@ import { SyncNotice } from './SyncNotice';
  * Joins an existing family on this phone: sign in with email, then scan the partner's
  * invite QR (or, for your own new phone, type the recovery code).
  */
-export function JoinFlow({ onJoined, replacesData }: { onJoined: () => void; replacesData: boolean }) {
+export function JoinFlow({
+  onJoined,
+  replacesData,
+  initialMode = 'qr',
+}: {
+  onJoined: () => void;
+  replacesData: boolean;
+  /** Recovery code first, for your own new phone. */
+  initialMode?: 'qr' | 'code';
+}) {
   const { c } = useTheme();
   const status = useSync((s) => s.status);
   const joinWithInvite = useSync((s) => s.joinWithInvite);
   const restoreWithCode = useSync((s) => s.restoreWithCode);
-  const [mode, setMode] = useState<'qr' | 'code'>('qr');
+  const [mode, setMode] = useState<'qr' | 'code'>(initialMode);
   const [agreed, setAgreed] = useState(false);
   const [code, setCode] = useState('');
   const [busy, setBusy] = useState(false);

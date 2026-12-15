@@ -4,6 +4,8 @@ import { ActivityIndicator, StyleSheet, View } from 'react-native';
 
 import { Button, Screen, Text } from '@/components/ui';
 import { useBoot } from '@/features/app/boot';
+import { afterSignInRoute } from '@/features/app/onboardingPath';
+import { useSettings } from '@/features/settings/store';
 import { useSync } from '@/sync/store';
 import { space } from '@/theme/tokens';
 import { useTheme } from '@/theme/useTheme';
@@ -17,15 +19,16 @@ export default function AuthCallback() {
   const [error, setError] = useState<string | null>(params.error_description ? String(params.error_description) : null);
   const started = useRef(false);
 
-  const back = () => router.replace(onboarded ? '/settings/account' : '/onboarding/account');
+  const path = useSettings((s) => s.onboardingPath);
+  const back = () => router.replace(afterSignInRoute(onboarded, path));
 
   useEffect(() => {
     if (started.current || !params.code) return;
     started.current = true;
     completeLink(String(params.code))
-      .then(() => router.replace(onboarded ? '/settings/account' : '/onboarding/account'))
+      .then(() => router.replace(afterSignInRoute(onboarded, path)))
       .catch((e: unknown) => setError(e instanceof Error ? e.message : String(e)));
-  }, [params.code, completeLink, onboarded]);
+  }, [params.code, completeLink, onboarded, path]);
 
   return (
     <Screen>

@@ -30,7 +30,7 @@ export default function InvitePartner() {
     <Screen noTopInset>
       <Text variant="title">Invite your partner</Text>
       <Text tone="muted">
-        On your partner’s phone: install Little Steps, then on the family step tap “Partner already set up?” (or More → Backup & partner sync → join), sign in and scan this code.
+        On your partner’s phone: install Little Steps, choose “Join my partner”, sign in and scan this code. Already using the app on their own? More → Backup & partner sync → join.
       </Text>
       <Card style={styles.qrCard}>
         {invite ? (

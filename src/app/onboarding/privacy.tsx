@@ -10,6 +10,7 @@ import { useBoot } from '@/features/app/boot';
 import { setUsageStats, usageConfigured } from '@/features/analytics/usage';
 import { noticeChanges, noticeFull, noticeSummary } from '@/features/privacy/notice';
 import { grantConsent } from '@/features/privacy/repo';
+import { resumeRoute } from '@/features/app/onboardingPath';
 import { useSettings } from '@/features/settings/store';
 import { haptic } from '@/lib/haptics';
 import { syncConfigured } from '@/sync/supabase';
@@ -33,7 +34,7 @@ export default function PrivacyStep() {
       if (usageConfigured) await setUsageStats(share);
       await refreshGate();
       haptic.success();
-      if (!returning) router.push(syncConfigured ? '/onboarding/account' : '/onboarding/family'); // otherwise the app opens by itself
+      if (!returning) router.push(resumeRoute(syncConfigured)); // otherwise the app opens by itself
     } finally {
       setSaving(false);
     }
