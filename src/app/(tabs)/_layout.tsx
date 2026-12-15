@@ -5,8 +5,6 @@ import { Platform } from 'react-native';
 import { Screen } from '@/components/ui';
 import { AccountView } from '@/features/account/AccountView';
 import { useAccount } from '@/features/account/useAccount';
-import { USAGE_TABS } from '@/features/analytics/events';
-import { track } from '@/features/analytics/usage';
 import { stageOf, useHousehold } from '@/features/household/repo';
 import { OpenFromNotification } from '@/features/reminders/OpenFromNotification';
 import { haptic } from '@/lib/haptics';
@@ -43,16 +41,13 @@ export default function TabsLayout() {
     <>
       {Platform.OS === 'web' ? null : <OpenFromNotification />}
       <Tabs
-        screenListeners={({ route }) => ({
+        screenListeners={() => ({
           tabPress: () => void haptic.tap(),
-          focus: () => {
-            // The kicks / baby tab is left out on purpose: it would tell which of the two it is.
-            const screen = USAGE_TABS.find((t) => t === (route.name === 'index' ? 'today' : route.name));
-            if (screen) track('screen_viewed', { screen });
-          },
         })}
         screenOptions={{
           headerShown: false,
+          // Typing near the bottom: the keyboard gets the space, not the tab bar.
+          tabBarHideOnKeyboard: true,
           tabBarActiveTintColor: c.primary,
           tabBarInactiveTintColor: c.textMuted,
           tabBarStyle: { backgroundColor: c.tabBar, borderTopColor: c.border },

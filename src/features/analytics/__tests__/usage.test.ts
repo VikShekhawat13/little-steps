@@ -3,7 +3,7 @@ import { DatabaseSync } from 'node:sqlite';
 
 import { migrations } from '@/db/migrations';
 import { useSettings } from '@/features/settings/store';
-import { allowedProps, buildBatch } from '../events';
+import { allowedProps, buildBatch, screenName, timeBand } from '../events';
 
 let mockRaw: DatabaseSync;
 jest.mock('@/db/client', () => ({
@@ -56,7 +56,7 @@ it('sends only the event, a random id, the version and the platform', async () =
   expect(send.mock.calls[0][0]).toBe('https://eu.i.posthog.com/batch/');
   expect(body.batch).toHaveLength(1);
   expect(Object.keys(body.batch[0]).sort()).toEqual(['distinct_id', 'event', 'properties', 'timestamp']);
-  expect(Object.keys(body.batch[0].properties).sort()).toEqual(['$geoip_disable', '$process_person_profile', 'app_version', 'distinct_id', 'platform', 'screen']);
+  expect(Object.keys(body.batch[0].properties).sort()).toEqual(['$geoip_disable', '$process_person_profile', 'account', 'app_version', 'distinct_id', 'plan', 'platform', 'screen']);
   expect(body.batch[0].properties).toMatchObject({ $process_person_profile: false, $geoip_disable: true, screen: 'lists' });
   expect(waiting()).toBe(0);
 });
@@ -94,6 +94,27 @@ it('drops unknown events, unknown details and anything that looks like typed tex
   expect(allowedProps('toString', {})).toBeNull();
   expect(allowedProps('screen_viewed', { screen: 'today', nickname: 'x', due: '2030-01-01' })).toEqual({ screen: 'today' });
   expect(allowedProps('screen_viewed', { screen: 'Our baby Mia' })).toEqual({});
+  // A feature's action must belong to it, and values come from fixed lists only.
+  expect(allowedProps('feature_used', { feature: 'kicks', action: 'started' })).toEqual({ feature: 'kicks', action: 'started' });
+  expect(allowedProps('feature_used', { feature: 'kicks', action: 'feed' })).toEqual({});
+  expect(allowedProps('screen_left', { screen: 'kick_counter', time: '42s' })).toEqual({ screen: 'kick_counter' });
+});
+
+it('names screens without ids, and rounds times into bands', () => {
+  expect(screenName('/')).toBe('today');
+  expect(screenName('/kick/session')).toBe('kick_counter');
+  expect(screenName('/kick/0193abcd')).toBe('kick_session');
+  expect(screenName('/care/something-new')).toBe('other');
+  expect(timeBand(5_000)).toBe('under_10s');
+  expect(timeBand(90_000)).toBe('s30_2m');
+  expect(timeBand(3_600_000)).toBe('over_10m');
+});
+
+it('turns off statistics agreed under an earlier wording', async () => {
+  await usage.setUsageStats(true);
+  mockRaw.prepare("UPDATE consent_record SET notice_version = 'usage-2026-12-12'").run();
+  await usage.checkUsageConsent();
+  expect(useSettings.getState().usageStats).toBe(false);
 });
 
 it('builds an anonymous batch', () => {

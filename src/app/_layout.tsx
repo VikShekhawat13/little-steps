@@ -5,7 +5,7 @@ import {
   Nunito_800ExtraBold,
   useFonts,
 } from '@expo-google-fonts/nunito';
-import { Stack, type ErrorBoundaryProps } from 'expo-router';
+import { Stack, usePathname, type ErrorBoundaryProps } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
@@ -14,6 +14,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { CoachmarkProvider } from '@/components/coachmarks/Coachmarks';
 import { ToastHost } from '@/components/ui';
+import { noteScreen } from '@/features/analytics/usage';
 import { useBoot } from '@/features/app/boot';
 import { ErrorScreen } from '@/features/app/ErrorScreen';
 import { LockGate } from '@/features/lock/LockGate';
@@ -61,6 +62,9 @@ export default function RootLayout() {
 function App() {
   const { c, scheme } = useTheme();
   const onboarded = useBoot((s) => s.hasConsent && s.hasHousehold);
+  const path = usePathname();
+  // Which screens are used, and for how long. Nothing is noted unless the parent agreed to usage statistics.
+  useEffect(() => noteScreen(path), [path]);
 
   return (
     <CoachmarkProvider>

@@ -23,6 +23,7 @@ export default function SettingsLayout() {
       <Stack.Screen name="sync" options={{ title: 'Backup & partner sync' }} />
       <Stack.Screen name="invite" options={{ title: 'Invite partner' }} />
       <Stack.Screen name="join" options={{ title: 'Join partner’s family' }} />
+      <Stack.Screen name="suggest" options={{ title: 'Suggest an idea' }} />
     </Stack>
   );
 }

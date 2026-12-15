@@ -21,6 +21,7 @@ import { useSettings, type ThemePref } from '@/features/settings/store';
 import { formatDate } from '@/lib/dates';
 import { requestReminderPermission } from '@/lib/notifications';
 import { useSync } from '@/sync/store';
+import { syncConfigured } from '@/sync/supabase';
 import { space } from '@/theme/tokens';
 
 export default function More() {
@@ -237,6 +238,9 @@ export default function More() {
             router.navigate('/');
           }}
         />
+        {syncConfigured ? (
+          <ListRow icon="bulb" iconTone="secondary" title="Suggest an idea" subtitle="Tell us what to build next" onPress={() => router.push('/settings/suggest')} />
+        ) : null}
         <ListRow icon="mail" title="Write to us" subtitle={CONTACT_EMAIL} onPress={emailUs} />
       </Section>
 
@@ -261,7 +265,7 @@ export default function More() {
               icon="bar-chart"
               iconTone="secondary"
               title="Share anonymous usage statistics"
-              subtitle="Helps improve the app. Never your entries, dates or baby details"
+              subtitle="Which screens you use and for how long. Never what you write"
               toggle={{ value: settings.usageStats, onChange: (v) => void setUsageStats(v) }}
             />
           ) : null}

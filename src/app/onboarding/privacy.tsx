@@ -110,7 +110,7 @@ export default function PrivacyStep() {
         <View style={styles.section}>
           <Checkbox checked={share} onChange={setShare} label="Optional: share anonymous usage statistics, to help improve the app." />
           <Text variant="small" tone="muted">
-            For example “opened Lists”. Never your entries, dates, baby details or email. The app works the same without it.
+            Which screens and features you use, and roughly for how long. Never what you write or record, your name or your email. The app works the same without it.
           </Text>
         </View>
       ) : null}

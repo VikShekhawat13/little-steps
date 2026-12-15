@@ -72,7 +72,7 @@ This prints the values too, so don't share its output.
 
 1. In the app: **More → Share anonymous usage statistics** → on. Each phone decides for itself.
 2. Open Today, Lists and Calendar, then leave the app. Events are sent about 15 seconds after the first one, or when you leave the app.
-3. In PostHog → **Activity** you should see `screen_viewed` events.
+3. In PostHog → **Activity** you should see `screen_viewed`, `screen_left` and `feature_used` events, each with `account` and `plan`.
 
 Nothing is sent from the browser preview or Expo Go. Only real builds count.
 
@@ -85,26 +85,36 @@ Nothing is sent from the browser preview or Expo Go. Only real builds count.
 | Event | Sent when | Extra detail |
 |---|---|---|
 | `app_opened` | The app starts, or returns after 30 minutes | |
+| `session_ended` | The app goes to the background | `time` (band), `screens` (how many, as a band) |
+| `screen_viewed` | Any screen opens (also when the app comes back to it) | `screen`, such as today, kick_counter, baby_day, settings pages. Unknown paths are `other` |
+| `screen_left` | Another screen opens, or the app goes to the background | `screen`, `time`: under_10s, s10_30, s30_2m, m2_10, over_10m |
+| `feature_used` | Something is saved or started | `feature` and `action`, e.g. kicks / started, contractions / timed, visit / saved, lists / item_added, journal / saved, names / suggested, baby / logged |
+| `onboarding_path` | The first-run choice | `path`: new, join, restore |
 | `setup_finished` | Setup is complete | |
-| `screen_viewed` | One of four tabs is opened | `screen`: today, calendar, lists, more |
-| `visit_saved`, `list_opened` | A visit is added, a list is opened | |
-| `look_changed` | Another theme is chosen | `look` |
-| `screen_style_changed` | Another style is chosen for one of four screens | `screen`, `style` |
-| `setting_changed` | App lock or reminders are switched | `setting`, `on` |
-| `sync_turned_on`, `partner_joined` | Pairing steps | |
-| `export_made`, `tips_replayed` | | |
+| `nudge` | A question on Today is shown or answered | `nudge`: sync, usage, suggest. `answer`: shown, yes, later, never |
+| `suggestion_sent` | Suggest an idea is sent | `kind`: idea, problem, love |
+| `visit_saved`, `list_opened` | Older events, still sent | |
+| `look_changed`, `screen_style_changed`, `setting_changed` | A theme, screen style, app lock or reminders change | `look`, `screen`, `style`, `setting`, `on` |
+| `sync_turned_on`, `partner_joined`, `export_made`, `tips_replayed` | | |
 
-Every event also has `app_version` and `platform`.
+Every event also has:
+- `account`: none (a build without accounts), trial, signed_in, needed (the trial is over and sign-in is due)
+- `plan`: free, family_trial, family_gift, family
+- `trial_day`: 1–5, only while `account` is trial
+- `app_version` and `platform`
 
-### Your first three charts
+### The Little Steps dashboard (0.14.0)
 
-Click **Product analytics → New insight**. It starts as a *Trends* chart.
+**Product analytics → New insight**, then **Add to dashboard** → `Little Steps`. Set the date range to *Last 30 days*.
 
-1. **Phones using the app each week.** Event `app_opened`, change *Total count* to **Unique users**, group by week.
-2. **Which tabs are used.** Event `screen_viewed`, *Total count*, **Add breakdown** → `screen`.
-3. **Which version people have.** Event `app_opened`, *Unique users*, breakdown → `app_version`.
-
-Save each one and choose **Add to dashboard** → new dashboard `Little Steps`. That page is then all you need to open.
+1. **Phones each week, by account.** Trends · `app_opened` · *Unique users* · weekly · breakdown `account`. Trial against signed-up use.
+2. **Which features are used.** Trends · `feature_used` · *Total count* · breakdown `feature`, then a second breakdown `action`. Shown as a *Table*.
+3. **Most-used screens.** Trends · `screen_viewed` · *Unique users* · breakdown `screen` · *Table*.
+4. **Time on each screen.** Trends · `screen_left` · *Total count* · breakdown `screen`, then `time` · *Table*. Many over_10m on a screen means it holds people; many under_10s means they leave fast.
+5. **How long a visit lasts.** Trends · `session_ended` · breakdown `time` · *Pie*.
+6. **First run.** Funnel · `onboarding_path` → `setup_finished` (or `partner_joined`) · breakdown `path`. Where new families drop off.
+7. **Trial to account.** Funnel · `app_opened` with `account = trial` → `app_opened` with `account = signed_in`, within 14 days.
+8. **Answers to the questions on Today.** Trends · `nudge` · breakdown `nudge`, then `answer` · *Table*.
 
 Filter out `platform = setup-script` if you send more test events.
 
@@ -114,11 +124,12 @@ Filter out `platform = setup-script` if you send more test events.
 - "Unique users" are random ids. Reinstalling, or switching the statistics off and on, makes a new one.
 - With two phones, charts only prove that it works. Patterns mean something from a few dozen phones.
 - *Lifecycle* charts, cohorts and person filters don't work with anonymous events.
-- It can't tell how many families are expecting or have a baby. That is on purpose.
+- Screen names can show whether a phone is used while expecting or with a baby. Use that only in totals, and never try to pick out one phone.
+- Times are bands, not seconds, on purpose.
 
 ### Adding an event later
 
-1. Ask: is it about the **app**, not about the family or the baby? If not, don't add it.
+1. Ask: is it about how the **app** is used, not about the family or the baby? Never add what a parent typed or recorded, or what and when something happened to the baby.
 2. Add it to `events.ts` (both the type and the list), then call `track('…')`.
 3. Update the notice and PRIVACY.md §3a if it is a new *kind* of information, and bump the notice version.
 

@@ -19,6 +19,7 @@ import { space } from '@/theme/tokens';
 import { useTheme } from '@/theme/useTheme';
 import { Agenda } from './Agenda';
 import { JournalCard, PrivacyCard, QuickActions } from './parts';
+import { NudgeCard } from './NudgeCard';
 
 /** Today for new parents: what happened last, and the quickest way to note the next thing. */
 export function BabyToday({ babies, nickname }: { babies: Child[]; nickname: string }) {
@@ -102,6 +103,7 @@ export function BabyToday({ babies, nickname }: { babies: Child[]; nickname: str
       ) : null}
 
       <TrialCard />
+      <NudgeCard />
       <QuickActions
         actions={[
           { icon: 'nutrition', label: 'Feed', status: 'ADD ONE', run: () => log('feed') },

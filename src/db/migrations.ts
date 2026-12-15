@@ -294,6 +294,18 @@ export const migrations: string[] = [
 
   DELETE FROM sync_state WHERE key = 'pull_cursor';
   `,
+
+  // 7 — Suggestions a parent sends us. Kept on this phone so they can see what they sent; never synced.
+  `
+  CREATE TABLE suggestion (
+    id TEXT PRIMARY KEY NOT NULL,
+    at TEXT NOT NULL,
+    kind TEXT NOT NULL,
+    body TEXT NOT NULL,
+    may_contact INTEGER NOT NULL DEFAULT 0,
+    sent_at TEXT
+  );
+  `,
 ];
 
 export async function migrate(db: SQLiteDatabase): Promise<void> {

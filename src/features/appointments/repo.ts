@@ -3,6 +3,7 @@ import { useQuery } from '@/db/useQuery';
 import { insertRow, softDeleteRow, softDeleteRows, updateRow } from '@/db/write';
 import { currentHouseholdId } from '@/features/household/repo';
 import { parseISODate, today } from '@/lib/dates';
+import { track } from '@/features/analytics/usage';
 
 export type AppointmentKind = 'checkup' | 'scan' | 'vaccine' | 'class' | 'baby' | 'other';
 export const APPOINTMENT_KINDS: readonly { value: AppointmentKind; label: string; emoji: string }[] = [
@@ -41,7 +42,9 @@ export async function listAppointments(): Promise<(Appointment & { open_question
 }
 
 export async function createAppointment(input: AppointmentInput): Promise<string> {
-  return insertRow('appointment', await currentHouseholdId(), tidy(input));
+  const id = await insertRow('appointment', await currentHouseholdId(), tidy(input));
+  track('feature_used', { feature: 'visit', action: 'saved' });
+  return id;
 }
 
 export async function updateAppointment(id: string, input: AppointmentInput) {
@@ -68,6 +71,7 @@ export async function addQuestion(appointmentId: string, text: string) {
     asked: 0,
     sort: Date.now(),
   });
+  track('feature_used', { feature: 'visit', action: 'question_added' });
 }
 
 export const setAsked = (id: string, asked: boolean) => updateRow('appointment_question', id, { asked: asked ? 1 : 0 });

@@ -5,6 +5,7 @@ import { currentHouseholdId } from '@/features/household/repo';
 import { addDays, dayOf, parseISODate, today } from '@/lib/dates';
 import { uuidv7 } from '@/lib/ids';
 import { KIND, type ActivityMethod, type FeedMethod, type LogKind, type NappyMethod, type SleepMethod, type StoolColor, type StoolSize, type StoolTexture } from './labels';
+import { track } from '@/features/analytics/usage';
 
 export type BabyLog = {
   id: string;
@@ -44,6 +45,7 @@ async function saveNow(values: Partial<BabyLog> & { child_id: string; kind: LogK
   const at = now();
   const id = uuidv7();
   await getDatabase().db.runAsync('INSERT INTO detail_wait (log_id, saved_at) VALUES (?, ?)', [id, at]);
+  track('feature_used', { feature: 'baby', action: 'logged' });
   return insertRow('baby_log', await currentHouseholdId(), { ...blank, ...values, at }, id);
 }
 
@@ -53,7 +55,9 @@ export const logNow = (childId: string, kind: 'feed' | 'nappy' | 'activity', met
 
 /** With the form: the parent has seen every detail, so the app won't ask about it again. */
 export async function createLog(input: BabyLogInput): Promise<string> {
-  return insertRow('baby_log', await currentHouseholdId(), { ...tidy(input), timer: null, details_at: now() });
+  const id = await insertRow('baby_log', await currentHouseholdId(), { ...tidy(input), timer: null, details_at: now() });
+  track('feature_used', { feature: 'baby', action: 'logged' });
+  return id;
 }
 export const updateLog = (id: string, input: BabyLogInput) =>
   updateRow('baby_log', id, { ...tidy(input), details_at: now(), ...(input.ended_at ? { timer: null } : {}) });

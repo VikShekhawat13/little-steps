@@ -55,6 +55,10 @@ export type SettingsValues = {
   plan: PlanInfo | null;
   /** First run: new family, joining a partner, or a new phone. Brings the email link back to the right step. */
   onboardingPath: OnboardingPath | null;
+  /** The first time this version or later was opened. Gentle questions on Today wait a few days from here. */
+  firstUsedAt: string | null;
+  /** Gentle questions on Today: asked again after `later`, never again once `never`. See src/features/today/nudgeRules.ts. */
+  nudges: Partial<Record<'sync' | 'usage' | 'suggest', { later?: string; never?: boolean }>>;
 };
 
 const defaults: SettingsValues = {
@@ -87,6 +91,8 @@ const defaults: SettingsValues = {
   activeMark: null,
   plan: null,
   onboardingPath: null,
+  firstUsedAt: null,
+  nudges: {},
 };
 
 type SettingsStore = SettingsValues & {

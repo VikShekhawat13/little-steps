@@ -2,6 +2,7 @@ import { useQuery } from '@/db/useQuery';
 import { insertRow, softDeleteRow, updateRow } from '@/db/write';
 import { currentHouseholdId } from '@/features/household/repo';
 import { myId } from '@/features/people/repo';
+import { track } from '@/features/analytics/usage';
 
 export type Letter = { id: string; at: string; author: string; body: string; shared: number };
 
@@ -20,6 +21,7 @@ export async function saveLetter(existing: Letter | null, body: string, shared: 
     body: text,
   });
   if (existing) await deleteLetter(existing);
+  else track('feature_used', { feature: 'letters', action: 'saved' });
 }
 
 /** The words are cleared too, so a letter that was shared doesn't stay behind on the other phone. */

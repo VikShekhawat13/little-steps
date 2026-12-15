@@ -3,6 +3,7 @@ import { router } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 
 import { Card, Screen, Text } from '@/components/ui';
+import { track } from '@/features/analytics/usage';
 import { nextStepRoute, type OnboardingPath } from '@/features/app/onboardingPath';
 import { useSettings } from '@/features/settings/store';
 import { haptic } from '@/lib/haptics';
@@ -21,6 +22,7 @@ export default function StartStep() {
   const go = async (path: OnboardingPath) => {
     haptic.tap();
     await set('onboardingPath', path);
+    track('onboarding_path', { path });
     router.push(nextStepRoute(path, syncConfigured));
   };
 

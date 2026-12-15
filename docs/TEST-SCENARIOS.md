@@ -353,6 +353,24 @@ AA4 needs the two-parents script in Supabase, AA5 an account with a password (se
 | AC4 | Must | New phone | Fresh install → privacy → Moving to a new phone? | Join opens on Recovery code |
 | AC5 | Should | Changed mind | Join my partner → Start a new family instead | Back on the choice screen |
 
+## AD. Usage statistics, suggestions and gentle questions (0.14.0)
+
+AD3–AD5 need `20261216000001_suggestions.sql` in Supabase. AD6–AD8 need a PostHog key in the build.
+
+| ID | Priority | Scenario | Steps | Expected |
+|---|---|---|---|---|
+| AD1 | Gate | Asked again after the update | Install 0.14.0 over 0.13.x | The changed privacy notice is shown once; then Today opens with everything still there |
+| AD2 | Gate | Suggest an idea | More → Suggest an idea → An idea → write a line → Send | "Thank you"; it shows as Sent below; it appears in `reports.suggestion_list` |
+| AD3 | Must | Offline | Airplane mode → send a suggestion → turn internet on → reopen the app | It shows "Waiting for internet", then Sent |
+| AD4 | Must | Email only if allowed | Signed in: send one with "You may email me" and one without | Only the first shows the email in `suggestion_list` |
+| AD5 | Should | Without an account | During the 5-day trial, send a suggestion | It arrives, with no email |
+| AD6 | Gate | Statistics question | Statistics off → open Today | The card "Help us make Little Steps better" with Yes / Remind me later / Don't show again |
+| AD7 | Must | Later and never | Tap Remind me later; reopen. Then Don't show again | Gone for 7 days; never again after Don't show again |
+| AD8 | Must | What is sent | Turn statistics on, open the kick counter for 40 s, go to Lists, put the app in the background | PostHog shows `screen_left` kick_counter s30_2m, `screen_viewed` lists, `session_ended`, each with `account` and `plan`, and nothing typed |
+| AD9 | Must | Backup question | Sync off, from the second day | "Keep your entries safe … we can't read it"; Turn on backup opens Backup & partner sync |
+| AD11 | Gate | Keyboard never covers the text box | Type in a box low on the screen: Suggest an idea, a visit note, a list item, a baby note | The screen moves up and what you type stays visible above the keyboard; the button at the bottom sits above it; the tab bar hides while typing |
+| AD10 | Should | One at a time | Sync off and statistics off | Only one question shows; the other comes after it is answered |
+
 ## Automated checks (run by the developer on every change)
 
 `npm run typecheck`, `npm run lint` and `npm test` cover:

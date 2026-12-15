@@ -122,6 +122,30 @@ select cron.schedule('forget-unused-gifts', '23 3 * * 1', 'select reports.forget
 
 How many families are trying the plan: `select * from reports.trials;`
 
+---
+
+## Suggestions from the app (0.14.0)
+
+Run [`supabase/migrations/20261216000001_suggestions.sql`](../supabase/migrations/20261216000001_suggestions.sql) once,
+the same way as step 1. Until you do, the app keeps suggestions on the phone and sends them later.
+
+Read them in the SQL Editor, or in **Table Editor** → schema `reports` → `suggestions`:
+
+```sql
+select * from reports.suggestion_list;                                        -- newest first; email only if they allowed it
+update reports.suggestions set status = 'planned', owner_note = 'In 0.15' where id = 12;   -- new, planned, done, wont_do
+select status, count(*) from reports.suggestions group by status;
+```
+
+Delete suggestions older than 12 months, as the privacy notice promises. Run once (needs step 5):
+
+```sql
+select cron.schedule('forget-old-suggestions', '41 3 * * 1', 'select reports.forget_old_suggestions()');
+```
+
+- Never copy messages into a file, a chat or a commit: they may hold personal details.
+- To answer someone, write only to people whose email shows in the list, from the contact address.
+
 ## Two parents, deletion by email, and the reviewers' account (0.12.0)
 
 Run `supabase/migrations/20261214000002_two_parents.sql` once (SQL Editor → New query → paste → Run).

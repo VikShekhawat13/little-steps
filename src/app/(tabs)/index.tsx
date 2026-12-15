@@ -21,6 +21,7 @@ import { QuietToday } from '@/features/today/QuietToday';
 import { formatDate, greeting, today } from '@/lib/dates';
 import { space } from '@/theme/tokens';
 import { useTheme } from '@/theme/useTheme';
+import { NudgeCard } from '@/features/today/NudgeCard';
 
 /** What Today shows depends on where the family is: expecting, with a baby, or taking a break. */
 export default function Today() {
@@ -158,6 +159,7 @@ function PregnancyToday({ pregnancy, nickname }: { pregnancy: Pregnancy; nicknam
       ) : null}
 
       <TrialCard />
+      <NudgeCard />
       <RoleCard />
       <QuickActions actions={quickActions} />
       <WeekIdea week={p.weeks} />

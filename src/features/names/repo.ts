@@ -3,6 +3,7 @@ import { useQuery } from '@/db/useQuery';
 import { insertRow, softDeleteRows, updateRow } from '@/db/write';
 import { currentHouseholdId } from '@/features/household/repo';
 import { nameKey, placesUsed, tidyName, type Answer, type BabyName } from './names';
+import { track } from '@/features/analytics/usage';
 
 export async function listNames(): Promise<BabyName[]> {
   const { db } = getDatabase();
@@ -34,12 +35,14 @@ export async function suggestName(by: string, name: string, reason: string, plac
     answer_by: null,
     answered_at: null,
   });
+  track('feature_used', { feature: 'names', action: 'suggested' });
   return 'sent';
 }
 
 export async function answerName(row: Pick<BabyName, 'name'>, answer: Answer | null, by: string) {
   const at = answer ? new Date().toISOString() : null;
   for (const r of await sameName(row.name)) await updateRow('baby_name', r.id, { answer, answer_by: answer ? by : null, answered_at: at });
+  if (answer) track('feature_used', { feature: 'names', action: 'answered' });
 }
 
 /** A different name is a new question, so the old answer goes. A new reason alone keeps it. */

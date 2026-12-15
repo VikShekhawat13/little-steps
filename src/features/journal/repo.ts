@@ -1,6 +1,7 @@
 import { useQuery } from '@/db/useQuery';
 import { insertRow, softDeleteRow, updateRow } from '@/db/write';
 import { currentHouseholdId } from '@/features/household/repo';
+import { track } from '@/features/analytics/usage';
 
 export type JournalEntry = { id: string; at: string; mood: number | null; note: string | null };
 
@@ -19,6 +20,7 @@ const tidy = (mood: number | null, note: string) => ({ mood, note: note.trim() |
 
 export async function addEntry(mood: number | null, note: string) {
   await insertRow('journal_entry', await currentHouseholdId(), { at: new Date().toISOString(), ...tidy(mood, note) });
+  track('feature_used', { feature: 'journal', action: 'saved' });
 }
 export const updateEntry = (id: string, mood: number | null, note: string) => updateRow('journal_entry', id, tidy(mood, note));
 export const deleteEntry = (id: string) => softDeleteRow('journal_entry', id);

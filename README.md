@@ -71,7 +71,8 @@ big day and the weeks after. Everything stays encrypted on the phone.
 | Ready for the store: own icon, contact, error screen, public privacy and delete-account pages | 🧪 0.12.0, next build |
 | Livelier screens: footprints for kicks, a breathing circle for contractions, tiles for baby's day, skies for mood. A second style for each in the Family plan | 🧪 0.13.0, next build |
 | New app icon “Curled up”: a little one curled up inside the bump, on the phone, the store and the website | 🧪 0.13.1 |
-| First start asks “new family or join my partner”; the second parent signs in and scans, with no trial and no family questions | 🧪 0.13.2, next build |
+| First start asks “new family or join my partner”; the second parent signs in and scans, with no trial and no family questions | 🧪 0.13.2 |
+| Suggest an idea from More; richer opt-in usage statistics (screens, time, features, trial or signed up); gentle questions on Today about backup and statistics; the keyboard no longer covers text boxes; no blank screen after an update that changes the privacy notice | 🧪 0.14.0, next build |
 | End-to-end encrypted backup & partner sync (Supabase free tier, email link sign-in, QR pairing) | 🧪 0.2.0, in testing |
 
 ## Tech stack

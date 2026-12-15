@@ -1,6 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
-import { Redirect, router } from 'expo-router';
+import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Animated, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -8,6 +8,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Button, Text } from '@/components/ui';
 import { useBoot } from '@/features/app/boot';
 import { resumeRoute } from '@/features/app/onboardingPath';
+import PrivacyStep from './privacy';
 import { syncConfigured } from '@/sync/supabase';
 import { radius, space } from '@/theme/tokens';
 import { useTheme } from '@/theme/useTheme';
@@ -30,9 +31,10 @@ export default function Welcome() {
     Animated.spring(rise, { toValue: 1, useNativeDriver: true, friction: 7 }).start();
   }, [rise]);
 
-  // Already set up, but the privacy notice changed: only ask to agree again.
-  if (hasHousehold) return <Redirect href="/onboarding/privacy" />;
-  if (hasConsent) return <Redirect href={resumeRoute(syncConfigured)} />;
+  // Already set up, but the privacy notice changed: only ask to agree again. Shown right here: a <Redirect>
+  // while the app is still choosing between onboarding and the tabs left a blank screen after updates.
+  if (hasHousehold) return <PrivacyStep />;
+  if (hasConsent) return <Resume />;
 
   return (
     <LinearGradient colors={c.gradient} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.fill}>
@@ -86,6 +88,16 @@ export default function Welcome() {
       </View>
     </LinearGradient>
   );
+}
+
+/** Agreed already, but setup isn't finished: carry on where it stopped, once this screen is in place. */
+function Resume() {
+  const { c } = useTheme();
+  useEffect(() => {
+    const t = setTimeout(() => router.replace(resumeRoute(syncConfigured)), 0);
+    return () => clearTimeout(t);
+  }, []);
+  return <View style={[styles.fill, { backgroundColor: c.bg }]} />;
 }
 
 const styles = StyleSheet.create({

@@ -2,6 +2,7 @@ import { getDatabase } from '@/db/client';
 import { useQuery } from '@/db/useQuery';
 import { insertRow, softDeleteRow, updateRow } from '@/db/write';
 import { currentHouseholdId, getActivePregnancy } from '@/features/household/repo';
+import { track } from '@/features/analytics/usage';
 
 export type Contraction = { id: string; started_at: string; ended_at: string | null; note: string | null };
 
@@ -37,6 +38,7 @@ export async function toggleContraction(): Promise<'started' | 'ended'> {
     ended_at: null,
     note: null,
   });
+  track('feature_used', { feature: 'contractions', action: 'timed' });
   return 'started';
 }
 

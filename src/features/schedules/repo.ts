@@ -6,6 +6,7 @@ import { currentHouseholdId, getActivePregnancy, listChildren } from '@/features
 import { PREGNANCY_DAYS } from '@/features/household/pregnancy';
 import { addAge, addDays } from '@/lib/dates';
 import { stableId } from '@/lib/ids';
+import { track } from '@/features/analytics/usage';
 
 export type ScheduleStatus = 'planned' | 'done' | 'skipped';
 type ScheduleRow = {
@@ -131,6 +132,7 @@ export async function createScheduleItem(subject: ScheduleSubject, input: Schedu
     template_ref: null,
     sort: 0,
   });
+  track('feature_used', { feature: 'calendar', action: 'item_added' });
 }
 
 export const updateScheduleItem = (id: string, input: ScheduleInput) => updateRow('schedule_item', id, tidy(input));

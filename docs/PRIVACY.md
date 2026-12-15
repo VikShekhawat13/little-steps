@@ -73,7 +73,7 @@ Every field the app stores. Nothing else is collected.
 | Short notes (≤ 280 chars) | free text | May contain health data | Same | User context |
 | Consent record | notice version, date granted; separate sync consent | Accountability | Phone only | Proof of consent |
 | App settings | lock on, theme, drawing colours | Technical | Phone only | Preferences |
-| Usage statistics waiting to be sent, random installation id (only if turned on) | `screen_viewed: lists` | Technical, anonymous | Phone, then PostHog EU | Improve the app |
+| Usage statistics waiting to be sent, random installation id (only if turned on) | `screen_left: kick_counter, s30_2m` | Technical, anonymous | Phone, then PostHog EU | Improve the app |
 | Device id | random UUID | Technical identifier | Phone (+ server if sync is on) | Sync routing |
 | Account: email address, sign-up time, last sign-in (asked for after 5 days) | parent@example.com | Personal (contact). **Treated as sensitive**: an account in this app suggests a pregnancy or a baby | Supabase Auth, until deleted. Never confirmed: 30 to 37 days | Sign-in; family membership; counting. Never marketing |
 | Weeks in which an account used the app, with app version and platform | 2026-12-07, 0.8.0, android | Personal | Supabase, 13 months | Counting active accounts. Read as totals only (`reports` schema) |
@@ -97,22 +97,38 @@ rows above. They are not stored or sent.
 
 Off by default. A parent can turn them on during setup or in More, and off again at any time.
 
-- **The complete list of events** is typed in `src/features/analytics/events.ts`: app opened, setup finished,
-  screen viewed (Today, Calendar, Lists, More only), visit saved, list opened, look changed, app lock or reminders
-  switched, sync turned on, partner joined, export made, tips replayed. Anything else is dropped before it is stored.
-- **Sent with each event:** a random id made when the parent agrees, time, app version, platform. No person profile
-  and no location lookup (`$process_person_profile: false`, `$geoip_disable: true`).
-- **Never sent:** email or account id, names, dates, notes, counts, whether the family is expecting or has a baby, and any
-  event from kicks, contractions, baby logs, growth, vaccines, the mood journal, names, letters, roles or contacts. Not even the second tab is counted,
-  because its name would reveal which of the two it is.
-- **Why so strict:** using a pregnancy app can reveal health information by itself (GDPR Art. 9), and DPDPA s.9
-  does not allow tracking children. So the events are about the app and the parent's use of it, never about the baby.
+- **The complete list of events** is typed in `src/features/analytics/events.ts`, and every detail has a fixed list of
+  values, so typed text can't pass. Since notice `usage-2026-12-16` (0.14.0): app opened, how long a visit lasted, which
+  screen was opened and for how long (in bands), features used (what was started or saved, never what was in it), the
+  first-run choice, answers to the questions on Today, a suggestion sent (its type only), theme and setting changes,
+  sync turned on, partner joined, export made, tips replayed.
+- **Sent with each event:** a random id made when the parent agrees, time, app version, platform, and where the phone
+  stands: no account, trial (and its day 1–5), signed in or sign-in due; free or Family plan. No person profile and no
+  location lookup (`$process_person_profile: false`, `$geoip_disable: true`).
+- **Never sent:** email or account id, names, dates, notes, counts, amounts, durations of anything recorded, and anything
+  a parent typed. For the baby, only that an entry was saved: never what kind or when.
+- **What screen names reveal:** whether a phone is used while expecting or with a baby. That is health-related
+  (GDPR Art. 9), so it is sent only with the parent's explicit, separate consent, which says so in plain words, and can
+  be withdrawn in More. Statistics agreed under the earlier wording are switched off until the parent agrees again.
+- **Children (DPDPA s.9):** no event describes the baby's day or behaviour: not what was logged, nor when, nor how
+  often per baby.
 - **Internet address:** PostHog sees it as part of any connection. The project is set to discard it
   (setup step in [POSTHOG-SETUP.md](POSTHOG-SETUP.md)).
 - **No SDK:** the app calls PostHog's public capture endpoint itself, so nothing is collected automatically.
 - **Turning off** deletes the random id and everything not sent yet. Events already sent can't be matched to a family
   (GDPR Art. 11). They are kept for at most one year on PostHog's free plan.
 - Development builds and builds without a PostHog key send nothing.
+
+### 3b. Suggestions (0.14.0)
+
+- **What:** the message (3–1,000 characters), its type (idea, problem, love), the app version, the day, and the account
+  id if signed in. The phone keeps its own copy so the parent can see what they sent.
+- **Where:** `reports.suggestions` in Supabase Mumbai. Phones can only add, through `send_suggestion()`; only the owner,
+  signed in to the Supabase project, can read it.
+- **Not end-to-end encrypted:** it is written for us to read. The screen asks people not to include health details or names.
+- **Email:** shown to the owner only when the sender ticked "You may email me about this" (signed in only).
+- **How long:** at most 12 months (`reports.forget_old_suggestions()` weekly), and deleted at once with the account.
+- **Limits:** 10 a day per account, 100 an hour from all phones without an account.
 
 ---
 
@@ -206,6 +222,7 @@ Full DPIA to be completed before any public release (GDPR Art. 35).
 
 | Date | Change |
 |---|---|
+| 2026-12-16 | 0.14.0: notice 2026-12-16 (asks for consent again) and usage notice usage-2026-12-16 (asks again). Suggestions sent from the app: message, type, app version and day, in Supabase Mumbai, readable by the owner, linked to the account if any and deleted with it, kept at most 12 months; email shown only if the sender allows it. Usage statistics now include every screen, time bands, features used and account/plan state; screen names can reveal expecting or baby, so the consent wording says so. Gentle questions on Today ask about backup and statistics, with "Remind me later" and "Don't show again" |
 | 2026-12-14 | 0.12.0: contact address, who is responsible, how long data is kept, complaints and "18 or older" added to the notice, still version 2026-12-14 because nothing about the processing changed and 0.11.0 was never released. Public website built from the same text. At most two parents per family, enforced on the server. Unused storage and overlay permissions removed |
 | 2026-12-14 | 0.11.0: notice 2026-12-14 (asks for consent again). Plans: the day a trial began, and an owner-only list of people with free access |
 | 2026-12-11 | Initial version: v1 personal-use design, no attachments, no task assignment, Supabase E2EE sync planned |

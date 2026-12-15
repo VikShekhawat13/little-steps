@@ -7,6 +7,7 @@ import { greeting } from '@/lib/dates';
 import { space } from '@/theme/tokens';
 import { Agenda } from './Agenda';
 import { JournalCard, PrivacyCard } from './parts';
+import { NudgeCard } from './NudgeCard';
 
 /**
  * Today without any countdown: the family paused the pregnancy view, or has neither a due date nor a baby.
@@ -42,6 +43,7 @@ export function QuietToday({ nickname, paused }: { nickname: string; paused: boo
         </Card>
       )}
       <TrialCard />
+      <NudgeCard />
       <Agenda hasBaby />
       <Button label="Add a visit" icon="calendar" variant="secondary" onPress={() => router.push('/care/visit-edit')} />
       <JournalCard />

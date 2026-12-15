@@ -3,7 +3,9 @@ import { create } from 'zustand';
 import { openDatabase } from '@/db/client';
 import { getHousehold } from '@/features/household/repo';
 import { startTrial } from '@/features/account/useAccount';
-import { watchUsage } from '@/features/analytics/usage';
+import { startCommonProps } from '@/features/analytics/common';
+import { checkUsageConsent, watchUsage } from '@/features/analytics/usage';
+import { flushSuggestions } from '@/features/suggestions/repo';
 import { deleteEverything, getCurrentConsent } from '@/features/privacy/repo';
 import { stopPendingRefresh, watchReminders } from '@/features/reminders/reminders';
 import { useSettings } from '@/features/settings/store';
@@ -38,8 +40,12 @@ export const useBoot = create<BootState>((set, get) => ({
       await get().refreshGate();
       set({ status: 'ready' });
       watchReminders();
+      startCommonProps();
+      await checkUsageConsent().catch(() => undefined);
       watchUsage();
-      void useSync.getState().init();
+      if (!useSettings.getState().firstUsedAt) await useSettings.getState().set('firstUsedAt', new Date().toISOString());
+      // Suggestions that waited for internet go once the sign-in is known.
+      void useSync.getState().init().then(() => flushSuggestions());
     } catch (e) {
       set({ status: 'error', error: e instanceof Error ? e.message : String(e) });
     }

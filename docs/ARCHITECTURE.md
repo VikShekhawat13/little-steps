@@ -388,6 +388,23 @@ record, content sources, app version.
 
 ---
 
+## 6.18 Usage statistics, suggestions and gentle questions (0.14.0)
+
+- **Statistics** (`features/analytics`): every screen by name from the path (`screenName`), time on it and visit length
+  in bands, and `feature_used` from the save functions. Each event carries the account and plan state (`common.ts`).
+  Everything passes `allowedProps`, where every detail has a fixed list of values. Opt-in, consent `usage-2026-12-16`;
+  an older consent switches statistics off until the parent agrees again (`checkUsageConsent`).
+- **Suggestions** (`features/suggestions`, `settings/suggest.tsx`): kept in the local `suggestion` table (migration 7),
+  then sent with `send_suggestion()` into `reports.suggestions`. Waits offline; a message the server refuses for good
+  is dropped. The owner reads it in Supabase.
+- **Gentle questions** (`today/NudgeCard.tsx`, rules in `today/nudgeRules.ts`): one card at a time near the top of
+  Today. Backup from the second day (unless sync is on), statistics when off, an idea after 14 days. Each has
+  "Remind me later" (3, 7 or 30 days) and "Don't show again", kept in `settings.nudges`.
+
+- **Keyboard** (`components/ui/Screen.tsx`): Android apps run edge to edge, so the window no longer shrinks for the
+  keyboard. `KeyboardAvoidingView` uses `padding` on Android too, offset by the navigation header's height, and once
+  the keyboard is up the focused field is scrolled into view. The tab bar hides while typing. No extra native library.
+
 ## 7. Backup & partner sync (0.2.0)
 
 Optional and off by default. The phone stays the source the screens read from; Supabase only holds

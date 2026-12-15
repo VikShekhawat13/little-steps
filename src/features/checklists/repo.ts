@@ -5,6 +5,7 @@ import { useQuery } from '@/db/useQuery';
 import { ensureRows, insertRow, softDeleteRow, softDeleteRows, updateRow } from '@/db/write';
 import { currentHouseholdId } from '@/features/household/repo';
 import { stableId } from '@/lib/ids';
+import { track } from '@/features/analytics/usage';
 
 export type Checklist = { id: string; title: string; kind: ChecklistKind; template_ref: string | null };
 export type ChecklistSummary = Checklist & { total: number; done: number };
@@ -79,7 +80,9 @@ export function buyingGuideFor(item: Pick<ChecklistItem, 'sort'>, kind: Checklis
 }
 
 export async function createList(title: string): Promise<string> {
-  return insertRow('checklist', await currentHouseholdId(), { title: title.trim(), kind: 'custom', template_ref: null, sort: Date.now() });
+  const id = await insertRow('checklist', await currentHouseholdId(), { title: title.trim(), kind: 'custom', template_ref: null, sort: Date.now() });
+  track('feature_used', { feature: 'lists', action: 'created' });
+  return id;
 }
 
 export const renameList = (id: string, title: string) => updateRow('checklist', id, { title: title.trim() });
@@ -102,6 +105,7 @@ export async function addItem(checklistId: string, text: string) {
     price: null,
     sort: Date.now(),
   });
+  track('feature_used', { feature: 'lists', action: 'item_added' });
 }
 
 export const setDone = (id: string, done: boolean) =>

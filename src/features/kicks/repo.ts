@@ -6,6 +6,7 @@ import { listEventsBetween, startOfLocalDayIso } from '@/features/observations/r
 import { addDays, today } from '@/lib/dates';
 import type { Intensity, MovementType, Position } from './labels';
 import { addedTimes } from './stats';
+import { track } from '@/features/analytics/usage';
 
 export type KickSession = {
   id: string;
@@ -127,6 +128,7 @@ export async function startOrResumeSession(): Promise<string> {
   const active = await getActiveSession();
   if (active) return active.id;
   const { householdId, pregnancyId } = await currentPregnancy();
+  track('feature_used', { feature: 'kicks', action: 'started' });
   return insertRow('kick_session', householdId, {
     pregnancy_id: pregnancyId,
     started_at: iso(),
@@ -158,6 +160,7 @@ export async function finishSession(s: KickSession) {
     paused_at: null,
     paused_ms: s.paused_ms + extra,
   });
+  track('feature_used', { feature: 'kicks', action: 'finished' });
 }
 
 export type SessionInput = {
@@ -180,7 +183,9 @@ const sessionFields = (x: SessionInput) => ({
 /** A session counted without the app. */
 export async function createPastSession(x: SessionInput): Promise<string> {
   const { householdId, pregnancyId } = await currentPregnancy();
-  return insertRow('kick_session', householdId, { pregnancy_id: pregnancyId, paused_at: null, paused_ms: 0, ...sessionFields(x) });
+  const id = await insertRow('kick_session', householdId, { pregnancy_id: pregnancyId, paused_at: null, paused_ms: 0, ...sessionFields(x) });
+  track('feature_used', { feature: 'kicks', action: 'past_added' });
+  return id;
 }
 
 /** Corrects a finished session. When its start moves, the movements tapped in it move along. */
