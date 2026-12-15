@@ -1,0 +1,56 @@
+# Builds the Android app on GitHub's computers with EAS's own local build, so it doesn't use EAS cloud builds.
+# The signing key stays with EAS: the build fetches it with the token and never stores it here.
+#
+# Needs once: repository Settings → Secrets and variables → Actions → New repository secret
+#   EXPO_TOKEN = an access token from expo.dev → Account settings → Access tokens.
+#
+# Start it from the Actions tab → "Build Android" → Run workflow, and choose apk (phones) or aab (Google Play).
+# The file is kept for one day: the repository is public, so anyone signed in to GitHub could download it.
+name: Build Android
+on:
+  workflow_dispatch:
+    inputs:
+      kind:
+        description: 'apk for phones (preview profile), aab for Google Play (production profile)'
+        type: choice
+        options: [apk, aab]
+        default: apk
+permissions:
+  contents: read
+concurrency:
+  group: build-android
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      PROFILE: ${{ inputs.kind == 'aab' && 'production' || 'preview' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: expo/expo-github-action@v8
+        with:
+          eas-version: latest
+          token: ${{ secrets.EXPO_TOKEN }}
+          packager: npm
+      - run: npm ci
+      - name: Check the app before building
+        run: npx tsc --noEmit && npx jest --silent
+      # env:exec loads the app's settings (Supabase address, PostHog key) from the EAS "preview" environment,
+      # the one both profiles use, without printing them.
+      - name: Build with EAS on this computer
+        run: eas env:exec preview "eas build --local --platform android --profile $PROFILE --non-interactive --output little-steps.${{ inputs.kind }}" --non-interactive
+      - uses: actions/upload-artifact@v4
+        with:
+          name: little-steps-${{ inputs.kind }}-${{ github.run_number }}
+          path: little-steps.${{ inputs.kind }}
+          retention-days: 1
+          if-no-files-found: error
