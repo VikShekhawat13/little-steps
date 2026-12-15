@@ -4,6 +4,7 @@ import { Alert, StyleSheet, View } from 'react-native';
 
 import { CoachTarget, useTour } from '@/components/coachmarks/Coachmarks';
 import { LookPicker } from '@/components/looks/LookPicker';
+import { ScreenStylePicker } from '@/components/looks/ScreenStylePicker';
 import { Card, ListRow, Screen, Segmented, showToast, Text } from '@/components/ui';
 import { useAccount } from '@/features/account/useAccount';
 import { useBoot } from '@/features/app/boot';
@@ -176,6 +177,15 @@ export default function More() {
           <LookPicker />
           <Text variant="small" tone="muted">
             Only changes this phone, so you can each pick your own.
+          </Text>
+        </View>
+      </Section>
+
+      <Section title="Screen styles">
+        <View style={styles.pad}>
+          <ScreenStylePicker />
+          <Text variant="small" tone="muted">
+            Only the look changes. Everything you logged stays the same, and you can switch back any time.
           </Text>
         </View>
       </Section>

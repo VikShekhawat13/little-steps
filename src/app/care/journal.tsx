@@ -4,8 +4,10 @@ import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { HelpTip } from '@/components/coachmarks/Coachmarks';
-import { Button, Card, ChipGroup, EmptyState, NOTE_MAX, Screen, showToast, Text, TextField } from '@/components/ui';
-import { addEntry, deleteEntry, MOODS, moodOf, updateEntry, useJournal, type JournalEntry, type MoodValue } from '@/features/journal/repo';
+import { Button, Card, EmptyState, NOTE_MAX, Screen, showToast, Text, TextField } from '@/components/ui';
+import { MoodMark, ShapePicker, WeatherPicker } from '@/features/journal/MoodStyles';
+import { addEntry, deleteEntry, moodOf, updateEntry, useJournal, type JournalEntry, type MoodValue } from '@/features/journal/repo';
+import { useScreenStyle } from '@/features/settings/useScreenStyle';
 import { confirm } from '@/lib/confirm';
 import { dayOf, formatTime, relativeDay } from '@/lib/dates';
 import { haptic } from '@/lib/haptics';
@@ -14,6 +16,7 @@ import { useTheme } from '@/theme/useTheme';
 
 export default function Journal() {
   const { c } = useTheme();
+  const style = useScreenStyle('mood');
   const { data } = useJournal();
   const [editing, setEditing] = useState<JournalEntry | null>(null);
 
@@ -29,7 +32,7 @@ export default function Journal() {
           body="Your journal is never uploaded, so it can’t be restored from the backup if you lose this phone. Use More → Export my data to keep a copy."
         />
       </View>
-      <Entry key={editing?.id ?? 'new'} existing={editing} onDone={() => setEditing(null)} />
+      <Entry key={editing?.id ?? 'new'} existing={editing} style={style} onDone={() => setEditing(null)} />
 
       <Card tone="secondary" style={styles.help} onPress={() => router.push('/care/help')} accessibilityLabel="Numbers to call if you need someone to talk to">
         <Ionicons name="call" size={20} color={c.secondary} />
@@ -50,7 +53,7 @@ export default function Journal() {
               onPress={() => setEditing(e)}
               accessibilityLabel={`${mood?.label ?? 'Note'}, ${relativeDay(dayOf(e.at))}. Edit`}
             >
-              <Text variant="title">{mood?.emoji ?? '📝'}</Text>
+              <MoodMark mood={e.mood} style={style} />
               <View style={styles.flex}>
                 <Text variant="bodyStrong">{mood?.label ?? 'Note'}</Text>
                 {e.note ? <Text>{e.note}</Text> : null}
@@ -62,13 +65,13 @@ export default function Journal() {
           );
         })
       ) : (
-        <EmptyState icon="book-outline" title="Nothing written yet" body="One word is enough. So is just a face." />
+        <EmptyState icon="book-outline" title="Nothing written yet" body={style === 'standard' ? 'One word is enough. So is just a sky.' : 'One word is enough. So is just a shape.'} />
       )}
     </Screen>
   );
 }
 
-function Entry({ existing, onDone }: { existing: JournalEntry | null; onDone: () => void }) {
+function Entry({ existing, style, onDone }: { existing: JournalEntry | null; style: 'standard' | 'other'; onDone: () => void }) {
   const [mood, setMood] = useState<MoodValue | null>((existing?.mood?.toString() as MoodValue | undefined) ?? null);
   const [note, setNote] = useState(existing?.note ?? '');
   const [busy, setBusy] = useState(false);
@@ -99,7 +102,11 @@ function Entry({ existing, onDone }: { existing: JournalEntry | null; onDone: ()
 
   return (
     <Card style={styles.form}>
-      <ChipGroup<MoodValue> label={existing ? 'Change this entry' : 'How are you, really?'} options={MOODS} value={mood} onChange={setMood} compact />
+      {style === 'standard' ? (
+        <WeatherPicker label={existing ? 'Change this entry' : 'How are you, really?'} value={mood} onChange={setMood} />
+      ) : (
+        <ShapePicker label={existing ? 'Change this entry' : 'Slide to how today feels'} value={mood} onChange={setMood} />
+      )}
       <TextField label="A few words (optional)" placeholder="Whatever is on your mind" value={note} onChangeText={setNote} maxLength={NOTE_MAX} multiline />
       <Button label="Save" icon="checkmark" disabled={!mood && !note.trim()} loading={busy} onPress={() => void save()} />
       {existing ? (

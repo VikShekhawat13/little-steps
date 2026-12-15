@@ -69,6 +69,7 @@ big day and the weeks after. Everything stays encrypted on the phone.
 | Names together: one parent suggests, the other swipes, and you get one list you both love | 🧪 0.10.0, next build |
 | Plans: a Family plan switch, free access given by the owner, and a 30-day trial. Limits are off until the store launch | 🧪 0.11.0, next build |
 | Ready for the store: own icon, contact, error screen, public privacy and delete-account pages | 🧪 0.12.0, next build |
+| Livelier screens: footprints for kicks, a breathing circle for contractions, tiles for baby's day, skies for mood. A second style for each in the Family plan | 🧪 0.13.0, next build |
 | End-to-end encrypted backup & partner sync (Supabase free tier, email link sign-in, QR pairing) | 🧪 0.2.0, in testing |
 
 ## Tech stack

@@ -35,3 +35,37 @@ export function lastHour(list: TimedContraction[], now: number) {
     apartMs: average(recent.flatMap((x) => (x.sincePreviousMs == null ? [] : [x.sincePreviousMs]))),
   };
 }
+
+/** One breath to follow while a contraction is timed: 4 seconds in, 6 seconds out. Only a help, nothing is measured. */
+export const BREATH_IN_MS = 4000;
+export const BREATH_MS = 10_000;
+
+/** Where in the breath this moment is, so the circle and its words agree even when the screen opens halfway. */
+export function breathPhase(elapsedMs: number): { inhale: boolean; leftMs: number } {
+  const t = ((elapsedMs % BREATH_MS) + BREATH_MS) % BREATH_MS;
+  return t < BREATH_IN_MS ? { inhale: true, leftMs: BREATH_IN_MS - t } : { inhale: false, leftMs: BREATH_MS - t };
+}
+
+const HOUR = 60 * 60_000;
+
+/**
+ * One soft hill for each contraction of the last hour, for an SVG path: placed where it started, as wide and as
+ * tall as it was long. Pictures what was timed and nothing else.
+ */
+export function hourHills(list: TimedContraction[], now: number, width: number, height: number): string[] {
+  const base = height - 2;
+  return list
+    .filter((x) => now - Date.parse(x.started_at) <= HOUR)
+    .map((x) => {
+      const start = Date.parse(x.started_at);
+      const ms = x.lastedMs ?? Math.max(0, now - start);
+      const half = Math.max(4, Math.min(width / 10, (width * ms * 4) / HOUR));
+      // The newest one sits right at "now": keep the whole hill inside.
+      const mid = Math.min(width - half, Math.max(half, width * (1 - (now - start) / HOUR)));
+      const top = base - Math.min(base - 4, 12 + (ms / 90_000) * (base - 16));
+      return `M${(mid - half).toFixed(1)} ${base} Q${mid.toFixed(1)} ${(2 * top - base).toFixed(1)} ${(mid + half).toFixed(1)} ${base} Z`;
+    });
+}
+
+/** How much of a bar a contraction fills: a minute and a half is a full bar. */
+export const barShare = (ms: number) => Math.max(0.03, Math.min(1, ms / 90_000));

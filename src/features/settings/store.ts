@@ -3,6 +3,7 @@ import { create } from 'zustand';
 import { getDatabase } from '@/db/client';
 import type { Role } from '@/features/people/roles';
 import type { PlanInfo } from '@/features/plan/plan';
+import type { ScreenStyles } from './screens';
 import type { Look } from '@/theme/tokens';
 
 export type ThemePref = 'system' | 'light' | 'dark';
@@ -10,6 +11,8 @@ export type ThemePref = 'system' | 'light' | 'dark';
 export type SettingsValues = {
   theme: ThemePref;
   look: Look;
+  /** Kick counter, contractions, baby's day and mood journal: the standard or the other style. See ./screens. */
+  screenStyles: ScreenStyles;
   /** Crayon Box: which crayon each drawing was coloured with. */
   crayonPicks: Record<string, number>;
   appLock: boolean;
@@ -54,6 +57,7 @@ export type SettingsValues = {
 const defaults: SettingsValues = {
   theme: 'system',
   look: 'classic',
+  screenStyles: {},
   crayonPicks: {},
   appLock: false,
   lockAfterSec: 30,

@@ -2,13 +2,12 @@ import { Ionicons } from '@expo/vector-icons';
 import { useKeepAwake } from 'expo-keep-awake';
 import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
-import { useState, type ReactNode } from 'react';
-import { Platform, Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { useState } from 'react';
+import { Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { CoachTarget, useTour } from '@/components/coachmarks/Coachmarks';
-import { TokenRing } from '@/components/looks/TokenRing';
-import { Button, ChipGroup, ProgressRing, showToast, Text } from '@/components/ui';
+import { Button, ChipGroup, showToast, Text } from '@/components/ui';
 import {
   INTENSITY_OPTIONS,
   SAFETY_LINE,
@@ -29,7 +28,10 @@ import {
   undoLastMovement,
   useActiveSession,
 } from '@/features/kicks/repo';
+import { KickSteps } from '@/features/kicks/KickSteps';
+import { KickWater } from '@/features/kicks/KickWater';
 import { activeDurationMs } from '@/features/kicks/stats';
+import { useScreenStyle } from '@/features/settings/useScreenStyle';
 import { confirm } from '@/lib/confirm';
 import { formatDuration, formatStopwatch, formatTime } from '@/lib/dates';
 import { haptic } from '@/lib/haptics';
@@ -46,13 +48,12 @@ function KeepAwake() {
 const leave = () => goBackOr('/kicks');
 
 export default function KickSessionScreen() {
-  const { c, look } = useTheme();
+  const { c } = useTheme();
   const insets = useSafeAreaInsets();
   const { height } = useWindowDimensions();
+  const style = useScreenStyle('kicks');
   // Smaller tap target on short screens so everything fits without scrolling.
-  const ring = Math.round(Math.max(200, Math.min(272, height * 0.33)));
-  // The wreath of leaves or strokes needs a little more room than the plain ring.
-  const button = Math.round(look === 'classic' ? ring - 54 : ring * 0.68);
+  const circle = Math.round(Math.max(190, Math.min(256, height * 0.31)));
   const { data, loading } = useActiveSession();
   const session = data?.session ?? null;
   const movements = data?.movements ?? [];
@@ -68,7 +69,10 @@ export default function KickSessionScreen() {
         target: 'session.tap',
         icon: 'hand-left',
         title: 'Tap for every movement',
-        body: 'Each tap saves the exact time with a little buzz. The ring fills as you get to 10, but you can keep going.',
+        body:
+          style === 'standard'
+            ? 'Tap anywhere here. Each tap saves the exact time with a little buzz and leaves a footprint on the way to 10. You can keep going.'
+            : 'Each tap saves the exact time with a little buzz. The dots fill as you get to 10, but you can keep going.',
       },
       {
         target: 'session.chips',
@@ -189,31 +193,12 @@ export default function KickSessionScreen() {
       </LinearGradient>
 
       <View style={styles.body}>
-        <CoachTarget id="session.tap" style={styles.center}>
-          <CountingRing size={ring} count={count}>
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel={`Count a movement. ${count} so far.`}
-              accessibilityHint={paused ? 'Counting is paused' : undefined}
-              onPress={() => void onTap()}
-              style={({ pressed }) => [
-                styles.tap,
-                { width: button, height: button, borderRadius: button / 2, shadowColor: c.primary },
-                { backgroundColor: paused ? c.surfaceAlt : c.primary, transform: [{ scale: pressed ? 0.94 : 1 }] },
-                Platform.OS !== 'web' && !paused && styles.tapShadow,
-              ]}
-            >
-              <Text style={[styles.count, { color: paused ? c.textMuted : c.textOnPrimary }]}>{count}</Text>
-              <Text variant="bodyStrong" style={{ color: paused ? c.textMuted : c.textOnPrimary }}>
-                {paused ? 'Paused' : count === 0 ? 'Tap when baby moves' : 'Tap again'}
-              </Text>
-            </Pressable>
-          </CountingRing>
-          <Text variant="small" tone="muted" align="center">
-            {count >= SESSION_GOAL
-              ? `You reached ${SESSION_GOAL}. Keep counting or tap Finish.`
-              : `${SESSION_GOAL - count} more to reach ${SESSION_GOAL}`}
-          </Text>
+        <CoachTarget id="session.tap" style={style === 'standard' ? styles.flex : styles.center}>
+          {style === 'standard' ? (
+            <KickSteps count={count} goal={SESSION_GOAL} paused={paused} onTap={() => void onTap()} />
+          ) : (
+            <KickWater size={circle} count={count} goal={SESSION_GOAL} paused={paused} onTap={() => void onTap()} />
+          )}
         </CoachTarget>
 
         <View style={[styles.lastRow, { backgroundColor: c.surface, borderColor: c.border }]}>
@@ -253,22 +238,6 @@ export default function KickSessionScreen() {
   );
 }
 
-function CountingRing({ size, count, children }: { size: number; count: number; children: ReactNode }) {
-  const { c, look } = useTheme();
-  if (look !== 'classic') {
-    return (
-      <TokenRing size={size} count={count} goal={SESSION_GOAL}>
-        {children}
-      </TokenRing>
-    );
-  }
-  return (
-    <ProgressRing size={size} stroke={14} progress={count / SESSION_GOAL} trackColor={c.surfaceAlt} colors={[c.gradient[0], c.gradient[2]]}>
-      {children}
-    </ProgressRing>
-  );
-}
-
 const styles = StyleSheet.create({
   fill: { flex: 1 },
   center: { alignItems: 'center', justifyContent: 'center', gap: space.md },
@@ -290,14 +259,6 @@ const styles = StyleSheet.create({
   },
   headerMid: { flex: 1, alignItems: 'center' },
   body: { flex: 1, paddingHorizontal: space.lg, paddingTop: space.lg, gap: space.lg, justifyContent: 'space-evenly' },
-  tap: { alignItems: 'center', justifyContent: 'center', gap: 2 },
-  tapShadow: {
-    shadowOpacity: 0.35,
-    shadowRadius: 18,
-    shadowOffset: { width: 0, height: 8 },
-    elevation: 8,
-  },
-  count: { fontFamily: 'Nunito_800ExtraBold', fontSize: 72, lineHeight: 80 },
   lastRow: {
     flexDirection: 'row',
     alignItems: 'center',

@@ -330,6 +330,19 @@ AA4 needs the two-parents script in Supabase, AA5 an account with a password (se
 | AA5 | Must | Sign in with a password | Your account → I was given a password | Signed in. A wrong password says the two don't match |
 | AA6 | Should | Reminder icon | Wait for any reminder | Two small footprints, not a grey square |
 
+## AB. Screen styles (0.13.0)
+
+| ID | Priority | Scenario | Steps | Expected |
+|---|---|---|---|---|
+| AB1 | Gate | Kick counter, Little steps | Start counting, tap anywhere on the path 3 times | 3 footprints fill in, the count says 3, Undo takes the last one away |
+| AB2 | Must | Contractions, Breathe with it | Tap the circle, wait 10 seconds, tap again | The circle grows for 4 s and shrinks for 6 s; the hill and the bar appear |
+| AB3 | Must | Baby, Living tiles | Tap Sleep, then Left, then Wet | Night sky with a timer; Left fills with colour; Wet saved with Undo |
+| AB4 | Must | Mood, Inner weather | Tap a sky, write a word, Save | The sky at the top changes; the entry shows the same sky |
+| AB5 | Must | Change a style | More → Screen styles → pick the other style for each screen | Still water, See the rhythm, the day as a clock, a soft shape. Nothing logged changes |
+| AB6 | Must | Closed without a plan | With limits on and no plan, open Screen styles | The other style says "In the Family plan" and opens the plan page |
+| AB7 | Should | Kept after a plan ends | Choose another style, then let the plan end | The chosen style stays |
+| AB8 | Should | Remove animations | Turn on the phone's remove animations setting | Nothing moves; everything still works |
+
 ## Automated checks (run by the developer on every change)
 
 `npm run typecheck`, `npm run lint` and `npm test` cover:

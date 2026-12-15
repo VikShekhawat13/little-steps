@@ -13,6 +13,7 @@ export type UsageEvents = {
   visit_saved: null;
   list_opened: null;
   look_changed: { look: 'classic' | 'jungle' | 'crayon' };
+  screen_style_changed: { screen: 'kicks' | 'contractions' | 'baby' | 'mood'; style: 'standard' | 'other' };
   setting_changed: { setting: 'app_lock' | 'reminders'; on: boolean };
   sync_turned_on: null;
   partner_joined: null;
@@ -28,6 +29,7 @@ const SHAPE: { [E in UsageEvent]: readonly string[] } = {
   visit_saved: [],
   list_opened: [],
   look_changed: ['look'],
+  screen_style_changed: ['screen', 'style'],
   setting_changed: ['setting', 'on'],
   sync_turned_on: [],
   partner_joined: [],

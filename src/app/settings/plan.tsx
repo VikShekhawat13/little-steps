@@ -27,6 +27,7 @@ const FAMILY: Point[] = [
   { icon: 'heart', text: `As many baby names as you like. Without the plan it is ${FREE_NAMES} for each parent` },
   { icon: 'stats-chart', text: 'All weeks and months side by side, and trends' },
   { icon: 'color-palette', text: 'The Little Jungle theme' },
+  { icon: 'sparkles', text: 'A second style for the kick counter, contractions, baby’s day and mood journal' },
 ];
 
 /** Which plan the family has, what it opens, and the 30 days to try it. */

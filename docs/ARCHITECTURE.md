@@ -349,7 +349,19 @@ Rules, in `src/features/reminders/details.ts`:
 - Sign-in with a password exists only for accounts that were given one in Supabase (store reviewers).
 - `join_household` refuses a third parent. The family's row is locked, so two people can't both take the last place.
 
-### 6.16 Settings
+### 6.16 Screen styles (0.13.0)
+
+- Four screens come in two styles: the kick counter, the contraction timer, baby's day and the mood journal.
+  `src/features/settings/screens.ts` names them and holds the rule (pure and tested); the choice is a setting per phone.
+- Everyone gets the standard style. The other one is part of the Family plan (`looks`), like the themes: whoever already
+  chose it keeps it when a plan ends. Only the look changes; what is saved is the same in both.
+- Kicks: *Little steps* (`KickSteps`, footprints on a path) or *Still water* (`KickWater`). Contractions: *Breathe with it*
+  (a circle that breathes 4 s in, 6 s out, and the last hour as hills) or *See the rhythm* (a wide button and bars).
+  Baby: *Living tiles* (sleep, both sides and nappies one tap away) or *The day as a clock* (`DayRing`, 24 hours on a ring).
+  Mood: *Inner weather* (five skies) or *A soft shape* (a slider and a shape). The answers stay the same five.
+- All motion uses React Native's `Animated`, runs only on the screen in view and stops when *remove animations* is on.
+
+### 6.17 Settings
 Optional app lock, theme, export all data (JSON), delete everything, privacy notice, consent
 record, content sources, app version.
 

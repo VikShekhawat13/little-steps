@@ -89,6 +89,7 @@ Nothing is sent from the browser preview or Expo Go. Only real builds count.
 | `screen_viewed` | One of four tabs is opened | `screen`: today, calendar, lists, more |
 | `visit_saved`, `list_opened` | A visit is added, a list is opened | |
 | `look_changed` | Another theme is chosen | `look` |
+| `screen_style_changed` | Another style is chosen for one of four screens | `screen`, `style` |
 | `setting_changed` | App lock or reminders are switched | `setting`, `on` |
 | `sync_turned_on`, `partner_joined` | Pairing steps | |
 | `export_made`, `tips_replayed` | | |

@@ -7,11 +7,14 @@ import { Button, Card, ChipGroup, EmptyState, Hero, ListRow, Screen, Text } from
 import type { Child } from '@/features/household/repo';
 import { DetailNotesCard } from '@/features/reminders/DetailNotesCard';
 import { addDays, dayOf, formatAge, formatDuration, parseISODate, today } from '@/lib/dates';
+import { useScreenStyle } from '@/features/settings/useScreenStyle';
 import { useNow } from '@/lib/useNow';
 import { space } from '@/theme/tokens';
 import { LogRow, NoteRow } from './components';
+import { DayRing } from './DayRing';
 import { DayStrip } from './DayStrip';
 import { GroupPanel } from './GroupPanel';
+import { LivingTiles, shownOnTiles } from './LivingTiles';
 import { useBabyNotes } from './notes';
 import { NowCard } from './NowCard';
 import { isRunning, useBabyDay } from './repo';
@@ -19,6 +22,7 @@ import { daySummary, dayStrip } from './stats';
 
 /** The Baby tab: what runs now, the day in colour, five groups to tap, and today's list. Takes the place of Kicks after the birth. */
 export function BabyHome({ babies }: { babies: Child[] }) {
+  const style = useScreenStyle('baby');
   const [picked, setPicked] = useState<string | null>(null);
   const baby = babies.find((b) => b.id === picked) ?? babies[0];
   const { data } = useBabyDay(baby.id);
@@ -29,6 +33,7 @@ export function BabyHome({ babies }: { babies: Child[] }) {
   const sum = daySummary(logs, day, now);
   const midnight = parseISODate(day).getTime();
   const nowAt = (now - midnight) / (parseISODate(addDays(day, 1)).getTime() - midnight);
+  const strip = dayStrip(logs, notes.map((n) => n.at), day, now);
   const logged = logs.filter((x) => dayOf(x.at) === day);
   // Only the latest two offer details here, so the list stays calm.
   const offer = new Set(
@@ -48,7 +53,7 @@ export function BabyHome({ babies }: { babies: Child[] }) {
       target: 'baby.strip',
       icon: 'color-palette',
       title: 'Your day in colour',
-      body: 'Everything you log fills the strip, from midnight to midnight.',
+      body: style === 'standard' ? 'Everything you log fills the strip, from midnight to midnight.' : 'Everything you log fills the ring. Midnight is at the top, and the hand shows now.',
     },
     {
       target: 'baby.groups',
@@ -98,11 +103,22 @@ export function BabyHome({ babies }: { babies: Child[] }) {
         />
       ) : null}
 
-      <NowCard running={data?.running ?? []} wokeAt={data?.lastSleep?.ended_at ?? null} now={now} />
+      {style === 'standard' ? (
+        <>
+          <LivingTiles childId={baby.id} running={data?.running ?? []} wokeAt={data?.lastSleep?.ended_at ?? null} now={now} />
+          <NowCard running={(data?.running ?? []).filter((x) => !shownOnTiles(x))} wokeAt={null} now={now} />
+        </>
+      ) : (
+        <NowCard running={data?.running ?? []} wokeAt={data?.lastSleep?.ended_at ?? null} now={now} />
+      )}
 
       <CoachTarget id="baby.strip">
         <Card>
-          <DayStrip parts={dayStrip(logs, notes.map((n) => n.at), day, now)} nowAt={nowAt} sum={sum} />
+          {style === 'standard' ? (
+            <DayStrip parts={strip} nowAt={nowAt} sum={sum} />
+          ) : (
+            <DayRing parts={strip} nowAt={nowAt} sum={sum} />
+          )}
         </Card>
       </CoachTarget>
 
