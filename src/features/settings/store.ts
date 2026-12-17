@@ -97,6 +97,8 @@ export type SettingsValues = {
   attentionDone: string[];
   /** This person is signing up for a new family: their new account starts the 30-day Family trial. See src/features/plan/store.ts. */
   trialOnSignUp: boolean;
+  /** This phone's push address as last sent to the server, with what was turned off and when. See src/features/notify/push.ts. */
+  pushSent: { token: string; off: string[]; at: string } | null;
 };
 
 const defaults: SettingsValues = {
@@ -151,6 +153,7 @@ const defaults: SettingsValues = {
   backupMonthly: true,
   attentionDone: [],
   trialOnSignUp: false,
+  pushSent: null,
 };
 
 type SettingsStore = SettingsValues & {

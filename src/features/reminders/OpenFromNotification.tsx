@@ -5,6 +5,7 @@ import { useEffect } from 'react';
 import { diaryAnswered } from '@/features/notify/refresh';
 import { listenForActions, registerNotifyTask } from '@/features/notify/task';
 import { ensureChannels, registerCategories } from '@/lib/notifications';
+import { listenForPushToken } from '@/features/notify/push';
 
 import { detailsWelcome } from './babyReminders';
 import { refreshReminders } from './reminders';
@@ -16,6 +17,7 @@ export function OpenFromNotification() {
       await ensureChannels();
       await registerCategories();
       await registerNotifyTask();
+      listenForPushToken();
     })().catch((e) => console.warn('[notify] setup failed', e));
     return listenForActions();
   }, []);

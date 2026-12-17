@@ -14,6 +14,7 @@ import { dbEvents } from '@/db/events';
 import { useSettings } from '@/features/settings/store';
 import { uuidv7 } from '@/lib/ids';
 import { friendlyError, supabase } from '@/sync/supabase';
+import { sendAlertsSoon } from '@/features/notify/alerts';
 import { personLabel, readProfile, type Profile } from './people';
 
 export const BLESSING_MAX = 280;
@@ -102,6 +103,7 @@ export async function sendBlessing(
   };
   const { error } = await supabase().rpc('push_circle_records', { p_records: [record] });
   if (error) throw new Error(friendlyError(error));
+  sendAlertsSoon();
   await store(follow.householdId, id, data, await myUserId());
   dbEvents.emit('circle_item');
 }

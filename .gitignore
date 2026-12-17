@@ -56,3 +56,6 @@ service-account*.json
 tools/store-art/out/
 tools/store-art/raw/
 tools/store-art/profile-*/
+
+# Firebase (push alerts): kept out of the public repo, comes from EAS
+google-services.json

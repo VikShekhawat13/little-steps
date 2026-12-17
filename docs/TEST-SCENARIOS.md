@@ -441,6 +441,23 @@ set a visit or diary time a few minutes ahead.
 | AG17 | Must | Signing in again | On a new phone, sign in to an account older than a day that never had a trial | No trial starts by itself; the plan screen still offers it |
 | AG18 | Should | Countdown | With 7 days or fewer left | "Your Family trial ends in N days" with **Keep Family**; Done hides it for today. A notification 2 days before at 11 am. Neither within 14 days after the birth |
 
+## AH. Alerts from the partner and family circle (0.17.0)
+
+Needs the Step 8 setup in SUPABASE-SETUP.md, two phones in one family, and an APK (not Expo Go).
+
+| # | Priority | What | Steps | Expected |
+|---|---|---|---|---|
+| AH1 | Gate | Name idea | Phone A adds a baby name; phone B is closed | Within a minute B gets "A new name idea"; tapping opens Names. The name itself is not in the alert |
+| AH2 | Must | Letter and visit | A writes a shared letter, then adds a visit | B gets "A new letter" and "A new visit". A private letter sends nothing |
+| AH3 | Must | Not too many | A adds 5 names in 2 minutes | B gets one alert, not five |
+| AH4 | Must | Edits are quiet | A edits a name, logs a feed, counts kicks | No alert on B |
+| AH5 | Must | Turned off | B turns off Partner in More → Notifications; A adds a name | No alert on B. Turn it on again: the next one comes |
+| AH6 | Must | Family circle | A relative sends love; someone opens an invite link and asks to join | Both parents get "Love from your family" / "Someone asked to join" |
+| AH7 | Should | Relatives | A parent shares something new with the circle twice in a day | The relative gets "News from the family" once that day |
+| AH8 | Must | Sign out | B signs out; A adds a name | No alert on B |
+| AH9 | Must | Lock screen | With the phone locked | The alert shows only "Little Steps" until unlocked (private on the lock screen) |
+| AH10 | Should | No Firebase | A build without google-services.json | The app works; no alerts, no errors |
+
 ## Automated checks (run by the developer on every change)
 
 `npm run typecheck`, `npm run lint` and `npm test` cover:

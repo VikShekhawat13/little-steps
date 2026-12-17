@@ -39,6 +39,7 @@ obtain. Optional later: Google Play independent security review (MASVS-based).
 | Processor | The email sender connected to Supabase (see ACCOUNTS-SETUP.md). **Google (Gmail)**, through the app's own mailbox, until a domain replaces it. Sees the address and the sign-in email |
 | Processor (only when someone writes to us) | Google (Gmail): the message and the sender's address, deleted when the matter is closed |
 | Website host | GitHub Pages: the privacy policy, the delete-account page and the family circle invite page. No cookies or counting; GitHub sees the visitor's internet address. Only the invite page runs a few lines of script, in the browser, to read the invite after `#` (never sent to GitHub) |
+| Processor (only with an account and notifications allowed) | **Expo** (650 Industries, push service) and **Google Firebase Cloud Messaging**, which deliver alerts. They see the push address and the fixed alert text, never the email or family data |
 | Processor (only if a parent turns on usage statistics) | PostHog Inc., **EU Cloud (Frankfurt)**, under its Data Processing Agreement. Receives only the events in §3a |
 | Others | None. No ads, crash reporting or other third parties |
 
@@ -84,6 +85,8 @@ Every field the app stores. Nothing else is collected.
 | Family circle: a relative's account, which families they follow, when they joined, their public key | relative@example.com | Personal. **Sensitive**, like an account | Supabase Mumbai, until they leave or delete the account | Membership, sealing the circle key for them |
 | Family circle: who a relative is (relation, optional first name), their ❤️ and blessings (≤ 280 chars) | "Nani", "Sushila", "Bless you all" | Personal, may contain health data | Relative's phone; parents' phones; server only end-to-end encrypted | Parents know who is in the circle and receive love |
 | Family circle: invites and requests to join | random token, sealed details, time | Technical | Supabase; invites ≤ 48 h, requests ≤ 7 days | Joining from afar, with a check number |
+| Push address of a phone, groups turned off (only with an account and notifications allowed) | `ExponentPushToken[…]`, `{circle}` | Technical identifier, linked to the account | Supabase Mumbai, until sign-out or account deletion; at most 5 per person. Passed to Expo and Google FCM to deliver | Alerts from the partner and family circle |
+| Alerts waiting: family, kind, sender, time | `name`, 10:02 | Personal (that a family member did something) | Supabase, ≤ 2 days | Sending the alert once; at most one per kind every 10 minutes |
 
 **Other people's numbers:** typed in by a parent for their own household use (GDPR Art. 2(2)(c); DPDPA s.3(c)(i)). The app never
 reads the phone's address book, and the publisher only ever holds them as ciphertext.
@@ -169,6 +172,7 @@ Off by default. A parent can turn them on during setup or in More, and off again
 | Data minimisation | Inventory above; nicknames only; 280-char notes with a hint to avoid medical detail; no attachments |
 | Accuracy | Everything is editable |
 | Storage limitation | Data kept until the user deletes it. Server change log compacted; soft-deleted rows purged after sync confirms; household deletion removes all server rows |
+| Alerts from the partner and family circle (0.17.0) | Sent by push through Expo and Google FCM. The server only sees the table a new row went to (it can't read the row), so the text is fixed and never says what was written. Only with an account and notifications allowed; each group can be turned off, which the server respects |
 | Reminders | Scheduled on the phone, no push server. Text on the lock screen stays generic: no visit type, place, vaccine name, baby's name or what was logged. Notes about details never use guilt, are off until a parent says yes, come at most twice a day, never in quiet hours, and stop by themselves after three without an answer |
 | Integrity & confidentiality (GDPR Art. 32; DPDPA s.8(5)) | SQLCipher DB, keys in Android Keystore, end-to-end encryption for sync, optional app lock, `allowBackup: false`, no third-party SDKs |
 | Privacy by design and default (GDPR Art. 25) | Offline by default; sync is opt-in; most protective settings are default |
@@ -249,6 +253,7 @@ Full DPIA to be completed before any public release (GDPR Art. 35).
 
 | Date | Change |
 |---|---|
+| 2026-12-18 | 0.17.0, alerts: notice 2026-12-18 (asks for consent again). Push addresses (Expo push token) per phone with groups turned off, deleted on sign-out or with the account; alerts waiting kept ≤ 2 days. New processors for delivery: Expo (push service) and Google Firebase Cloud Messaging. Fixed alert text only |
 | 2026-12-17 | 0.15.0, family circle: notice 2026-12-17 (asks for consent again). Up to 6 read-only relatives per Family plan family, each with their own account; parents choose what is shared, end-to-end encrypted with a separate circle key; relatives can send a ❤️ or a blessing; invites by QR or by link with parent approval and a check number. Relatives' names and messages are deleted from the server when they leave. The website gets an invite page with a few lines of in-browser script |
 | 2026-12-16 | 0.14.0: notice 2026-12-16 (asks for consent again) and usage notice usage-2026-12-16 (asks again). Suggestions sent from the app: message, type, app version and day, in Supabase Mumbai, readable by the owner, linked to the account if any and deleted with it, kept at most 12 months; email shown only if the sender allows it. Usage statistics now include every screen, time bands, features used and account/plan state; screen names can reveal expecting or baby, so the consent wording says so. Gentle questions on Today ask about backup and statistics, with "Remind me later" and "Don't show again" |
 | 2026-12-14 | 0.12.0: contact address, who is responsible, how long data is kept, complaints and "18 or older" added to the notice, still version 2026-12-14 because nothing about the processing changed and 0.11.0 was never released. Public website built from the same text. At most two parents per family, enforced on the server. Unused storage and overlay permissions removed |

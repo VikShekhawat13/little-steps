@@ -16,6 +16,7 @@ import { forgetPlan, refreshPlan, startTrialIfNew } from '@/features/plan/store'
 import { getOptionalConsent, grantOptionalConsent, withdrawOptionalConsent } from '@/features/privacy/repo';
 import { useSettings } from '@/features/settings/store';
 import { SYNC_NOTICE_VERSION } from '@/features/sync/notice';
+import { forgetPushToken } from '@/features/notify/alerts';
 import { keyOpensHousehold, pendingCount, pull, readSyncState, syncOnce, writeSyncState } from './engine';
 import { friendlyError, supabase, syncConfigured } from './supabase';
 
@@ -93,7 +94,8 @@ export const useSync = create<SyncStore>((set, get) => {
   }
 
   async function forgetAccount() {
-    // Local: works offline too, and leaves this person's other phone signed in.
+    // This phone stops getting the family's alerts. Then local sign-out: works offline too, and leaves this person's other phone signed in.
+    await forgetPushToken();
     await supabase().auth.signOut({ scope: 'local' }).catch(() => undefined);
     await writeSyncState({ remote_household: null, pull_cursor: null, last_synced_at: null });
     await useSettings.getState().set('activeMark', null);

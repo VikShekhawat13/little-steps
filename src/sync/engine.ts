@@ -12,6 +12,7 @@ import { dbEvents } from '@/db/events';
 import { applyRemoteRow, SYNCED_TABLES, type SyncedTable } from '@/db/write';
 import { openRow, sealRow } from '@/crypto/familyKey';
 import { syncCircleAsParent } from '@/features/circle/repo';
+import { sendAlertsSoon, tellsPartner } from '@/features/notify/alerts';
 import { supabase } from './supabase';
 
 const PUSH_BATCH = 200;
@@ -91,6 +92,7 @@ export async function push(householdId: string, key: Uint8Array): Promise<number
       if (error) throw error;
     }
     uploaded += records.length;
+    if (tellsPartner(records)) sendAlertsSoon();
 
     const maxSeq = pending[pending.length - 1].seq;
     await db.runAsync('UPDATE change_log SET pushed_at = ? WHERE pushed_at IS NULL AND seq <= ?', [

@@ -22,6 +22,7 @@ import { KEY_BYTES } from '@/crypto/box';
 import { getDatabase } from '@/db/client';
 import { insertRow, updateRow } from '@/db/write';
 import { friendlyError, supabase } from '@/sync/supabase';
+import { sendAlertsSoon } from '@/features/notify/alerts';
 import { pullBlessings } from './blessings';
 import { buildCircleItems, planCirclePush, readShare, type CircleShare, type CircleSource } from './items';
 import { readProfile, type Profile } from './people';
@@ -139,6 +140,7 @@ export async function pushCircle(householdId: string): Promise<number> {
     }));
     const { error } = await supabase().rpc('push_circle_records', { p_records: records });
     if (error) throw new Error(friendlyError(error));
+    sendAlertsSoon();
     for (const p of batch) {
       await db.runAsync(
         'INSERT INTO circle_sent (id, kind, hash) VALUES (?, ?, ?) ON CONFLICT(id) DO UPDATE SET kind = excluded.kind, hash = excluded.hash',

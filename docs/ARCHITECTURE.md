@@ -421,6 +421,25 @@ record, content sources, app version.
   a medicine reminder that came, new names and letters from the partner, love and join requests from the family circle,
   the trial ending, and the reminders question. "Done" is kept on this phone only (`attentionDone`).
 
+## 6.20 Alerts from the partner and family circle (0.17.0)
+
+- **What the server can know:** only the table a new encrypted row went to. Triggers on `records`
+  (`baby_name`, `letter`, `appointment`), `circle_records` (a relative's `blessing`; anything a parent shares)
+  and `circle_requests` put a kind (`name`, `letter`, `visit`, `love`, `update`, `request`) in `push_outbox`,
+  at most one per kind per family every 10 minutes (`update` for relatives: once a day). Only inserts, not edits.
+- **Sending:** after an upload with news, the phone calls the Edge Function `family-alerts` (debounced 5 s,
+  `src/features/notify/alerts.ts`). It checks the caller's sign-in, takes what is waiting for that person's
+  families (`claim_alerts`, service key only), and sends fixed text through Expo's push service to the other
+  members' phones, on channel `group_partner` or `group_circle`. Tokens Expo calls `DeviceNotRegistered` are
+  deleted. No pg_cron or pg_net, and no keys in the database.
+- **Push address:** `src/features/notify/push.ts` gets the Expo push token when notifications are allowed and
+  someone is signed in, and sends it with the groups turned off (`register_push_token`); again when the groups
+  change, the token changes, after sign-in, or weekly. Sign-out deletes it (`forget_push_token`); deleting the
+  account deletes it with the account.
+- **Firebase:** `app.config.ts` adds `googleServicesFile` from the EAS file variable `GOOGLE_SERVICES_JSON` or a
+  local `google-services.json`, which is git-ignored. Without it, no push token and no alerts; nothing else changes.
+- **Settings:** More → Notifications shows Partner and Family circle when sync is on.
+
 ## 7. Backup & partner sync (0.2.0)
 
 Optional and off by default. The phone stays the source the screens read from; Supabase only holds

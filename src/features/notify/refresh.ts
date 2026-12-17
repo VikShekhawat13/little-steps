@@ -25,6 +25,7 @@ import {
   planVisitAsk,
   type Note,
 } from './plan';
+import { registerPush } from './push';
 
 /** The kinds this file plans. Cleared together when reminders are off. */
 const KINDS: NoteKind[] = ['visit-ask', 'visit-after', 'due-today', 'diary', 'kicks', 'letter', 'firsts', 'bag', 'backup', 'sleep-long', 'trial'];
@@ -48,6 +49,8 @@ async function runningSleeps(): Promise<{ id: string; at: string }[]> {
  * Nothing new starts on a phone set up before, until the parent chose on Today.
  */
 export async function refreshNotes(remindersOn: boolean, now = new Date()): Promise<void> {
+  // The partner's and family's alerts come by push: the server needs to know what's on.
+  void registerPush();
   const s = () => useSettings.getState();
   if (!remindersOn || s().notifyChoice == null) {
     for (const k of KINDS) await replaceReminders(k, []);

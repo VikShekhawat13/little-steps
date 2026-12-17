@@ -20,6 +20,7 @@ import { uuidv7 } from '@/lib/ids';
 import { secureStore } from '@/lib/secureStore';
 import { useSettings } from '@/features/settings/store';
 import { friendlyError, supabase } from '@/sync/supabase';
+import { sendAlertsSoon } from '@/features/notify/alerts';
 import { readProfile, type Profile } from './people';
 
 const SECRET_NAME = 'littlesteps.viewerkey.v1';
@@ -130,6 +131,7 @@ export async function askToJoin(linkText: string): Promise<string> {
   const details = sealRequestDetails(token, myProfile(), getRandomBytes);
   const { data, error } = await supabase().rpc('request_circle', { p_token: token, p_public_key: publicKey, p_details: details });
   if (error) throw new Error(friendlyError(error));
+  sendAlertsSoon();
   await useSettings.getState().set('circlePending', { requestId: String(data), token });
   return checkNumber(token, publicKey);
 }

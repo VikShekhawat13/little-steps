@@ -51,7 +51,7 @@ describe('due today', () => {
       { id: 'b', date: '2027-02-01', status: 'planned' },
       { id: 'c', date: '2027-02-01', status: 'done' },
     ];
-    const out = planDueToday(items, local('2027-01-20T10:00:00'));
+    const out = planDueToday(items, local('2027-01-08T10:00:00'));
     expect(out).toHaveLength(1);
     expect(out[0].at.getTime()).toBe(local('2027-02-01T18:00:00').getTime());
     expect(out[0].data).toEqual({ ids: ['a', 'b'] });
@@ -83,9 +83,9 @@ describe('the diary and other habits', () => {
       local('2027-02-01T19:00:00').getTime(),
       local('2027-03-01T19:00:00').getTime(),
     ]);
-    const baby = { id: 'c1', birth_date: '2027-01-30' };
-    const firsts = planFirsts(true, baby, local('2027-02-01T10:00:00'));
-    expect(firsts[0].at.getTime()).toBe(local('2027-02-28T18:00:00').getTime());
+    const baby = { id: 'c1', birth_date: '2027-03-30' };
+    const firsts = planFirsts(true, baby, local('2027-04-01T10:00:00'));
+    expect(firsts[0].at.getTime()).toBe(local('2027-04-28T18:00:00').getTime());
     expect(firsts[0].data).toEqual({ childId: 'c1' });
     expect(planBackup(true, local('2027-01-05T10:00:00'))).toHaveLength(2);
   });

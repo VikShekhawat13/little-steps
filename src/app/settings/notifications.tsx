@@ -11,8 +11,9 @@ import { useSettings, type SettingsValues } from '@/features/settings/store';
 import { useSync } from '@/sync/store';
 import { space } from '@/theme/tokens';
 
-/** Groups with something to send today. Partner and family circle come with push. */
-const SHOWN: GroupId[] = ['visits', 'baby', 'diary', 'app'];
+/** Partner and family circle come by push, so only with an account and sync. */
+const SHOWN: GroupId[] = ['visits', 'baby', 'diary', 'partner', 'circle', 'app'];
+const NEEDS_SYNC: GroupId[] = ['partner', 'circle'];
 const ICON = { visits: 'calendar', baby: 'heart', diary: 'book', partner: 'people', circle: 'flower', app: 'phone-portrait' } as const;
 
 const toTime = (m: number) => `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
@@ -59,7 +60,7 @@ export default function NotificationSettings() {
       {on ? (
         <>
           <Card style={styles.list}>
-            {GROUPS.filter((g) => SHOWN.includes(g.id)).map((g) => (
+            {GROUPS.filter((g) => SHOWN.includes(g.id) && (syncOn || !NEEDS_SYNC.includes(g.id))).map((g) => (
               <ListRow key={g.id} icon={ICON[g.id]} title={g.name} subtitle={g.about} toggle={{ value: groupOn(g.id), onChange: (v) => void group(g.id, v) }} />
             ))}
           </Card>

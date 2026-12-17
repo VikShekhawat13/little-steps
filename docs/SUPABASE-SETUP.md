@@ -105,6 +105,30 @@ Values starting with `EXPO_PUBLIC_` are built into the app, which is intended fo
 Everyone gets an account, so **Allow new users to sign up** stays **on**. Do the steps in
 [ACCOUNTS-SETUP.md](ACCOUNTS-SETUP.md): the accounts tables, an email sender, the email text and your numbers.
 
+## Step 8: Alerts from the partner and family circle (from 0.17.0)
+
+Without these steps the app works the same, only without these alerts. Keys and files stay out of this repo
+and out of chats: you add them yourself.
+
+1. **SQL:** run `supabase/migrations/20261218000001_push.sql` in the SQL editor, once.
+2. **Function:** Supabase → Edge Functions → Deploy a new function → via editor. Name it `family-alerts`,
+   paste `supabase/functions/family-alerts/index.ts`, and turn **Verify JWT** off (the function checks the
+   sign-in itself). Deploy.
+3. **Firebase:** at console.firebase.google.com create a project (Analytics not needed), add an Android app
+   with the package name from `app.json` (`android.package`), and download `google-services.json`.
+   - Add it to EAS as a file variable, in the environments you build with (the GitHub build uses `preview`):
+     `npx eas-cli@latest env:create --environment preview --name GOOGLE_SERVICES_JSON --type file --value ./google-services.json`
+   - Keep a copy in the project folder for local builds; `.gitignore` keeps it out of the repo.
+4. **FCM key for Expo:** Firebase → Project settings → Service accounts → Generate new private key. Upload it
+   with `npx eas-cli@latest credentials` → Android → production → Google Service Account → FCM V1. Then delete
+   the downloaded key file from your computer; it is a secret.
+5. **Optional:** Expo's "enhanced push security" (expo.dev → Access tokens). If you turn it on, add the token
+   as the secret `EXPO_ACCESS_TOKEN` under Edge Functions → Secrets.
+6. Build a new APK. Expo Go can't get push alerts.
+
+Cost: Expo push and FCM are free. Each upload with news calls the function once (5 seconds after the last
+change); Supabase Free includes 500,000 calls a month.
+
 ## Keeping it healthy
 
 - **Pausing:** free projects pause after 7 days without any activity. Daily use of the app keeps it
