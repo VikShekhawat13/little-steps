@@ -10,9 +10,12 @@ import { goBackOr } from '@/lib/nav';
 import { useSync } from '@/sync/store';
 import { space } from '@/theme/tokens';
 import { useTheme } from '@/theme/useTheme';
+import { useNoTrialOnSignUp } from '@/features/plan/TrialOffer';
 
 /** Joining a partner's family (or your own, on a new phone). Sign in, then scan or type the code. */
 export default function JoinPartnerStep() {
+  // Joining or following a family: this account doesn't start a trial of its own.
+  useNoTrialOnSignUp();
   const { c } = useTheme();
   const refreshGate = useBoot((s) => s.refreshGate);
   const restore = useSettings((s) => s.onboardingPath) === 'restore';

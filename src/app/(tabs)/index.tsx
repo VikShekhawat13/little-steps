@@ -22,7 +22,7 @@ import { formatDate, greeting, today } from '@/lib/dates';
 import { space } from '@/theme/tokens';
 import { useTheme } from '@/theme/useTheme';
 import { AboutCard } from '@/features/today/AboutCard';
-import { LoveCard } from '@/features/circle/LoveCard';
+import { NeedsYou } from '@/features/today/NeedsYou';
 import { NudgeCard } from '@/features/today/NudgeCard';
 
 /** What Today shows depends on where the family is: expecting, with a baby, or taking a break. */
@@ -164,8 +164,8 @@ function PregnancyToday({ pregnancy, name }: { pregnancy: Pregnancy; name: strin
 
       <TrialCard />
       <AboutCard />
+      <NeedsYou />
       <NudgeCard />
-      <LoveCard />
       <QuickActions actions={quickActions} />
       <WeekIdea week={p.weeks} />
 

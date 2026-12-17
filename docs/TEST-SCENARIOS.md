@@ -415,6 +415,32 @@ relative (a phone of your own or a tester's, with its own email address). AF1–
 | AF16 | Must | Privacy notice | Install over 0.14.0 | The app asks to agree to the new notice once; it has a Family circle section. The relative's phone shows the same notice at first start |
 | AF17 | Must | Delete a relative's account | Relative: More → Delete my account | Their phone starts fresh; the family keeps going; their name leaves the parents' circle list |
 
+## AG. Notifications you can answer, and "Needs you" (0.16.0)
+
+Buttons only work on a phone. Install over 0.15.0; don't uninstall. App lock off unless the step says so. For quick tests,
+set a visit or diary time a few minutes ahead.
+
+| ID | Priority | Scenario | Steps | Expected |
+|---|---|---|---|---|
+| AG1 | Gate | Choose once | Phone set up before 0.16.0: open Today the next day | "Needs you" shows "New: reminders you can answer". **Turn on suggested** turns reminders on; **Choose myself** opens More → Notifications; **Done** hides it and the night diary stays off |
+| AG2 | Must | Notifications screen | More → Notifications | Reminders switch, four groups, Night diary with a time, kick count (pregnancy only), monthly letter and firsts, "Time for a copy" (backup off only) |
+| AG3 | Must | Night diary from the notification | Set the diary 2 min ahead. When it comes, **Write a line**, type, send. Close the app first for a second try | The line is in the mood journal, with the app open or closed. The notification goes away |
+| AG4 | Must | Question before a visit | Add a visit 3 days ahead; wait for "Anything to ask?" (7 pm) or set a visit reminder. **Add a question** | The question is on the visit |
+| AG5 | Must | After a visit | Two hours after a visit: **Add a note** | The note is added below the visit's note |
+| AG6 | Must | Feed | Baby reminders → feed reminder; log a feed; when the reminder comes, **Log feed now** | A feed, given the same way as the last, is logged; "In 30 min" brings it back in 30 minutes |
+| AG7 | Must | Medicine | Log a medicine with "Remind me again"; when it comes, **Given** | The same medicine and dose are logged now, and the next reminder is set from it |
+| AG8 | Should | Vaccine due | On a due day at 6 pm: **Mark as done** | The item is done in Calendar. **Remind me tomorrow** brings it back at 9 am |
+| AG9 | Should | Long sleep | Start a sleep timer in the morning; 4 hours later **Woke up** | The timer stops. Nothing comes for a sleep that passes 4 hours in quiet hours |
+| AG10 | Must | App lock | Turn app lock on, then wait for any reminder | No buttons; a tap opens the app behind the lock |
+| AG11 | Must | Lock screen | Look at any reminder on the lock screen | No name, baby name, medicine or visit kind; the content shows only after unlocking |
+| AG12 | Should | Groups | Turn off "Daily diary" | No diary, letter or firsts reminders; the others still come. Android's own app notification settings list the same groups |
+| AG13 | Should | Diary pauses itself | Leave three diary notes alone | It stops; "Needs you" offers to turn it back on |
+| AG14 | Must | Needs you | A visit today, something due, a medicine reminder that came, a name from the partner, love from family | Each shows with one button and Done; today's things first; more than three shows "See all"; Done hides it on this phone only |
+| AG15 | Gate | Trial on sign-up | New phone: Start our family here → the account screen | "30 days of Family, free" card. Sign up with a new email: Today says "You have 30 days of Family"; More → Your plan shows the trial |
+| AG16 | Must | No trial when joining | Second parent joins with a new email; a relative joins the family circle with a new email | Neither starts a trial; the family keeps the first one's end date |
+| AG17 | Must | Signing in again | On a new phone, sign in to an account older than a day that never had a trial | No trial starts by itself; the plan screen still offers it |
+| AG18 | Should | Countdown | With 7 days or fewer left | "Your Family trial ends in N days" with **Keep Family**; Done hides it for today. A notification 2 days before at 11 am. Neither within 14 days after the birth |
+
 ## Automated checks (run by the developer on every change)
 
 `npm run typecheck`, `npm run lint` and `npm test` cover:

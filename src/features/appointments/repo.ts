@@ -66,6 +66,14 @@ export async function addQuestion(appointmentId: string, text: string) {
   track('feature_used', { feature: 'visit', action: 'question_added' });
 }
 
+/** A note typed into the "How did it go?" notification, added below what the visit already says. */
+export async function addVisitNote(id: string, text: string) {
+  const row = await getDatabase().db.getFirstAsync<{ note: string | null }>('SELECT note FROM appointment WHERE id = ? AND deleted_at IS NULL', [id]);
+  if (!row) return;
+  const note = [row.note, text.trim()].filter(Boolean).join('\n').slice(0, 280);
+  await updateRow('appointment', id, { note });
+}
+
 export const setAsked = (id: string, asked: boolean) => updateRow('appointment_question', id, { asked: asked ? 1 : 0 });
 export const deleteQuestion = (id: string) => softDeleteRow('appointment_question', id);
 

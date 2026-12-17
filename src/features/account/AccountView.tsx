@@ -6,6 +6,7 @@ import { StyleSheet, View } from 'react-native';
 import { Button, Card, ListRow, Text } from '@/components/ui';
 import { stageOf, useHousehold } from '@/features/household/repo';
 import { useDataActions } from '@/features/privacy/useDataActions';
+import { TrialOffer } from '@/features/plan/TrialOffer';
 import { EmailSignIn } from '@/features/sync/EmailSignIn';
 import { confirm } from '@/lib/confirm';
 import { haptic } from '@/lib/haptics';
@@ -58,6 +59,7 @@ function SignUp({ needed, daysLeft }: { needed: boolean; daysLeft: number | null
       </Card>
 
       {/* From the gate: open the account screen on top, to offer the backup. From there: it changes by itself. */}
+      <TrialOffer />
       <EmailSignIn onStuck={onStuck} onSignedIn={needed ? () => router.push('/settings/account') : undefined} />
       <Text variant="small" tone="muted">
         Already have an account? Enter the same email. We keep your address, the day you signed up, and in which weeks and with which version you

@@ -75,6 +75,7 @@ big day and the weeks after. Everything stays encrypted on the phone.
 | Suggest an idea from More; richer opt-in usage statistics (screens, time, features, trial or signed up); gentle questions on Today about backup and statistics; the keyboard no longer covers text boxes; no blank screen after an update that changes the privacy notice | 🧪 0.14.0, next build |
 | Each parent their own: the joining parent answers “About you” (name on this phone, who they are, reminders); a confirm before joining replaces data; smaller QR camera; and the 0.14.0 QA fixes | 🧪 0.15.0 |
 | Family circle (Family plan): up to 6 relatives follow along read-only on their own phone, see only what the parents tick, and send a ❤️ or a blessing. Join by QR code, or from afar by link with a 4-digit check number. Separate end-to-end encrypted circle key | 🧪 0.15.0 |
+| Notifications you can answer: add a question, a diary line or a note, log a feed, mark medicine given, from the notification itself; six groups in More → Notifications; at most three gentle ones a day. “Needs you” on Today. 30 days of Family for new accounts, no card | 🧪 0.16.0 |
 | End-to-end encrypted backup & partner sync (Supabase free tier, email link sign-in, QR pairing) | 🧪 0.2.0, in testing |
 
 ## Tech stack

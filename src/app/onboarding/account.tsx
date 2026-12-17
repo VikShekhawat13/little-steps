@@ -5,6 +5,7 @@ import { StyleSheet, View } from 'react-native';
 import { StepDots } from '@/components/StepDots';
 import { Button, Card, ListRow, Screen, Text } from '@/components/ui';
 import { TRIAL_DAYS } from '@/features/account/trial';
+import { TrialOffer } from '@/features/plan/TrialOffer';
 import { EmailSignIn } from '@/features/sync/EmailSignIn';
 import { useSync } from '@/sync/store';
 import { space } from '@/theme/tokens';
@@ -53,7 +54,7 @@ export default function AccountStep() {
         <View style={styles.head}>
           <Button label={`Try it for ${TRIAL_DAYS} days first`} variant="secondary" onPress={next} />
           <Text variant="small" tone="muted" align="center">
-            After {TRIAL_DAYS} days the app asks you to sign in. What you saved stays.
+            After {TRIAL_DAYS} days the app asks you to sign in, and your 30 days of Family start then. What you saved stays.
           </Text>
         </View>
       }
@@ -63,6 +64,7 @@ export default function AccountStep() {
         <Text variant="title">Sign up now, or try it first</Text>
         <Text tone="muted">An account is free and needs only your email address. With it you can turn on a backup and share with your partner.</Text>
       </View>
+      <TrialOffer />
       <EmailSignIn />
       <Text variant="small" tone="muted">
         Already have an account? Enter the same email.

@@ -1,8 +1,9 @@
+import type { CategoryId } from '@/features/notify/kinds';
 import { addDays, formatTime, parseISODate, relativeDay, dayOf, toISODate } from '@/lib/dates';
 
-export type PlannedReminder = { at: Date; title: string; body: string };
+export type PlannedReminder = { at: Date; title: string; body: string; url?: string; category?: CategoryId; data?: Record<string, unknown> };
 
-type Visit = { starts_at: string; reminder_minutes: number | null };
+type Visit = { id?: string; starts_at: string; reminder_minutes: number | null };
 type Due = { date: string | null; status: string };
 
 /** Android and iOS both limit how many alarms an app may keep; the rest are planned as these pass. */
@@ -24,6 +25,7 @@ export function planReminders(visits: Visit[], items: Due[], now: Date): Planned
       at,
       title: 'You have a visit coming up',
       body: `${relativeDay(dayOf(v.starts_at), toISODate(at))} at ${formatTime(v.starts_at)}. Open Little Steps for your questions.`,
+      ...(v.id ? { url: `/care/visit?id=${v.id}`, category: 'visitsoon' as const, data: { visitId: v.id } } : {}),
     });
   }
   out.sort((a, b) => a.at.getTime() - b.at.getTime());
@@ -35,7 +37,9 @@ export function planReminders(visits: Visit[], items: Due[], now: Date): Planned
     // A week ahead, at 9 am, so there is time to book.
     const at = parseISODate(addDays(day, -7));
     at.setHours(9, 0, 0, 0);
-    return at > now ? [{ at, title: 'Coming up next week', body: 'Something on your vaccines and tests list is due soon. Open Little Steps to see it.' }] : [];
+    return at > now
+      ? [{ at, title: 'Coming up next week', body: 'Something on your vaccines and tests list is due soon. Open Little Steps to see it.', url: '/calendar', category: 'dueweek' as const }]
+      : [];
   });
   return [...out, ...upcoming.slice(0, MAX_DAYS)];
 }

@@ -148,6 +148,19 @@ export async function lastFeedTimes(): Promise<string[]> {
   const rows = await getDatabase().db.getAllAsync<{ at: string }>(`SELECT MAX(at) AS at FROM baby_log WHERE ${FEEDS} GROUP BY child_id`);
   return rows.map((r) => r.at);
 }
+/** The last feed of every baby and how it was given. "Log feed now" on a reminder logs the same way. */
+export async function lastFeeds(): Promise<{ child_id: string; at: string; method: FeedMethod | null }[]> {
+  // SQLite returns the other columns from the row with the MAX.
+  return getDatabase().db.getAllAsync(`SELECT child_id, MAX(at) AS at, method FROM baby_log WHERE ${FEEDS} GROUP BY child_id`);
+}
+
+/** "Given" on a medicine reminder: the same medicine and dose again, now. Returns the new entry's id. */
+export async function giveAgain(id: string): Promise<string | null> {
+  const row = await getDatabase().db.getFirstAsync<BabyLog>(`SELECT ${COLS} FROM baby_log WHERE id = ? AND deleted_at IS NULL`, [id]);
+  if (!row || row.kind !== 'medicine') return null;
+  return createLog({ ...blank, child_id: row.child_id, kind: 'medicine', at: now(), method: row.method, amount_ml: row.amount_ml, name: row.name, dose: row.dose });
+}
+
 /** `again`: the same medicine was logged after this one, on either phone. */
 export async function medicinesWithReminder(hours: Record<string, number>): Promise<{ id: string; at: string; hours: number; again: boolean }[]> {
   const { db } = getDatabase();

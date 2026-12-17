@@ -12,7 +12,7 @@ import { forgetRole } from '@/features/people/repo';
 import { clearSyncedData, enqueueAllRows, SYNCED_TABLES } from '@/db/write';
 import { markActive } from '@/features/account/activity';
 import { getHousehold } from '@/features/household/repo';
-import { forgetPlan, refreshPlan } from '@/features/plan/store';
+import { forgetPlan, refreshPlan, startTrialIfNew } from '@/features/plan/store';
 import { getOptionalConsent, grantOptionalConsent, withdrawOptionalConsent } from '@/features/privacy/repo';
 import { useSettings } from '@/features/settings/store';
 import { SYNC_NOTICE_VERSION } from '@/features/sync/notice';
@@ -78,7 +78,8 @@ export const useSync = create<SyncStore>((set, get) => {
     set({ email, status: householdId ? 'on' : 'signed_in', checked: true, error: null });
     startAutoSync();
     void markActive();
-    void refreshPlan(true);
+    // A new family's account starts its 30 days of Family; Today says so.
+    void startTrialIfNew().then((started) => (started ? undefined : refreshPlan(true)));
   }
 
   /** Keeps up with a sign-in that ends or is renewed by itself. Only notes it: calling Supabase in here would wait forever. */

@@ -8,7 +8,7 @@ import { space } from '@/theme/tokens';
 import { Agenda } from './Agenda';
 import { JournalCard, PrivacyCard } from './parts';
 import { AboutCard } from './AboutCard';
-import { LoveCard } from '@/features/circle/LoveCard';
+import { NeedsYou } from '@/features/today/NeedsYou';
 import { NudgeCard } from './NudgeCard';
 
 /**
@@ -46,8 +46,8 @@ export function QuietToday({ name, paused }: { name: string; paused: boolean }) 
       )}
       <TrialCard />
       <AboutCard />
+      <NeedsYou />
       <NudgeCard />
-      <LoveCard />
       <Agenda hasBaby />
       <Button label="Add a visit" icon="calendar" variant="secondary" onPress={() => router.push('/care/visit-edit')} />
       <JournalCard />

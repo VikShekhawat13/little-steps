@@ -46,6 +46,17 @@ export function planState(info: PlanInfo | null, limited: boolean, now: number):
   };
 }
 
+/** Accounts made this recently count as new: the trial is for people who create an account, not for signing in again. */
+const NEW_ACCOUNT_MS = DAY;
+
+/** Start the 30 days now? Only for a new account made while signing up a new family (not joining one, not a relative). */
+export const shouldStartTrial = (x: { intent: boolean; createdAt: string | null | undefined; now: number }) =>
+  x.intent && !!x.createdAt && x.now - Date.parse(x.createdAt) < NEW_ACCOUNT_MS;
+
+/** In the first two weeks after the birth the app never asks for anything, payment included. */
+export const calmAfterBirth = (birthDate: string | null | undefined, now: number) =>
+  !!birthDate && now - Date.parse(`${birthDate}T00:00:00`) < CALM_DAYS * DAY;
+
 export const isOpen = (p: Pick<PlanState, 'limited' | 'family'>) => !p.limited || p.family;
 
 /** This week and the one before are open for everyone, and everything is in the first two weeks after the birth. */

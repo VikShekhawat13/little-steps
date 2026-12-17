@@ -50,7 +50,9 @@ export function NudgeCard() {
   const [now] = useState(() => Date.now());
   // One question at a time: "About you" comes first.
   const aboutOpen = useAboutOpen();
-  const id = aboutOpen ? null : pickNudge({ now, firstUsedAt, sessionStart: SESSION_START, answers, syncConfigured, syncOn, usageConfigured, usageOn });
+  // The new reminders are asked about in "Needs you" first.
+  const choosing = useSettings((s) => s.notifyChoice == null && !s.attentionDone.includes('choose'));
+  const id = aboutOpen || choosing ? null : pickNudge({ now, firstUsedAt, sessionStart: SESSION_START, answers, syncConfigured, syncOn, usageConfigured, usageOn });
 
   useEffect(() => {
     if (id) track('nudge', { nudge: id, answer: 'shown' });

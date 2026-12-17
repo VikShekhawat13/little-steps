@@ -6,7 +6,7 @@ import { migrations } from '@/db/migrations';
 import { createHousehold } from '@/features/household/repo';
 import { answerName, listNames, removeName, suggestName } from '@/features/names/repo';
 import { useSettings } from '@/features/settings/store';
-import { FREE_NAMES, isOpen, lookBackOpen, planState, readPlan, type PlanInfo } from '../plan';
+import { calmAfterBirth, FREE_NAMES, isOpen, lookBackOpen, planState, readPlan, shouldStartTrial, type PlanInfo } from '../plan';
 import { forgetPlan, refreshPlan, startPlanTrial } from '../store';
 
 type Bind = (string | number | null)[];
@@ -131,4 +131,22 @@ it('five names for each parent; a match is free and “Not for me” gives the p
   // With the plan, and nothing is lost when it ends.
   expect(await suggestName('mom', 'Ira', '')).toBe('sent');
   expect(await listNames()).toHaveLength(8);
+});
+
+describe('the trial on sign-up', () => {
+  const now = Date.parse('2027-01-10T12:00:00Z');
+  it('starts only for a new account made while signing up a new family', () => {
+    expect(shouldStartTrial({ intent: true, createdAt: '2027-01-10T11:59:00Z', now })).toBe(true);
+    // Signing in again to an older account.
+    expect(shouldStartTrial({ intent: true, createdAt: '2026-12-01T10:00:00Z', now })).toBe(false);
+    // Joining a partner, or a relative following a family.
+    expect(shouldStartTrial({ intent: false, createdAt: '2027-01-10T11:59:00Z', now })).toBe(false);
+    expect(shouldStartTrial({ intent: true, createdAt: null, now })).toBe(false);
+  });
+
+  it('keeps the first two weeks after the birth calm', () => {
+    expect(calmAfterBirth('2027-01-01', now)).toBe(true);
+    expect(calmAfterBirth('2026-12-20', now)).toBe(false);
+    expect(calmAfterBirth(null, now)).toBe(false);
+  });
 });

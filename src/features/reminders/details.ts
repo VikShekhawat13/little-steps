@@ -77,13 +77,13 @@ export function planSetReminders(
     for (const f of feeds) {
       const at = new Date(Date.parse(f) + feedMinutes * 60_000);
       // Twins fed together need one reminder, not two.
-      if (at > now && !out.some((x) => Math.abs(x.at.getTime() - at.getTime()) < 15 * 60_000)) out.push({ ...words, at, url: '/kicks' });
+      if (at > now && !out.some((x) => Math.abs(x.at.getTime() - at.getTime()) < 15 * 60_000)) out.push({ ...words, at, url: '/kicks', category: 'feed', data: { feed: true } });
     }
   }
   for (const m of medicines) {
     const at = new Date(Date.parse(m.at) + m.hours * 3_600_000);
     // Someone already logged the next one.
-    if (at > now && !m.again) out.push({ ...words, at, url: `/care/baby-log?id=${m.id}` });
+    if (at > now && !m.again) out.push({ ...words, at, url: `/care/baby-log?id=${m.id}`, category: 'medicine', data: { logId: m.id } });
   }
   return out;
 }

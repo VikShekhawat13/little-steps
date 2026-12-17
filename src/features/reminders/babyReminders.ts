@@ -35,7 +35,8 @@ export async function refreshBabyReminders(now = new Date()): Promise<void> {
   await replaceReminders('baby-details', next ? [next] : []);
   const stored = next ? { at: next.at.toISOString(), ids: next.ids } : null;
   if (JSON.stringify(stored) !== JSON.stringify(s().detailPlan)) await set('detailPlan', stored);
-  await replaceReminders('baby-visit', on ? planAfterVisits(await listAppointments(), options, now) : []);
+  // From 0.16.0 every visit gets "How did the visit go?" instead (src/features/notify), once the parent chose.
+  await replaceReminders('baby-visit', on && s().notifyChoice == null ? planAfterVisits(await listAppointments(), options, now) : []);
 }
 
 /** A note was opened, or details were added without one: they are welcome, so they may go on. */

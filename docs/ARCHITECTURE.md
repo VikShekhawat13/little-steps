@@ -405,6 +405,22 @@ record, content sources, app version.
   keyboard. `KeyboardAvoidingView` uses `padding` on Android too, offset by the navigation header's height, and once
   the keyboard is up the focused field is scrolled into view. The tab bar hides while typing. No extra native library.
 
+## 6.19 Notifications you can answer, and "Needs you" (0.16.0)
+
+- **All local.** Every notification is scheduled on the phone (expo-notifications). Nothing goes to a server.
+- **Six groups**, each an Android channel (`group_<id>`, private on the lock screen) and a switch in More → Notifications:
+  visits & schedule, baby care, daily diary, partner, family circle, app & account. Partner and family circle wait for push.
+- **Kinds and buttons** live in `src/features/notify/kinds.ts`; the planner is pure (`plan.ts`, tested).
+  Gentle notes: at most three a day, never in quiet hours; the night diary pauses itself after three evenings left alone.
+- **Buttons** save without opening the app (`opensAppToForeground: false`). With the app open, a listener acts on them;
+  in the background or closed, Android runs a task (`task.ts`, defined in `/index.ts` before the router loads).
+  A closed app opens the database itself (`handle.ts`). Each press is handled once, then the notification is dismissed.
+- **App lock on:** no buttons at all, so nothing is written without unlocking.
+- **Phones set up before 0.16.0** start nothing new until the parent chose on Today (`notifyChoice`).
+- **"Needs you"** on Today (`src/features/today/attention.ts`, pure and tested): visits and things due today or tomorrow,
+  a medicine reminder that came, new names and letters from the partner, love and join requests from the family circle,
+  the trial ending, and the reminders question. "Done" is kept on this phone only (`attentionDone`).
+
 ## 7. Backup & partner sync (0.2.0)
 
 Optional and off by default. The phone stays the source the screens read from; Supabase only holds

@@ -10,6 +10,7 @@ import { haptic } from '@/lib/haptics';
 import { useSync } from '@/sync/store';
 import { space } from '@/theme/tokens';
 import { useTheme } from '@/theme/useTheme';
+import { useNoTrialOnSignUp } from '@/features/plan/TrialOffer';
 import { EmailSignIn } from './EmailSignIn';
 import { QrScanner } from './QrScanner';
 import { SyncNotice } from './SyncNotice';
@@ -28,6 +29,8 @@ export function JoinFlow({
   /** Recovery code first, for your own new phone. */
   initialMode?: 'qr' | 'code';
 }) {
+  // Joining or following a family: this account doesn't start a trial of its own.
+  useNoTrialOnSignUp();
   const { c } = useTheme();
   const status = useSync((s) => s.status);
   const joinWithInvite = useSync((s) => s.joinWithInvite);

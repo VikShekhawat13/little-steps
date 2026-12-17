@@ -19,7 +19,6 @@ import { useDataActions } from '@/features/privacy/useDataActions';
 import { refreshReminders } from '@/features/reminders/reminders';
 import { useSettings, type ThemePref } from '@/features/settings/store';
 import { formatDate } from '@/lib/dates';
-import { requestReminderPermission } from '@/lib/notifications';
 import { useSync } from '@/sync/store';
 import { syncConfigured } from '@/sync/supabase';
 import { space } from '@/theme/tokens';
@@ -60,21 +59,10 @@ export default function More() {
     if (await authenticate(on ? 'Turn on app lock' : 'Turn off app lock')) {
       await settings.set('appLock', on);
       track('setting_changed', { setting: 'app_lock', on });
+      // Notifications lose or get back their buttons.
+      void refreshReminders();
       showToast(on ? 'App lock is on' : 'App lock is off', on ? 'lock-closed' : 'lock-open');
     }
-  };
-
-  const toggleReminders = async (on: boolean) => {
-    if (on) {
-      const ok = await requestReminderPermission();
-      if (!ok) {
-        Alert.alert('Notifications are off', 'Allow notifications for Little Steps in your phone’s Settings → Apps to get reminders.');
-        return;
-      }
-    }
-    await settings.set('remindersEnabled', on);
-    track('setting_changed', { setting: 'reminders', on });
-    await refreshReminders();
   };
 
   return (
@@ -226,13 +214,10 @@ export default function More() {
         />
         <ListRow
           icon="notifications"
-          title="Reminders"
-          subtitle="Visits, vaccines and weekly notes"
-          toggle={{ value: settings.remindersEnabled, onChange: (v) => void toggleReminders(v) }}
+          title="Notifications"
+          subtitle={settings.remindersEnabled ? 'Visits, baby care, the night diary and more' : 'Off'}
+          onPress={() => router.push('/settings/notifications')}
         />
-        {data?.children.length ? (
-          <ListRow icon="heart" title="Baby reminders" subtitle="Feeds, and kind notes to add details" onPress={() => router.push('/care/baby-reminders')} />
-        ) : null}
       </Section>
 
       <Section title="Help">

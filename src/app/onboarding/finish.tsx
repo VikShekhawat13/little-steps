@@ -72,6 +72,8 @@ export default function FinishStep() {
         remindersOn = await requestReminderPermission();
       }
       await setSetting('remindersEnabled', remindersOn);
+      // A new phone starts with the suggested set; More → Notifications changes it.
+      if (remindersOn) await setSetting('notifyChoice', 'suggested');
       await refreshReminders();
       await setSetting('appLock', lock);
       // Who this phone belongs to. Joining parents chose a role above, already saved; a new family saves it now.

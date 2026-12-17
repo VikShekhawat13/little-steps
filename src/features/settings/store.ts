@@ -3,6 +3,7 @@ import { create } from 'zustand';
 import { getDatabase } from '@/db/client';
 import type { Role } from '@/features/people/roles';
 import type { OnboardingPath } from '@/features/app/onboardingPath';
+import type { GroupId } from '@/features/notify/kinds';
 import type { PlanInfo } from '@/features/plan/plan';
 import type { ScreenStyles } from './screens';
 import type { Look } from '@/theme/tokens';
@@ -75,6 +76,27 @@ export type SettingsValues = {
   firstUsedAt: string | null;
   /** Gentle questions on Today: asked again after `later`, never again once `never`. See src/features/today/nudgeRules.ts. */
   nudges: Partial<Record<'sync' | 'usage' | 'suggest', { later?: string; never?: boolean }>>;
+  /** Notification groups turned off in More → Notifications. See src/features/notify. */
+  notifyOff: GroupId[];
+  /** The new reminders of 0.16.0 wait until the parent chose: the suggested set, or their own. Null on phones set up before. */
+  notifyChoice: 'suggested' | 'custom' | null;
+  /** Night diary: minutes after midnight, or null when off. */
+  diaryAt: number | null;
+  /** When the planned diary notes come, and when one was last answered. Three left alone in a row pause it. */
+  diarySent: string[];
+  diaryAnswered: string | null;
+  /** The diary paused itself after being left alone; Today offers to turn it back on. */
+  diaryPaused: boolean;
+  /** Daily kick count from week 28: minutes after midnight, or null when off. */
+  kickAt: number | null;
+  letterMonthly: boolean;
+  firstsMonthly: boolean;
+  /** A monthly reminder to export, only while sync is off. */
+  backupMonthly: boolean;
+  /** "Needs you" items marked done on this phone. See src/features/today/attention.ts. */
+  attentionDone: string[];
+  /** This person is signing up for a new family: their new account starts the 30-day Family trial. See src/features/plan/store.ts. */
+  trialOnSignUp: boolean;
 };
 
 const defaults: SettingsValues = {
@@ -117,6 +139,18 @@ const defaults: SettingsValues = {
   onboardingPath: null,
   firstUsedAt: null,
   nudges: {},
+  notifyOff: [],
+  notifyChoice: null,
+  diaryAt: 20 * 60 + 30,
+  diarySent: [],
+  diaryAnswered: null,
+  diaryPaused: false,
+  kickAt: null,
+  letterMonthly: false,
+  firstsMonthly: true,
+  backupMonthly: true,
+  attentionDone: [],
+  trialOnSignUp: false,
 };
 
 type SettingsStore = SettingsValues & {

@@ -20,7 +20,7 @@ import { useTheme } from '@/theme/useTheme';
 import { Agenda } from './Agenda';
 import { JournalCard, PrivacyCard, QuickActions } from './parts';
 import { AboutCard } from './AboutCard';
-import { LoveCard } from '@/features/circle/LoveCard';
+import { NeedsYou } from '@/features/today/NeedsYou';
 import { NudgeCard } from './NudgeCard';
 
 /** Today for new parents: what happened last, and the quickest way to note the next thing. */
@@ -106,8 +106,8 @@ export function BabyToday({ babies, name }: { babies: Child[]; name: string }) {
 
       <TrialCard />
       <AboutCard />
+      <NeedsYou />
       <NudgeCard />
-      <LoveCard />
       <QuickActions
         actions={[
           { icon: 'nutrition', label: 'Feed', status: 'ADD ONE', run: () => log('feed') },

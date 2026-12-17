@@ -14,6 +14,7 @@ import { haptic } from '@/lib/haptics';
 import { useSync } from '@/sync/store';
 import { space } from '@/theme/tokens';
 import { useTheme } from '@/theme/useTheme';
+import { useNoTrialOnSignUp } from '@/features/plan/TrialOffer';
 
 const message = (e: unknown) => (e instanceof Error ? e.message : String(e));
 
@@ -23,6 +24,8 @@ const message = (e: unknown) => (e instanceof Error ? e.message : String(e));
  * to follow one more family. An invite link that opened the app is filled in already.
  */
 export function JoinCircle({ more = false, onBack }: { more?: boolean; onBack: () => void }) {
+  // Joining or following a family: this account doesn't start a trial of its own.
+  useNoTrialOnSignUp();
   const { c } = useTheme();
   const status = useSync((s) => s.status);
   const relation = useSettings((s) => s.circleRelation) as Relation | null;
