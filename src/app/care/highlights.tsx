@@ -83,6 +83,7 @@ function LookBack({ baby, unit, start }: { baby: Child; unit: 'week' | 'month'; 
         <Period baby={baby} range={range} unit={unit} isCurrent={n === current} />
       ) : (
         <PlanHint
+          reason="trends"
           title={unit === 'week' ? 'Look back on every week' : 'See a whole month at once'}
           body="The Family plan opens all weeks and months. This week and last week are always free, and so is every single entry in Baby history."
         />
@@ -303,7 +304,7 @@ function Trends({ baby }: { baby: Child }) {
           </Card>
         </>
       ) : (
-        <PlanHint title="See how the weeks change" body="The Family plan compares your weeks and shows the pattern of day and night." />
+        <PlanHint reason="trends" title="See how the weeks change" body="The Family plan compares your weeks and shows the pattern of day and night." />
       )}
       <Text variant="small" tone="muted" align="center">
         This shows what you logged. Babies differ, and so do days.

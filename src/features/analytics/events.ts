@@ -50,6 +50,7 @@ export const SCREENS = {
   '/settings/invite': 'invite',
   '/settings/join': 'join',
   '/settings/plan': 'plan',
+  '/plans': 'plans',
   '/settings/privacy': 'privacy',
   '/settings/role': 'role',
   '/settings/sync': 'sync',

@@ -14,10 +14,13 @@ const DAY = 86_400_000;
 /** What the server said last. Kept on the phone, so the plan also works without internet. */
 export type PlanInfo = {
   plan: 'family' | 'free';
-  source: 'gift' | 'trial' | null;
+  source: 'paid' | 'gift' | 'trial' | null;
   /** When it ends. Null: no end, or no plan. */
   until: string | null;
   trialAvailable: boolean;
+  /** Bought: by this person (they manage it in Google Play), and whether it renews. */
+  paidByMe?: boolean;
+  renews?: boolean;
 };
 
 export type Feature = 'names' | 'look_back' | 'looks';
@@ -30,19 +33,27 @@ export type PlanState = {
   until: string | null;
   daysLeft: number | null;
   trialAvailable: boolean;
+  paidByMe: boolean;
+  renews: boolean;
 };
+
+/** A renewal can reach the server a little after the end date: a bought plan stays open this long meanwhile. */
+const PAID_GRACE = 3 * DAY;
 
 export function planState(info: PlanInfo | null, limited: boolean, now: number): PlanState {
   const left = info?.until ? Date.parse(info.until) - now : null;
-  const family = info?.plan === 'family' && (left === null || left > 0);
+  const grace = info?.source === 'paid' ? PAID_GRACE : 0;
+  const family = info?.plan === 'family' && (left === null || left + grace > 0);
   return {
     limited,
     family,
     source: family ? info.source : null,
     until: family ? info.until : null,
-    daysLeft: family && left !== null ? Math.ceil(left / DAY) : null,
+    daysLeft: family && left !== null ? Math.max(0, Math.ceil(left / DAY)) : null,
     // A trial that just ran out on this phone is not offered again before the server was asked.
     trialAvailable: info?.trialAvailable ?? false,
+    paidByMe: family && info.source === 'paid' && info.paidByMe === true,
+    renews: family && info.source === 'paid' && info.renews !== false,
   };
 }
 
@@ -71,8 +82,9 @@ export function readPlan(x: unknown): PlanInfo | null {
   const until = typeof r.until === 'string' && !Number.isNaN(Date.parse(r.until)) ? r.until : null;
   return {
     plan: r.plan,
-    source: r.source === 'gift' || r.source === 'trial' ? r.source : null,
+    source: r.source === 'paid' || r.source === 'gift' || r.source === 'trial' ? r.source : null,
     until,
     trialAvailable: r.trial_available === true,
+    ...(r.source === 'paid' ? { paidByMe: r.paid_by_me === true, renews: r.renews !== false } : {}),
   };
 }

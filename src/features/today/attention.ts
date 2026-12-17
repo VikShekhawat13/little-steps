@@ -1,3 +1,4 @@
+import { nudgeKey } from '@/features/plan/compare';
 import { dayOf, formatTime, toISODate } from '@/lib/dates';
 
 /**
@@ -43,6 +44,8 @@ export type AttentionInput = {
   diaryPaused: boolean;
   /** The Family trial. `calm`: the first two weeks after the birth, when the app asks for nothing. */
   trial: { daysLeft: number | null; until: string | null; calm: boolean } | null;
+  /** On Free with limits on, settled in, not in the calm weeks: mention Family now and then. */
+  familyNudge?: boolean;
   /** Keys the parent marked done. */
   done: string[];
 };
@@ -148,6 +151,18 @@ export function attention(x: AttentionInput): AttentionItem[] {
       title: x.requests === 1 ? 'Someone asked to join' : `${x.requests} people asked to join`,
       body: 'Check the 4-digit number together before letting them in',
       action: { kind: 'open', label: 'Open', url: '/settings/circle' },
+      at: now,
+    });
+  }
+
+  if (x.familyNudge) {
+    out.push({
+      key: nudgeKey(now),
+      tier: 3,
+      icon: 'sparkles',
+      title: 'Free or Family?',
+      body: 'Free stays free. See what Family adds: grandparents following along, every name and every trend',
+      action: { kind: 'open', label: 'Compare plans', url: '/plans?reason=explore' },
       at: now,
     });
   }

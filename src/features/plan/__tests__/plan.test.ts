@@ -150,3 +150,22 @@ describe('the trial on sign-up', () => {
     expect(calmAfterBirth(null, now)).toBe(false);
   });
 });
+
+describe('a bought plan', () => {
+  const now = Date.parse('2027-06-10T12:00:00Z');
+  it('reads who paid and whether it renews', () => {
+    const info = readPlan({ plan: 'family', source: 'paid', until: '2028-06-01T00:00:00Z', trial_available: false, paid_by_me: true, renews: false });
+    expect(info).toMatchObject({ source: 'paid', paidByMe: true, renews: false });
+    const s = planState(info, true, now);
+    expect(s).toMatchObject({ family: true, paidByMe: true, renews: false });
+  });
+
+  it('stays open for 3 days after its end date, while the renewal reaches the server', () => {
+    const info = readPlan({ plan: 'family', source: 'paid', until: '2027-06-09T00:00:00Z', trial_available: false, paid_by_me: false, renews: true });
+    expect(planState(info, true, now)).toMatchObject({ family: true, daysLeft: 0, paidByMe: false });
+    expect(planState(info, true, Date.parse('2027-06-13T00:00:01Z')).family).toBe(false);
+    // A trial gets no such days.
+    const trial = readPlan({ plan: 'family', source: 'trial', until: '2027-06-09T00:00:00Z', trial_available: false });
+    expect(planState(trial, true, now).family).toBe(false);
+  });
+});

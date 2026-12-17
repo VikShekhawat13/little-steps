@@ -77,6 +77,7 @@ big day and the weeks after. Everything stays encrypted on the phone.
 | Family circle (Family plan): up to 6 relatives follow along read-only on their own phone, see only what the parents tick, and send a ❤️ or a blessing. Join by QR code, or from afar by link with a 4-digit check number. Separate end-to-end encrypted circle key | 🧪 0.15.0 |
 | Notifications you can answer: add a question, a diary line or a note, log a feed, mark medicine given, from the notification itself; six groups in More → Notifications; at most three gentle ones a day. “Needs you” on Today. 30 days of Family for new accounts, no card | 🧪 0.16.0 |
 | Alerts from your partner and family circle by push: a new name idea, letter or visit, love from a relative, a request to join, and news for relatives. Fixed text only: the server can't read what was written. Each group can be turned off | 🧪 0.17.0 |
+| Buy the Family plan in Google Play (₹999 a year, ₹499 the first year at launch) through RevenueCat; one purchase covers the family and the server confirms it. A Free vs Family comparison opens from every limit, a Family card in More, Today now and then, and once when a trial ends | 🧪 0.18.0 |
 | End-to-end encrypted backup & partner sync (Supabase free tier, email link sign-in, QR pairing) | 🧪 0.2.0, in testing |
 
 ## Tech stack

@@ -440,6 +440,26 @@ record, content sources, app version.
   local `google-services.json`, which is git-ignored. Without it, no push token and no alerts; nothing else changes.
 - **Settings:** More → Notifications shows Partner and Family circle when sync is on.
 
+## 6.21 Buying the Family plan (0.18.0)
+
+- **Store:** one Google Play subscription `family`, base plan `yearly` (₹999), launch offer `launch` (₹499 the
+  first year, new customers). Sold through RevenueCat (`react-native-purchases`), entitlement `family`,
+  offering `default`. Setup: docs/PAYMENTS-SETUP.md.
+- **Phone** (`src/features/plan/billing.ts`): only on Android with `EXPO_PUBLIC_REVENUECAT_ANDROID_KEY`.
+  RevenueCat knows the person by their Supabase user id, never the email. The plan screen shows Google's
+  price and the launch price when this person can have it, buys, restores and opens Google's manage page.
+  The SDK is loaded only on Android, so web and tests never touch the native module.
+- **Server decides:** after buying or restoring, the phone calls the Edge Function `plan-check`, which asks
+  RevenueCat's REST API with the secret key and saves the end date in `plan_purchases`. `plan_for()` now puts a
+  purchase first, then a gift, then the trial; one parent's purchase opens the plan for the family.
+  Near the end date, any family phone asks again, so renewals are picked up; a bought plan stays open
+  3 days past its end date meanwhile. If the check fails right after paying, it is retried at the next start.
+- **No webhooks** (a paid RevenueCat feature): the phone's calls are enough for a yearly plan.
+- **Finding the plan:** `src/app/plans.tsx` is a sheet comparing Free and Family (rows in
+  `src/features/plan/compare.ts`, only what is built), opened with a `reason` from every limit (names, trends,
+  looks, family circle), from the Family card at the top of More, from a Today item at most every 14 days, and
+  by itself once within a week after a trial ends. Only while limits are on, never in the 14 days after a birth.
+
 ## 7. Backup & partner sync (0.2.0)
 
 Optional and off by default. The phone stays the source the screens read from; Supabase only holds

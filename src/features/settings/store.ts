@@ -99,6 +99,11 @@ export type SettingsValues = {
   trialOnSignUp: boolean;
   /** This phone's push address as last sent to the server, with what was turned off and when. See src/features/notify/push.ts. */
   pushSent: { token: string; off: string[]; at: string } | null;
+  /** Paid in Google Play, but the server couldn't confirm it yet: ask again. See src/features/plan/billing.ts. */
+  purchaseToCheck: boolean;
+  /** The end of the family's last trial as this phone saw it, and the trial the comparison already opened for. */
+  trialSeenUntil: string | null;
+  trialEndShownFor: string | null;
 };
 
 const defaults: SettingsValues = {
@@ -154,6 +159,9 @@ const defaults: SettingsValues = {
   attentionDone: [],
   trialOnSignUp: false,
   pushSent: null,
+  purchaseToCheck: false,
+  trialSeenUntil: null,
+  trialEndShownFor: null,
 };
 
 type SettingsStore = SettingsValues & {

@@ -458,6 +458,26 @@ Needs the Step 8 setup in SUPABASE-SETUP.md, two phones in one family, and an AP
 | AH9 | Must | Lock screen | With the phone locked | The alert shows only "Little Steps" until unlocked (private on the lock screen) |
 | AH10 | Should | No Firebase | A build without google-services.json | The app works; no alerts, no errors |
 
+## AI. Buying the Family plan (0.18.0)
+
+Needs docs/PAYMENTS-SETUP.md done, `EXPO_PUBLIC_PLAN_LIMITS=on`, the app installed from the closed test, and
+a license tester's Google account (test purchases are free).
+
+| # | Priority | What | Steps | Expected |
+|---|---|---|---|---|
+| AI1 | Gate | Price | Free plan → More → Your plan | "₹499 for the first year, then ₹999 a year", in Google Play's format |
+| AI2 | Gate | Buy | Get the Family plan → pay in Google's sheet | "Thank you!", the plan screen says "You have the Family plan", relatives and names open |
+| AI3 | Must | Whole family | Look at the partner's phone | "Your partner bought it", the plan is open there too, no buy button |
+| AI4 | Must | Cancel the sheet | Open the sheet and close it | Nothing changes, no error |
+| AI5 | Must | Restore | Same account on another phone: I already bought it | The plan shows as bought |
+| AI6 | Must | Manage | Manage in Google Play → cancel | Back in the app later: "won't renew", the plan stays open until its end |
+| AI7 | Should | Renewal | Leave a test subscription to renew (about 30 minutes) | Still open after the first end date |
+| AI9 | Gate | Comparison | Free plan: add a 6th name, open last month's highlights, tap a Family look, open Family circle | Each opens the Free vs Family sheet with its own headline; "Not now" goes back |
+| AI10 | Must | More | Free plan, or during the trial → More | The Family card is the first thing under "More"; tapping it opens the comparison |
+| AI11 | Should | Today | Free plan, 3+ days after first use | "Free or Family?" in Needs you; Done hides it for 14 days. Never in the 14 days after a birth |
+| AI12 | Must | Trial ended | Let a trial end, open Today | The comparison opens once by itself ("Your Family trial has ended"), not again after closing |
+| AI8 | Should | Ended | Let a cancelled test subscription end | Back to Free after the 3 extra days; nothing deleted |
+
 ## Automated checks (run by the developer on every change)
 
 `npm run typecheck`, `npm run lint` and `npm test` cover:

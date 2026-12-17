@@ -37,7 +37,7 @@ export function LookPicker() {
             accessibilityLabel={`${l.name}. ${l.about}${closed ? '. In the Family plan' : ''}`}
             onPress={() => {
               if (selected) return;
-              if (closed) return router.push('/settings/plan');
+              if (closed) return router.push({ pathname: '/plans', params: { reason: 'looks' } });
               void haptic.success();
               void setSetting('look', l.id);
               track('look_changed', { look: l.id });

@@ -42,7 +42,7 @@ export function ScreenStylePicker() {
                     accessibilityRole="radio"
                     accessibilityState={{ selected, checked: selected }}
                     accessibilityLabel={`${choice.name}. ${choice.about}${closed ? '. In the Family plan' : ''}`}
-                    onPress={() => (closed ? router.push('/settings/plan') : choose(s.key, style))}
+                    onPress={() => (closed ? router.push({ pathname: '/plans', params: { reason: 'looks' } }) : choose(s.key, style))}
                     style={({ pressed }) => [
                       styles.option,
                       {

@@ -123,7 +123,7 @@ export default function FamilyCircle() {
       {plan.trialAvailable ? (
         <Button label={`Try it for ${TRIAL_PLAN_DAYS} days`} icon="sparkles" loading={busy === 'trial'} onPress={() => void tryPlan()} />
       ) : (
-        <Button label="See the Family plan" icon="sparkles" variant="secondary" onPress={() => router.push('/settings/plan')} />
+        <Button label="Compare Free and Family" icon="sparkles" variant="secondary" onPress={() => router.push({ pathname: '/plans', params: { reason: 'circle' } })} />
       )}
     </Card>
   ) : null;

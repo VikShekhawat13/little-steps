@@ -89,6 +89,7 @@ function App() {
             <Stack.Screen name="settings" />
             <Stack.Screen name="kick" />
             <Stack.Screen name="care" />
+            <Stack.Screen name="plans" options={{ presentation: 'transparentModal', animation: Platform.OS === 'web' ? 'none' : 'slide_from_bottom', contentStyle: { backgroundColor: 'transparent' } }} />
           </Stack.Protected>
         </Stack>
         <ToastHost />

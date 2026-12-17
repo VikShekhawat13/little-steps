@@ -3,11 +3,12 @@ import { router } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 
 import { Button, Card, Text } from '@/components/ui';
+import type { Reason } from '@/features/plan/compare';
 import { space } from '@/theme/tokens';
 import { useTheme } from '@/theme/useTheme';
 
 /** Shown in place of something the Family plan opens, only after the parent tapped it. */
-export function PlanHint({ title, body }: { title: string; body: string }) {
+export function PlanHint({ title, body, reason }: { title: string; body: string; reason: Reason }) {
   const { c } = useTheme();
   return (
     <Card tone="secondary" style={styles.card}>
@@ -18,7 +19,7 @@ export function PlanHint({ title, body }: { title: string; body: string }) {
         </Text>
       </View>
       <Text>{body}</Text>
-      <Button label="See the Family plan" size="md" variant="secondary" onPress={() => router.push('/settings/plan')} />
+      <Button label="Compare Free and Family" size="md" variant="secondary" onPress={() => router.push({ pathname: '/plans', params: { reason } })} />
     </Card>
   );
 }

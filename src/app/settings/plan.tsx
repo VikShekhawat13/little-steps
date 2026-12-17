@@ -5,6 +5,8 @@ import { StyleSheet, View } from 'react-native';
 
 import { Button, Card, Screen, showToast, Text } from '@/components/ui';
 import { stageOf, useHousehold } from '@/features/household/repo';
+import { canBuy, manageFamily } from '@/features/plan/billing';
+import { BuyFamily } from '@/features/plan/BuyFamily';
 import { FREE_NAMES, TRIAL_PLAN_DAYS } from '@/features/plan/plan';
 import { refreshPlan, startPlanTrial, usePlan } from '@/features/plan/store';
 import { confirm } from '@/lib/confirm';
@@ -68,7 +70,19 @@ export default function PlanScreen() {
 
   return (
     <Screen noTopInset>
-      {plan.family ? (
+      {plan.source === 'paid' ? (
+        <Status
+          icon="heart-circle"
+          title="You have the Family plan"
+          body={
+            !plan.paidByMe
+              ? `Your partner bought it, for your whole family. It runs until ${lastDay(plan.until)}.`
+              : plan.renews
+                ? `Thank you! It renews on ${lastDay(plan.until)}. Change or cancel it any time in Google Play.`
+                : `It runs until ${lastDay(plan.until)} and won’t renew. Nothing you saved goes away afterwards.`
+          }
+        />
+      ) : plan.family ? (
         <Status
           icon={plan.source === 'gift' ? 'gift' : 'sparkles'}
           title={plan.source === 'gift' ? 'Family plan, a gift' : 'Trying the Family plan'}
@@ -86,6 +100,12 @@ export default function PlanScreen() {
 
       <Points title={plan.limited || plan.family ? 'In the Family plan' : 'Planned for the Family plan'} points={FAMILY} tone="primary" />
 
+      {plan.paidByMe ? <Button label="Manage in Google Play" icon="logo-google-playstore" variant="secondary" onPress={() => void manageFamily().catch(() => undefined)} /> : null}
+
+      {plan.limited && canBuy && signedIn && plan.source !== 'paid' && !(plan.source === 'gift' && !plan.until) ? (
+        <BuyFamily inTrial={plan.source === 'trial'} />
+      ) : null}
+
       {plan.limited && !plan.family ? (
         !signedIn ? (
           <Button label="Sign in to try it" icon="person-circle" onPress={() => router.push('/settings/account')} />
@@ -96,7 +116,7 @@ export default function PlanScreen() {
               No card needed. You choose when the days start{expecting ? ', for example when baby is here' : ''}.
             </Text>
           </>
-        ) : (
+        ) : canBuy ? null : (
           <Text variant="small" tone="muted" align="center">
             The Family plan can’t be bought yet.
           </Text>

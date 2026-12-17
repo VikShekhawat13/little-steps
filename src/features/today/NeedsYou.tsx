@@ -13,6 +13,7 @@ import { useLetters } from '@/features/letters/repo';
 import { nameLists } from '@/features/names/names';
 import { listNames } from '@/features/names/repo';
 import { given } from '@/features/notify/handle';
+import { familyNudge, trialEndedPopup } from '@/features/plan/compare';
 import { calmAfterBirth } from '@/features/plan/plan';
 import { usePlan } from '@/features/plan/store';
 import { askForNotifications } from '@/features/reminders/ask';
@@ -78,6 +79,25 @@ export function NeedsYou() {
     return () => clearInterval(t);
   }, []);
 
+  // Remember the trial's end; when it has passed, open the comparison once (not in the calm weeks after a birth).
+  const calm = calmAfterBirth(data?.youngest, now.getTime());
+  useEffect(() => {
+    if (!data) return;
+    if (plan.source === 'trial' && plan.until && plan.until !== s.trialSeenUntil) void s.set('trialSeenUntil', plan.until);
+    const show = trialEndedPopup({
+      limited: plan.limited,
+      family: plan.family,
+      calm,
+      trialUntil: s.trialSeenUntil,
+      shownFor: s.trialEndShownFor,
+      now: now.getTime(),
+    });
+    if (show) {
+      void s.set('trialEndShownFor', s.trialSeenUntil);
+      router.push({ pathname: '/plans', params: { reason: 'trial-ended' } });
+    }
+  }, [data, plan.source, plan.until, plan.limited, plan.family, calm, s, now]);
+
   if (!data) return null;
   const me = s.personId ?? '';
   const youngest = data.youngest;
@@ -98,6 +118,7 @@ export function NeedsYou() {
     notifyChoice: chooseReady ? s.notifyChoice : (s.notifyChoice ?? 'custom'),
     diaryPaused: s.diaryPaused,
     trial: plan.source === 'trial' ? { daysLeft: plan.daysLeft, until: plan.until, calm: calmAfterBirth(youngest, now.getTime()) } : null,
+    familyNudge: familyNudge({ limited: plan.limited, family: plan.family, calm, firstUsedAt: s.firstUsedAt, now: now.getTime() }),
     done: s.attentionDone,
   });
   if (!items.length) return null;

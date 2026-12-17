@@ -169,6 +169,7 @@ function Suggest({ viewer }: { viewer: string }) {
       <Button label="Add to the pile" icon="add" disabled={!name.trim()} loading={busy} onPress={() => void send()} />
       {full && !open ? (
         <PlanHint
+          reason="names"
           title={`Your ${FREE_NAMES} places are taken`}
           body="A name gives its place back when the answer is “Not for me”, or when you take it off the list. With the Family plan there is no limit."
         />

@@ -23,6 +23,9 @@ export async function refreshPlan(force = false): Promise<void> {
     const info = error ? null : readPlan(data);
     if (info) await useSettings.getState().set('plan', info);
     else askedAt = 0;
+    // Paid, not confirmed yet; or a bought plan near its end: ask RevenueCat, through the server.
+    if (useSettings.getState().purchaseToCheck) await checkPurchase(true);
+    else if (info?.source === 'paid' && info.until && Date.parse(info.until) - Date.now() < 3 * 86_400_000) await checkPurchase(false);
   } catch {
     askedAt = 0; // Offline. Next time.
   }
@@ -54,6 +57,23 @@ export async function startTrialIfNew(now = Date.now()): Promise<boolean> {
     return false;
   } finally {
     await s.set('trialOnSignUp', false);
+  }
+}
+
+/**
+ * Asks the server to check with RevenueCat: after buying or restoring (`mine`), or to pick up a renewal.
+ * The server decides; the phone only shows its answer. False when it couldn't be asked.
+ */
+export async function checkPurchase(mine: boolean): Promise<boolean> {
+  try {
+    const { data, error } = await supabase().functions.invoke('plan-check', { body: { mine } });
+    const info = error ? null : readPlan(data);
+    if (!info) return false;
+    await useSettings.getState().set('plan', info);
+    if (mine) await useSettings.getState().set('purchaseToCheck', false);
+    return true;
+  } catch {
+    return false;
   }
 }
 

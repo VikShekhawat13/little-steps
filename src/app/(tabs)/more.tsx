@@ -13,6 +13,7 @@ import { setUsageStats, track, usageConfigured } from '@/features/analytics/usag
 import { stageOf, useHousehold } from '@/features/household/repo';
 import { authenticate, canUseAppLock } from '@/features/lock/lock';
 import { roleLabel } from '@/features/people/roles';
+import { FamilyCard } from '@/features/plan/FamilyCard';
 import { usePlan } from '@/features/plan/store';
 import { CONTACT_EMAIL } from '@/features/privacy/notice';
 import { useDataActions } from '@/features/privacy/useDataActions';
@@ -68,6 +69,7 @@ export default function More() {
   return (
     <Screen>
       <Text variant="title">More</Text>
+      <FamilyCard />
 
       <Section title="Your family">
         <CoachTarget id="more.family">
