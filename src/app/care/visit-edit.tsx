@@ -17,7 +17,8 @@ import {
 import { refreshReminders } from '@/features/reminders/reminders';
 import { useSettings } from '@/features/settings/store';
 import { confirm } from '@/lib/confirm';
-import { dayOf, timeOf, today, toTimestamp } from '@/lib/dates';
+import { defaultVisitStart, reminderNote, reminderTooLate } from '@/features/appointments/timing';
+import { dayOf, timeOf, toTimestamp } from '@/lib/dates';
 import { haptic } from '@/lib/haptics';
 import { goBackOr } from '@/lib/nav';
 import { requestReminderPermission } from '@/lib/notifications';
@@ -43,11 +44,15 @@ function VisitForm({ existing, kind: startKind, name }: { existing: Appointment 
   const setSetting = useSettings((s) => s.set);
   const [kind, setKind] = useState<AppointmentKind>(existing?.kind ?? startKind ?? 'checkup');
   const [title, setTitle] = useState(existing?.title ?? name ?? '');
-  const [day, setDay] = useState(existing ? dayOf(existing.starts_at) : today());
-  const [time, setTime] = useState(existing ? timeOf(existing.starts_at) : '10:00');
+  const [start] = useState(defaultVisitStart);
+  const [day, setDay] = useState(existing ? dayOf(existing.starts_at) : start.date);
+  const [time, setTime] = useState(existing ? timeOf(existing.starts_at) : start.time);
   const [place, setPlace] = useState(existing?.place ?? '');
   const [note, setNote] = useState(existing?.note ?? '');
-  const [reminder, setReminder] = useState<string | null>(existing ? (existing.reminder_minutes?.toString() ?? null) : '1440');
+  // A day before, unless that's already past for the time a new visit starts with: then three hours.
+  const [reminder, setReminder] = useState<string | null>(() =>
+    existing ? (existing.reminder_minutes?.toString() ?? null) : reminderTooLate(toTimestamp(start.date, start.time), 1440) ? '180' : '1440'
+  );
   const [saving, setSaving] = useState(false);
 
   const save = async () => {
@@ -97,6 +102,10 @@ function VisitForm({ existing, kind: startKind, name }: { existing: Appointment 
     router.dismissTo('/calendar');
   };
 
+  // Saying so beats a reminder that silently never comes.
+  const startsAt = day && time ? toTimestamp(day, time) : null;
+  const lateNote = startsAt ? reminderNote(startsAt, reminder ? Number(reminder) : null) : null;
+
   return (
     <Screen noTopInset footer={<Button label={existing ? 'Save changes' : 'Add visit'} icon="checkmark" loading={saving} onPress={() => void save()} />}>
       <Stack.Screen options={{ title: existing ? 'Edit visit' : 'Add a visit' }} />
@@ -106,6 +115,11 @@ function VisitForm({ existing, kind: startKind, name }: { existing: Appointment 
       <TimeField label="Time" value={time} onChange={setTime} />
       <TextField label="Where (optional)" placeholder="e.g. City Hospital, 2nd floor" value={place} onChangeText={setPlace} maxLength={120} />
       <ChipGroup label="Remind me before (tap again for no reminder)" options={REMINDERS} value={reminder} onChange={setReminder} compact />
+      {lateNote ? (
+        <Text variant="small" tone="muted">
+          {lateNote}
+        </Text>
+      ) : null}
       <NoteField value={note} onChangeText={setNote} placeholder="e.g. bring the blue file" />
       {existing ? <Button label="Delete visit" icon="trash" variant="danger" size="md" onPress={() => void remove()} /> : null}
     </Screen>

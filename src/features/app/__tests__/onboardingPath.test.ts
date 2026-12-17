@@ -25,3 +25,11 @@ it('has no fork without a server', () => {
   expect(resumeRoute(false)).toBe('/onboarding/family');
   expect(resumeRoute(true)).toBe('/onboarding/start');
 });
+
+test('a relative goes to the family circle step, and to their family once they follow one', () => {
+  expect(nextStepRoute('circle', true)).toBe('/onboarding/circle');
+  expect(afterSignInRoute(false, 'circle')).toBe('/onboarding/circle');
+  expect(afterSignInRoute(false, 'circle', true)).toBe('/family');
+  expect(resumeRoute(true, 'circle')).toBe('/onboarding/circle');
+  expect(resumeRoute(false, 'circle')).toBe('/onboarding/family');
+});

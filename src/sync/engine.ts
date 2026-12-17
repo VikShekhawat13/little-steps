@@ -11,6 +11,7 @@ import { getDatabase } from '@/db/client';
 import { dbEvents } from '@/db/events';
 import { applyRemoteRow, SYNCED_TABLES, type SyncedTable } from '@/db/write';
 import { openRow, sealRow } from '@/crypto/familyKey';
+import { syncCircleAsParent } from '@/features/circle/repo';
 import { supabase } from './supabase';
 
 const PUSH_BATCH = 200;
@@ -146,14 +147,26 @@ export async function pull(householdId: string, key: Uint8Array, fromCursor: num
   return { applied, cursor, unreadable };
 }
 
-/** One full round: upload local changes, then download the partner's. */
-export async function syncOnce(key: Uint8Array): Promise<{ uploaded: number; applied: number; unreadable: number }> {
+/**
+ * One full round: upload local changes, then download the partner's, then bring the family circle's shared copy
+ * up to date (after downloading, so a circle key the partner just changed is used). A problem with the circle
+ * never stops the family's own sync: it is reported in `circleError` instead.
+ */
+export async function syncOnce(
+  key: Uint8Array
+): Promise<{ uploaded: number; applied: number; unreadable: number; circleError: string | null }> {
   const state = await readSyncState();
   if (!state.householdId) throw new Error('Sync is not turned on.');
   const uploaded = await push(state.householdId, key);
   const { applied, cursor, unreadable } = await pull(state.householdId, key, state.cursor);
   await writeSyncState({ pull_cursor: String(cursor), last_synced_at: new Date().toISOString() });
-  return { uploaded, applied, unreadable };
+  let circleError: string | null = null;
+  try {
+    await syncCircleAsParent(state.householdId);
+  } catch (e) {
+    circleError = e instanceof Error ? e.message : String(e);
+  }
+  return { uploaded, applied, unreadable, circleError };
 }
 
 /** Checks a key against the family's own record on the server. */

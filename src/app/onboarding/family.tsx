@@ -58,14 +58,14 @@ export default function FamilyStep() {
       ) : null}
 
       <TextField
-        label="What should we call you?"
-        placeholder="e.g. Mom & Dad, Team Bump"
+        label="Your family’s nickname"
+        placeholder="e.g. Team Bump, The Sharmas"
         value={nickname}
         onChangeText={(t) => update({ nickname: t })}
         maxLength={40}
         autoCapitalize="words"
         returnKeyType="done"
-        hint="A nickname is perfect. Only your family’s phones ever see it."
+        hint="Shared with your partner’s phone. You’ll add your own name next."
       />
 
       <View style={styles.head}>

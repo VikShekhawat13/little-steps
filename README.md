@@ -73,6 +73,8 @@ big day and the weeks after. Everything stays encrypted on the phone.
 | New app icon “Curled up”: a little one curled up inside the bump, on the phone, the store and the website | 🧪 0.13.1 |
 | First start asks “new family or join my partner”; the second parent signs in and scans, with no trial and no family questions | 🧪 0.13.2 |
 | Suggest an idea from More; richer opt-in usage statistics (screens, time, features, trial or signed up); gentle questions on Today about backup and statistics; the keyboard no longer covers text boxes; no blank screen after an update that changes the privacy notice | 🧪 0.14.0, next build |
+| Each parent their own: the joining parent answers “About you” (name on this phone, who they are, reminders); a confirm before joining replaces data; smaller QR camera; and the 0.14.0 QA fixes | 🧪 0.15.0 |
+| Family circle (Family plan): up to 6 relatives follow along read-only on their own phone, see only what the parents tick, and send a ❤️ or a blessing. Join by QR code, or from afar by link with a 4-digit check number. Separate end-to-end encrypted circle key | 🧪 0.15.0 |
 | End-to-end encrypted backup & partner sync (Supabase free tier, email link sign-in, QR pairing) | 🧪 0.2.0, in testing |
 
 ## Tech stack
@@ -111,6 +113,7 @@ the rules for health data and children's data:
 - in-app rights: access/export, correction, erasure, consent withdrawal
 - encryption at rest, phone backups disabled for the app, optional biometric lock
 - optional end-to-end encrypted sync with data residency in India (separate consent)
+- family circle: relatives see only what the parents choose, under a separate key; a new key when someone is removed
 
 Data inventory, risk assessment and incident plan: [docs/PRIVACY.md](docs/PRIVACY.md)
 

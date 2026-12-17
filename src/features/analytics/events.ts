@@ -107,7 +107,7 @@ export type UsageEvents = {
   app_opened: null;
   session_ended: { time: TimeBand; screens: CountBand };
   setup_finished: null;
-  onboarding_path: { path: 'new' | 'join' | 'restore' };
+  onboarding_path: { path: 'new' | 'join' | 'restore' | 'circle' };
   screen_viewed: { screen: ScreenName };
   screen_left: { screen: ScreenName; time: TimeBand };
   feature_used: { [F in Feature]: { feature: F; action: FeatureAction<F> } }[Feature];
@@ -133,7 +133,7 @@ const SHAPE: { [E in UsageEvent]: Record<string, Allowed> } = {
   app_opened: {},
   session_ended: { time: TIME_BANDS, screens: COUNT_BANDS },
   setup_finished: {},
-  onboarding_path: { path: ['new', 'join', 'restore'] },
+  onboarding_path: { path: ['new', 'join', 'restore', 'circle'] },
   screen_viewed: { screen: screenValues },
   screen_left: { screen: screenValues, time: TIME_BANDS },
   feature_used: { feature: Object.keys(FEATURES), action: allFeatureActions },

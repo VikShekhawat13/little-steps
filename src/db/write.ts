@@ -27,6 +27,7 @@ export const SYNCED_TABLES = [
   'baby_name',
   'birth_contact',
   'letter',
+  'circle_setting',
 ] as const;
 export type SyncedTable = (typeof SYNCED_TABLES)[number];
 
@@ -223,6 +224,8 @@ export async function clearSyncedData(): Promise<void> {
     db.withTransactionAsync(async () => {
       for (const table of SYNCED_TABLES) await db.runAsync(`DELETE FROM ${table}`);
       await db.runAsync('DELETE FROM change_log');
+      await db.runAsync('DELETE FROM circle_sent');
+      await db.runAsync('DELETE FROM circle_item'); // blessings from the family circle
     })
   );
   dbEvents.emit(...SYNCED_TABLES);

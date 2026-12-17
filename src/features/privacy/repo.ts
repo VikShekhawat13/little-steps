@@ -33,7 +33,9 @@ export async function exportAllData(): Promise<void> {
   const { db } = getDatabase();
   const data: Record<string, unknown[]> = {};
   for (const table of [...SYNCED_TABLES, ...PRIVATE_TABLES, 'consent_record', 'app_setting', 'usage_event']) {
-    data[table] = await db.getAllAsync(`SELECT * FROM ${table}`);
+    const rows = await db.getAllAsync<Record<string, unknown>>(`SELECT * FROM ${table}`);
+    // The circle key is a secret, not something the user entered: it stays out of the copy.
+    data[table] = table === 'circle_setting' ? rows.map(({ circle_key: _key, ...rest }) => rest) : rows;
   }
   const payload = {
     app: 'Little Steps',

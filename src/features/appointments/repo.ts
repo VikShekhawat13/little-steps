@@ -4,17 +4,9 @@ import { insertRow, softDeleteRow, softDeleteRows, updateRow } from '@/db/write'
 import { currentHouseholdId } from '@/features/household/repo';
 import { parseISODate, today } from '@/lib/dates';
 import { track } from '@/features/analytics/usage';
+import type { AppointmentKind } from './kinds';
 
-export type AppointmentKind = 'checkup' | 'scan' | 'vaccine' | 'class' | 'baby' | 'other';
-export const APPOINTMENT_KINDS: readonly { value: AppointmentKind; label: string; emoji: string }[] = [
-  { value: 'checkup', label: 'Check-up', emoji: '🩺' },
-  { value: 'scan', label: 'Scan or test', emoji: '🖥️' },
-  { value: 'vaccine', label: 'Vaccine', emoji: '💉' },
-  { value: 'baby', label: 'Baby’s doctor', emoji: '👶' },
-  { value: 'class', label: 'Class', emoji: '🧘' },
-  { value: 'other', label: 'Other', emoji: '📌' },
-];
-export const kindOf = (k: string) => APPOINTMENT_KINDS.find((x) => x.value === k) ?? APPOINTMENT_KINDS[5];
+export { APPOINTMENT_KINDS, kindOf, type AppointmentKind } from './kinds';
 
 export type Appointment = {
   id: string;

@@ -1,6 +1,6 @@
 import { CameraView, useCameraPermissions } from 'expo-camera';
 import { useIsFocused } from 'expo-router';
-import { useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import { Platform, StyleSheet, View } from 'react-native';
 
 import { Button, Text } from '@/components/ui';
@@ -13,6 +13,10 @@ export function QrScanner({ onScanned, paused }: { onScanned: (data: string) => 
   const focused = useIsFocused();
   const [permission, requestPermission] = useCameraPermissions();
   const last = useRef<string | null>(null);
+  // After a pause (a question, a failed try) the same code can be scanned again.
+  useEffect(() => {
+    if (!paused) last.current = null;
+  }, [paused]);
 
   if (Platform.OS === 'web') {
     return <Text tone="muted">Scanning works in the phone app, not in the browser preview.</Text>;
@@ -51,5 +55,6 @@ export function QrScanner({ onScanned, paused }: { onScanned: (data: string) => 
 
 const styles = StyleSheet.create({
   ask: { gap: space.md },
-  frame: { width: '100%', aspectRatio: 1, borderRadius: radius.lg, borderWidth: 3, overflow: 'hidden', backgroundColor: '#000' },
+  // Three quarters of the width, centred, so the camera and its hint fit on one screen.
+  frame: { width: '75%', maxWidth: 320, alignSelf: 'center', aspectRatio: 1, borderRadius: radius.lg, borderWidth: 3, overflow: 'hidden', backgroundColor: '#000' },
 });

@@ -39,7 +39,7 @@ export const checklistPacks: ChecklistPack[] = [
   {
     kind: 'hospital_bag',
     title: 'Hospital bag',
-    about: 'For mum, baby and the one sleeping on the chair',
+    about: 'For mom, baby and the one sleeping on the chair',
     icon: 'bag-handle',
     items: [
       'Hospital file and ID cards',
@@ -47,7 +47,7 @@ export const checklistPacks: ChecklistPack[] = [
       'Cash and cards',
       'Phone chargers with a long cable',
       'Comfortable front-open nightwear',
-      'Going-home clothes for mum',
+      'Going-home clothes for mom',
       'Maternity pads',
       'Nursing bras and breast pads',
       'Slippers and warm socks',
@@ -136,7 +136,7 @@ export const checklistPacks: ChecklistPack[] = [
     about: 'Looking after the new parents too',
     icon: 'heart',
     items: [
-      'Book mum’s check-up after birth',
+      'Book mom’s check-up after birth',
       'Book baby’s first check-up',
       'Save the hospital’s out-of-hours number',
       'Write down questions for the next visit',

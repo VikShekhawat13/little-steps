@@ -146,6 +146,27 @@ select cron.schedule('forget-old-suggestions', '41 3 * * 1', 'select reports.for
 - Never copy messages into a file, a chat or a commit: they may hold personal details.
 - To answer someone, write only to people whose email shows in the list, from the contact address.
 
+## Family circle
+
+Run these once, in this order, the same way as step 1. Each changes no existing family's data, and can be run again safely:
+
+1. [`20261217000001_family_circle.sql`](../supabase/migrations/20261217000001_family_circle.sql): relatives, invites, the shared copy.
+2. [`20261217000002_circle_profiles.sql`](../supabase/migrations/20261217000002_circle_profiles.sql): relatives can say who they are.
+3. [`20261217000003_circle_privacy.sql`](../supabase/migrations/20261217000003_circle_privacy.sql): relatives don't see each
+   other's messages, and what a relative wrote is deleted when they leave.
+
+Forget old invites and unanswered requests, as the privacy notice promises. Run once (needs step 5):
+
+```sql
+select cron.schedule('forget-old-circle-invites', '47 3 * * *', 'select reports.forget_old_circle_invites()');
+```
+
+Your numbers now include `families_with_circle` and `circle_viewers` in `select * from reports.overview;`. They are counts
+only: you can't see who is in anyone's circle, what is shared, or what anyone sent.
+
+The invite link opens `https://vikshekhawat13.github.io/little-steps/join/`, which is published with the website when
+`scripts/build-site.mjs` changes on `main`.
+
 ## Two parents, deletion by email, and the reviewers' account (0.12.0)
 
 Run `supabase/migrations/20261214000002_two_parents.sql` once (SQL Editor → New query → paste → Run).
@@ -160,7 +181,7 @@ select reports.delete_account('parent@example.com');   -- can't be undone
 
 **Google's reviewers** can't read emailed codes, so they need one account with a password:
 Authentication → Users → **Add user** → a made-up address, a new password, **Auto Confirm User** on. Type both only
-there and in Play Console → App content → Sign-in details. In the app: Your account → **I was given a password**.
+there and in Play Console → App content → Sign-in details. In the app: Your account → the small link **Given a password to sign in? Use it here**.
 
 ## Your numbers
 

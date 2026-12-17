@@ -12,6 +12,8 @@ export const LATER_DAYS: Record<NudgeId, number> = { sync: 3, usage: 7, suggest:
 export function pickNudge(x: {
   now: number;
   firstUsedAt: string | null;
+  /** When this app session began. The statistics question waits for a later session than the first. */
+  sessionStart: number;
   answers: NudgeAnswers;
   syncConfigured: boolean;
   syncOn: boolean;
@@ -28,7 +30,9 @@ export function pickNudge(x: {
   };
   // Backup from the second day: by then there is something worth keeping.
   if (x.syncConfigured && !x.syncOn && days >= 1 && open('sync')) return 'sync';
-  if (x.usageConfigured && !x.usageOn && open('usage')) return 'usage';
+  // Statistics from the next time the app opens: right after setup the parent has just answered this on the privacy step.
+  const laterSession = !Number.isNaN(first) && first < x.sessionStart;
+  if (x.usageConfigured && !x.usageOn && laterSession && open('usage')) return 'usage';
   if (days >= 14 && open('suggest')) return 'suggest';
   return null;
 }

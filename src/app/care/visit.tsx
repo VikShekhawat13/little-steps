@@ -71,7 +71,7 @@ export default function Visit() {
         ) : null}
         <AddField
           label="Add a question"
-          placeholder="e.g. Can my partner stay overnight?"
+          placeholder="e.g. When is the next scan?"
           maxLength={280}
           buttonLabel="Add question"
           onAdd={(text) => addQuestion(visit.id, text)}

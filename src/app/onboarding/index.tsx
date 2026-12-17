@@ -8,6 +8,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Button, Text } from '@/components/ui';
 import { useBoot } from '@/features/app/boot';
 import { resumeRoute } from '@/features/app/onboardingPath';
+import { useSettings } from '@/features/settings/store';
+import FinishStep from './finish';
 import PrivacyStep from './privacy';
 import { syncConfigured } from '@/sync/supabase';
 import { radius, space } from '@/theme/tokens';
@@ -33,6 +35,8 @@ export default function Welcome() {
 
   // Already set up, but the privacy notice changed: only ask to agree again. Shown right here: a <Redirect>
   // while the app is still choosing between onboarding and the tabs left a blank screen after updates.
+  // Joined a partner's family but "About you" isn't answered yet (the app may have closed in between).
+  if (hasHousehold && hasConsent) return <FinishStep />;
   if (hasHousehold) return <PrivacyStep />;
   if (hasConsent) return <Resume />;
 
@@ -94,7 +98,7 @@ export default function Welcome() {
 function Resume() {
   const { c } = useTheme();
   useEffect(() => {
-    const t = setTimeout(() => router.replace(resumeRoute(syncConfigured)), 0);
+    const t = setTimeout(() => router.replace(resumeRoute(syncConfigured, useSettings.getState().onboardingPath)), 0);
     return () => clearTimeout(t);
   }, []);
   return <View style={[styles.fill, { backgroundColor: c.bg }]} />;

@@ -11,7 +11,11 @@ import { syncConfigured } from '@/sync/supabase';
 import { useSync } from '@/sync/store';
 import { space } from '@/theme/tokens';
 import { useTheme } from '@/theme/useTheme';
+import { useAboutOpen } from './AboutCard';
 import { laterFrom, pickNudge, type NudgeId } from './nudgeRules';
+
+/** When this app session began: the module loads once per start of the app. */
+const SESSION_START = Date.now();
 
 const COPY: Record<NudgeId, { icon: keyof typeof Ionicons.glyphMap; title: string; body: string; yes: string; link?: string }> = {
   sync: {
@@ -44,7 +48,9 @@ export function NudgeCard() {
   const set = useSettings((s) => s.set);
   const syncOn = useSync((s) => s.status === 'on');
   const [now] = useState(() => Date.now());
-  const id = pickNudge({ now, firstUsedAt, answers, syncConfigured, syncOn, usageConfigured, usageOn });
+  // One question at a time: "About you" comes first.
+  const aboutOpen = useAboutOpen();
+  const id = aboutOpen ? null : pickNudge({ now, firstUsedAt, sessionStart: SESSION_START, answers, syncConfigured, syncOn, usageConfigured, usageOn });
 
   useEffect(() => {
     if (id) track('nudge', { nudge: id, answer: 'shown' });

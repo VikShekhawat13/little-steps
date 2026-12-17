@@ -24,6 +24,7 @@ const FREE: Point[] = [
 ];
 
 const FAMILY: Point[] = [
+  { icon: 'people-circle', text: 'Family circle: grandparents and family follow along on their phones, and send love' },
   { icon: 'heart', text: `As many baby names as you like. Without the plan it is ${FREE_NAMES} for each parent` },
   { icon: 'stats-chart', text: 'All weeks and months side by side, and trends' },
   { icon: 'color-palette', text: 'The Little Jungle theme' },

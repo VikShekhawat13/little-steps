@@ -24,6 +24,9 @@ export default function SettingsLayout() {
       <Stack.Screen name="invite" options={{ title: 'Invite partner' }} />
       <Stack.Screen name="join" options={{ title: 'Join partner’s family' }} />
       <Stack.Screen name="suggest" options={{ title: 'Suggest an idea' }} />
+      <Stack.Screen name="circle" options={{ title: 'Family circle' }} />
+      <Stack.Screen name="circle-qr" options={{ title: 'Invite family' }} />
+      <Stack.Screen name="blessings" options={{ title: 'Love from family' }} />
     </Stack>
   );
 }

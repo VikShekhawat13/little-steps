@@ -306,6 +306,49 @@ export const migrations: string[] = [
     sent_at TEXT
   );
   `,
+
+  // 8 — Family circle. circle_setting syncs between the parents (it holds the circle key, so it is only ever
+  // uploaded encrypted with the family key). circle_sent stays on this phone: what was last shared with relatives.
+  `
+  CREATE TABLE circle_setting (
+    id TEXT PRIMARY KEY NOT NULL,
+    circle_key TEXT NOT NULL,
+    key_version INTEGER NOT NULL DEFAULT 1,
+    share TEXT NOT NULL DEFAULT '{}',
+    blessings INTEGER NOT NULL DEFAULT 1,
+    links TEXT NOT NULL DEFAULT '[]',${SYNC_COLS}
+  );
+  CREATE TABLE circle_sent (
+    id TEXT PRIMARY KEY NOT NULL,
+    kind TEXT NOT NULL,
+    hash TEXT NOT NULL
+  );
+  `,
+
+  // 9 — Family circle on a relative's phone: the families they follow, and what those families share.
+  // Never synced from here; refreshed from the server (see src/features/circle/viewer.ts).
+  `
+  CREATE TABLE circle_follow (
+    household_id TEXT PRIMARY KEY NOT NULL,
+    circle_key TEXT NOT NULL,
+    key_version INTEGER NOT NULL DEFAULT 1,
+    joined_at TEXT NOT NULL,
+    active INTEGER NOT NULL DEFAULT 1,
+    removed INTEGER NOT NULL DEFAULT 0,
+    blessings INTEGER NOT NULL DEFAULT 1,
+    pull_cursor INTEGER NOT NULL DEFAULT 0,
+    profile_id TEXT NOT NULL,
+    profile_sent TEXT,
+    synced_at TEXT
+  );
+  CREATE TABLE circle_item (
+    id TEXT PRIMARY KEY NOT NULL,
+    household_id TEXT NOT NULL,
+    kind TEXT NOT NULL,
+    data TEXT NOT NULL,
+    author TEXT
+  );
+  `,
 ];
 
 export async function migrate(db: SQLiteDatabase): Promise<void> {

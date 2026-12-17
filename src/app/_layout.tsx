@@ -18,6 +18,7 @@ import { noteScreen } from '@/features/analytics/usage';
 import { useBoot } from '@/features/app/boot';
 import { ErrorScreen } from '@/features/app/ErrorScreen';
 import { LockGate } from '@/features/lock/LockGate';
+import { useSettings } from '@/features/settings/store';
 import { configureNotifications } from '@/lib/notifications';
 import { useTheme } from '@/theme/useTheme';
 
@@ -61,7 +62,11 @@ export default function RootLayout() {
 
 function App() {
   const { c, scheme } = useTheme();
-  const onboarded = useBoot((s) => s.hasConsent && s.hasHousehold);
+  // A phone that joined a family is set up once its parent answered "About you" (name, role, reminders).
+  const aboutPending = useSettings((s) => s.aboutPending);
+  const onboarded = useBoot((s) => s.hasConsent && s.hasHousehold) && !aboutPending;
+  // A relative's phone (family circle): no family of its own, but it follows one. It only sees the family screen.
+  const following = useBoot((s) => s.hasConsent && !s.hasHousehold && s.hasCircle);
   const path = usePathname();
   // Which screens are used, and for how long. Nothing is noted unless the parent agreed to usage statistics.
   useEffect(() => noteScreen(path), [path]);
@@ -72,8 +77,12 @@ function App() {
         <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
         <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: c.bg }, animation: Platform.OS === 'web' ? 'none' : 'fade_from_bottom' }}>
           <Stack.Screen name="auth-callback" />
-          <Stack.Protected guard={!onboarded}>
+          <Stack.Screen name="join-circle" />
+          <Stack.Protected guard={!onboarded && !following}>
             <Stack.Screen name="onboarding" />
+          </Stack.Protected>
+          <Stack.Protected guard={following}>
+            <Stack.Screen name="family" />
           </Stack.Protected>
           <Stack.Protected guard={onboarded}>
             <Stack.Screen name="(tabs)" />

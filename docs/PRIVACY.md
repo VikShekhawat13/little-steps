@@ -38,7 +38,7 @@ obtain. Optional later: Google Play independent security review (MASVS-based).
 | Processor | Supabase Inc., under its Data Processing Agreement; region **ap-south-1 (Mumbai)**. Stores the account (email, sign-up and last sign-in time, weeks of use with app version) and, if sync is turned on, ciphertext. Nothing before a person signs in |
 | Processor | The email sender connected to Supabase (see ACCOUNTS-SETUP.md). **Google (Gmail)**, through the app's own mailbox, until a domain replaces it. Sees the address and the sign-in email |
 | Processor (only when someone writes to us) | Google (Gmail): the message and the sender's address, deleted when the matter is closed |
-| Website host | GitHub Pages: the privacy policy and the delete-account page. No cookies, scripts or counting; GitHub sees the visitor's internet address |
+| Website host | GitHub Pages: the privacy policy, the delete-account page and the family circle invite page. No cookies or counting; GitHub sees the visitor's internet address. Only the invite page runs a few lines of script, in the browser, to read the invite after `#` (never sent to GitHub) |
 | Processor (only if a parent turns on usage statistics) | PostHog Inc., **EU Cloud (Frankfurt)**, under its Data Processing Agreement. Receives only the events in §3a |
 | Others | None. No ads, crash reporting or other third parties |
 
@@ -80,6 +80,10 @@ Every field the app stores. Nothing else is collected.
 | Plan: the day a 30-day trial began | 2026-12-14 | Personal | Supabase, until the account is deleted; the answer (free, family, end date) also on the phone | One trial per family. The server never learns why it was started, for example a birth |
 | Gift list: email, short note, end date, typed in by the owner | friend@example.com, "friend" | Personal (contact). **Sensitive**, like an account | Supabase, `reports.gifts`, which the app can't reach. Until taken off, or the account is deleted. Nobody signed up with it: about 90 days | Free access for family and friends. **Ask the person before adding them** (GDPR Art. 14) |
 | When the days without an account began | 2026-12-12 | Technical | Phone only | The 5-day period |
+| Family circle: what the parents share with relatives (see §3c) | week, "next visit tomorrow, scan" | **Health** | Phones; server only end-to-end encrypted with the circle key | Relatives follow along |
+| Family circle: a relative's account, which families they follow, when they joined, their public key | relative@example.com | Personal. **Sensitive**, like an account | Supabase Mumbai, until they leave or delete the account | Membership, sealing the circle key for them |
+| Family circle: who a relative is (relation, optional first name), their ❤️ and blessings (≤ 280 chars) | "Nani", "Sushila", "Bless you all" | Personal, may contain health data | Relative's phone; parents' phones; server only end-to-end encrypted | Parents know who is in the circle and receive love |
+| Family circle: invites and requests to join | random token, sealed details, time | Technical | Supabase; invites ≤ 48 h, requests ≤ 7 days | Joining from afar, with a check number |
 
 **Other people's numbers:** typed in by a parent for their own household use (GDPR Art. 2(2)(c); DPDPA s.3(c)(i)). The app never
 reads the phone's address book, and the publisher only ever holds them as ciphertext.
@@ -129,6 +133,29 @@ Off by default. A parent can turn them on during setup or in More, and off again
 - **Email:** shown to the owner only when the sender ticked "You may email me about this" (signed in only).
 - **How long:** at most 12 months (`reports.forget_old_suggestions()` weekly), and deleted at once with the account.
 - **Limits:** 10 a day per account, 100 an hour from all phones without an account.
+
+### 3c. Family circle
+
+- **Who:** parents on the Family plan invite up to 6 relatives or friends (18+), each on their own phone and account,
+  read-only. Built in `src/features/circle/`, server rules in `supabase/migrations/20261217000001..3`.
+- **Shared by default:** the family nickname and the due date, or the baby's nickname and birth date (data
+  minimisation: just enough for the week or the age). **Opt-in per item, by a parent:** next visit (day and kind), hospital
+  bag progress, next vaccine (name, date), firsts, growth (weight, length), shared letters. **Never:** kicks, contractions,
+  baby logs, notes, visit questions, baby names, mood journal, private letters, people to call.
+- **Encryption:** a separate random circle key, synced between the parents inside the family's end-to-end encrypted copy,
+  and sealed for each relative's phone with X25519 + HKDF-SHA256 + XChaCha20-Poly1305. Removing someone makes a new key
+  (forward secrecy for what is shared afterwards). The server stores only ciphertext and who wrote each row.
+- **Joining:** a QR code (one use, 24 h, carries the key) in person, or a link (one use, 48 h, carries no key): the
+  relative asks, both phones show the same 4-digit check number, and a parent lets them in. The relative's details in a
+  request are sealed with the link's token, so only the parents can read them.
+- **Between relatives:** the server sends a relative only the shared copy and their own rows, never another relative's
+  name or blessings.
+- **When it ends:** a relative who leaves, is removed or deletes their account has their name and blessings deleted from
+  the server at once (database trigger). The plan ending pauses updates; relatives keep what they had. The last parent
+  deleting the family deletes the whole circle.
+- **Limits:** 30 rows a day per relative, 2 KB each; at most 10 open invites per family.
+- **Legal basis:** the parents' consent covers sharing their family's data (they choose each item); the relative's own
+  consent to the notice covers their account and messages. Relatives see the same privacy notice at first start.
 
 ---
 
@@ -222,6 +249,7 @@ Full DPIA to be completed before any public release (GDPR Art. 35).
 
 | Date | Change |
 |---|---|
+| 2026-12-17 | 0.15.0, family circle: notice 2026-12-17 (asks for consent again). Up to 6 read-only relatives per Family plan family, each with their own account; parents choose what is shared, end-to-end encrypted with a separate circle key; relatives can send a ❤️ or a blessing; invites by QR or by link with parent approval and a check number. Relatives' names and messages are deleted from the server when they leave. The website gets an invite page with a few lines of in-browser script |
 | 2026-12-16 | 0.14.0: notice 2026-12-16 (asks for consent again) and usage notice usage-2026-12-16 (asks again). Suggestions sent from the app: message, type, app version and day, in Supabase Mumbai, readable by the owner, linked to the account if any and deleted with it, kept at most 12 months; email shown only if the sender allows it. Usage statistics now include every screen, time bands, features used and account/plan state; screen names can reveal expecting or baby, so the consent wording says so. Gentle questions on Today ask about backup and statistics, with "Remind me later" and "Don't show again" |
 | 2026-12-14 | 0.12.0: contact address, who is responsible, how long data is kept, complaints and "18 or older" added to the notice, still version 2026-12-14 because nothing about the processing changed and 0.11.0 was never released. Public website built from the same text. At most two parents per family, enforced on the server. Unused storage and overlay permissions removed |
 | 2026-12-14 | 0.11.0: notice 2026-12-14 (asks for consent again). Plans: the day a trial began, and an owner-only list of people with free access |

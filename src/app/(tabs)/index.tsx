@@ -15,26 +15,30 @@ import { useKicksToday } from '@/features/kicks/repo';
 import { useSettings } from '@/features/settings/store';
 import { Agenda } from '@/features/today/Agenda';
 import { BabyToday } from '@/features/today/BabyToday';
-import { LettersCard, NamesCard, openHospitalBag, ReadyCard, RoleCard, WeekIdea } from '@/features/today/expecting';
+import { LettersCard, NamesCard, openHospitalBag, ReadyCard, WeekIdea } from '@/features/today/expecting';
 import { JournalCard, PrivacyCard, QuickActions, type Action } from '@/features/today/parts';
 import { QuietToday } from '@/features/today/QuietToday';
 import { formatDate, greeting, today } from '@/lib/dates';
 import { space } from '@/theme/tokens';
 import { useTheme } from '@/theme/useTheme';
+import { AboutCard } from '@/features/today/AboutCard';
+import { LoveCard } from '@/features/circle/LoveCard';
 import { NudgeCard } from '@/features/today/NudgeCard';
 
 /** What Today shows depends on where the family is: expecting, with a baby, or taking a break. */
 export default function Today() {
   const { data } = useHousehold();
+  const myName = useSettings((s) => s.myName);
   const stage = stageOf(data);
   if (!data || !stage) return <Screen>{null}</Screen>;
-  const nickname = data.household?.nickname ?? '';
-  if (stage === 'parent') return <BabyToday babies={data.children} nickname={nickname} />;
-  if (stage === 'pregnant') return <PregnancyToday pregnancy={data.pregnancy!} nickname={nickname} />;
-  return <QuietToday nickname={nickname} paused={stage === 'paused'} />;
+  // The greeting uses this parent's own name, kept on this phone. The family nickname is shared by both phones.
+  const name = myName ?? '';
+  if (stage === 'parent') return <BabyToday babies={data.children} name={name} />;
+  if (stage === 'pregnant') return <PregnancyToday pregnancy={data.pregnancy!} name={name} />;
+  return <QuietToday name={name} paused={stage === 'paused'} />;
 }
 
-function PregnancyToday({ pregnancy, nickname }: { pregnancy: Pregnancy; nickname: string }) {
+function PregnancyToday({ pregnancy, name }: { pregnancy: Pregnancy; name: string }) {
   const { c, look } = useTheme();
   const playful = look !== 'classic';
   const kicks = useKicksToday().data;
@@ -110,7 +114,7 @@ function PregnancyToday({ pregnancy, nickname }: { pregnancy: Pregnancy; nicknam
         >
           <Text variant="bodyStrong" tone="onHero" style={styles.dim}>
             {greeting()}
-            {nickname ? `, ${nickname}` : ''} 👋
+            {name ? `, ${name}` : ''} 👋
           </Text>
           <Text variant="display" tone="onHero">
             {pastDue ? 'Any day now!' : `Week ${p.weeks}`}
@@ -159,8 +163,9 @@ function PregnancyToday({ pregnancy, nickname }: { pregnancy: Pregnancy; nicknam
       ) : null}
 
       <TrialCard />
+      <AboutCard />
       <NudgeCard />
-      <RoleCard />
+      <LoveCard />
       <QuickActions actions={quickActions} />
       <WeekIdea week={p.weeks} />
 

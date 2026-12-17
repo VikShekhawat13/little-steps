@@ -7,20 +7,22 @@ import { greeting } from '@/lib/dates';
 import { space } from '@/theme/tokens';
 import { Agenda } from './Agenda';
 import { JournalCard, PrivacyCard } from './parts';
+import { AboutCard } from './AboutCard';
+import { LoveCard } from '@/features/circle/LoveCard';
 import { NudgeCard } from './NudgeCard';
 
 /**
  * Today without any countdown: the family paused the pregnancy view, or has neither a due date nor a baby.
  * Deliberately says nothing about why.
  */
-export function QuietToday({ nickname, paused }: { nickname: string; paused: boolean }) {
+export function QuietToday({ name, paused }: { name: string; paused: boolean }) {
   return (
     <Screen
       header={
         <Hero compact>
           <Text variant="title" tone="onHero">
             {greeting()}
-            {nickname ? `, ${nickname}` : ''}
+            {name ? `, ${name}` : ''}
           </Text>
         </Hero>
       }
@@ -43,7 +45,9 @@ export function QuietToday({ nickname, paused }: { nickname: string; paused: boo
         </Card>
       )}
       <TrialCard />
+      <AboutCard />
       <NudgeCard />
+      <LoveCard />
       <Agenda hasBaby />
       <Button label="Add a visit" icon="calendar" variant="secondary" onPress={() => router.push('/care/visit-edit')} />
       <JournalCard />

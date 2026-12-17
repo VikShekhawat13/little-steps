@@ -16,19 +16,20 @@ export default function AuthCallback() {
   const params = useLocalSearchParams<{ code?: string; error_description?: string }>();
   const completeLink = useSync((s) => s.completeLink);
   const onboarded = useBoot((s) => s.hasConsent && s.hasHousehold);
+  const following = useBoot((s) => s.hasConsent && s.hasCircle);
   const [error, setError] = useState<string | null>(params.error_description ? String(params.error_description) : null);
   const started = useRef(false);
 
   const path = useSettings((s) => s.onboardingPath);
-  const back = () => router.replace(afterSignInRoute(onboarded, path));
+  const back = () => router.replace(afterSignInRoute(onboarded, path, following));
 
   useEffect(() => {
     if (started.current || !params.code) return;
     started.current = true;
     completeLink(String(params.code))
-      .then(() => router.replace(afterSignInRoute(onboarded, path)))
+      .then(() => router.replace(afterSignInRoute(onboarded, path, following)))
       .catch((e: unknown) => setError(e instanceof Error ? e.message : String(e)));
-  }, [params.code, completeLink, onboarded, path]);
+  }, [params.code, completeLink, onboarded, path, following]);
 
   return (
     <Screen>

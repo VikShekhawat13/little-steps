@@ -84,7 +84,7 @@ function Form({ existing, siblings }: { existing: Child | null; siblings: Child[
       <Stack.Screen options={{ title: existing ? 'Baby’s details' : first ? 'Baby is here' : 'Add another baby' }} />
       {first ? (
         <Card tone="primary">
-          <Text variant="heading">Congratulations, both of you 💗</Text>
+          <Text variant="heading">Congratulations 💗</Text>
           <Text>The app now switches to baby mode: feeds, nappies, sleep, growth and firsts. A “Home after birth” list is waiting in Lists. Everything from the pregnancy is kept.</Text>
         </Card>
       ) : null}

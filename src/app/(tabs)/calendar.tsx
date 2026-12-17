@@ -6,6 +6,7 @@ import { CoachTarget, useTour } from '@/components/coachmarks/Coachmarks';
 import { Button, EmptyState, Hero, Screen, Segmented, Text } from '@/components/ui';
 import { VisitRow } from '@/features/appointments/components';
 import { useAppointments } from '@/features/appointments/repo';
+import { visitIsOver } from '@/features/appointments/timing';
 import { ScheduleView } from '@/features/schedules/components';
 import { dayOf, formatTime, relativeDay, today } from '@/lib/dates';
 import { space } from '@/theme/tokens';
@@ -35,7 +36,8 @@ export default function CalendarTab() {
   // Today's visits stay on top all day, also after they have started.
   const upcoming = visits.filter((v) => dayOf(v.starts_at) >= today());
   const past = visits.filter((v) => dayOf(v.starts_at) < today()).reverse();
-  const next = upcoming[0];
+  // The header names the next visit still ahead; one earlier today stays in the list below.
+  const next = upcoming.find((v) => !visitIsOver(v.starts_at));
 
   return (
     <Screen

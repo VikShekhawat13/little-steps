@@ -19,10 +19,12 @@ import { space } from '@/theme/tokens';
 import { useTheme } from '@/theme/useTheme';
 import { Agenda } from './Agenda';
 import { JournalCard, PrivacyCard, QuickActions } from './parts';
+import { AboutCard } from './AboutCard';
+import { LoveCard } from '@/features/circle/LoveCard';
 import { NudgeCard } from './NudgeCard';
 
 /** Today for new parents: what happened last, and the quickest way to note the next thing. */
-export function BabyToday({ babies, nickname }: { babies: Child[]; nickname: string }) {
+export function BabyToday({ babies, name }: { babies: Child[]; name: string }) {
   const { look } = useTheme();
   const [picked, setPicked] = useState<string | null>(null);
   const baby = babies.find((b) => b.id === picked) ?? babies[0];
@@ -67,7 +69,7 @@ export function BabyToday({ babies, nickname }: { babies: Child[]; nickname: str
         <Hero scene={look === 'jungle' ? <JungleScene weeks={40} /> : look === 'crayon' ? <CrayonScene weeks={40} /> : undefined}>
           <Text variant="bodyStrong" tone="onHero" style={styles.dim}>
             {greeting()}
-            {nickname ? `, ${nickname}` : ''} 👋
+            {name ? `, ${name}` : ''} 👋
           </Text>
           <Text variant="display" tone="onHero">
             {babies.map((x) => x.nickname).join(' & ')}
@@ -103,7 +105,9 @@ export function BabyToday({ babies, nickname }: { babies: Child[]; nickname: str
       ) : null}
 
       <TrialCard />
+      <AboutCard />
       <NudgeCard />
+      <LoveCard />
       <QuickActions
         actions={[
           { icon: 'nutrition', label: 'Feed', status: 'ADD ONE', run: () => log('feed') },

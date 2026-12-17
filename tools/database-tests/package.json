@@ -1,6 +1,6 @@
 {
   "name": "database-tests",
   "private": true,
-  "scripts": { "test": "node plans.mjs && node two-parents.mjs" },
+  "scripts": { "test": "node plans.mjs && node two-parents.mjs && node circle.mjs && node upgrade.mjs && node plans-after-circle.mjs && node two-parents-after-circle.mjs" },
   "dependencies": { "@electric-sql/pglite": "^0.6.3" }
 }

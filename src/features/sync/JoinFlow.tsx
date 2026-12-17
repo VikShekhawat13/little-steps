@@ -5,6 +5,7 @@ import { ActivityIndicator, StyleSheet, View } from 'react-native';
 import { Checkbox } from '@/components/Checkbox';
 import { Button, Card, Segmented, Text, TextField } from '@/components/ui';
 import { track } from '@/features/analytics/usage';
+import { useDataActions } from '@/features/privacy/useDataActions';
 import { haptic } from '@/lib/haptics';
 import { useSync } from '@/sync/store';
 import { space } from '@/theme/tokens';
@@ -36,12 +37,22 @@ export function JoinFlow({
   const [code, setCode] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // On a phone that already has a family: what to do once the parent said yes to replacing it.
+  const [confirm, setConfirm] = useState<(() => Promise<void>) | null>(null);
+  const { exporting, onExport } = useDataActions();
 
   if (status === 'unconfigured') {
     return <Text tone="muted">Sync isn’t set up in this build of the app.</Text>;
   }
 
+  // Replacing this phone's family deletes what was entered here, so it waits for a clear yes, with export offered.
+  const start = (fn: () => Promise<void>) => {
+    if (replacesData) setConfirm(() => fn);
+    else void run(fn);
+  };
+
   const run = async (fn: () => Promise<void>) => {
+    setConfirm(null);
     setBusy(true);
     setError(null);
     try {
@@ -58,7 +69,7 @@ export function JoinFlow({
 
   return (
     <View style={styles.wrap}>
-      <SyncNotice />
+      <SyncNotice short={status !== 'signed_out'} />
       {replacesData ? (
         <Card tone="secondary" style={styles.row}>
           <Ionicons name="information-circle" size={22} color={c.secondary} />
@@ -102,7 +113,7 @@ export function JoinFlow({
               <Text variant="small" tone="muted">
                 On your partner’s phone: More → Backup & partner sync → Invite partner. Then point this camera at the code.
               </Text>
-              <QrScanner paused={busy} onScanned={(data) => void run(() => joinWithInvite(data).then(() => track('partner_joined')))} />
+              <QrScanner paused={busy || confirm != null} onScanned={(data) => start(() => joinWithInvite(data).then(() => track('partner_joined')))} />
             </>
           ) : (
             <>
@@ -117,9 +128,21 @@ export function JoinFlow({
                 autoCapitalize="characters"
                 autoCorrect={false}
               />
-              <Button label="Restore" icon="key" loading={busy} disabled={code.replace(/[\s-]/g, '').length < 54} onPress={() => void run(() => restoreWithCode(code))} />
+              <Button label="Restore" icon="key" loading={busy} disabled={code.replace(/[\s-]/g, '').length < 54} onPress={() => start(() => restoreWithCode(code))} />
             </>
           )}
+          {confirm ? (
+            <Card tone="secondary" style={styles.confirm} accessibilityLiveRegion="polite">
+              <Text variant="heading">Replace what’s on this phone?</Text>
+              <Text variant="small">
+                Joining shows your partner’s family here. Everything entered on this phone so far is deleted, except your mood
+                journal and letters only you can read. This can’t be undone.
+              </Text>
+              <Button label="Export a copy first" icon="download" variant="ghost" loading={exporting} onPress={() => void onExport()} />
+              <Button label="Join and replace" icon="people" onPress={() => void run(confirm)} />
+              <Button label="Cancel" variant="ghost" onPress={() => setConfirm(null)} />
+            </Card>
+          ) : null}
           {busy ? (
             <View style={styles.row}>
               <ActivityIndicator color={c.primary} />
@@ -141,4 +164,5 @@ const styles = StyleSheet.create({
   wrap: { gap: space.md },
   row: { flexDirection: 'row', alignItems: 'center', gap: space.md },
   flex: { flex: 1 },
+  confirm: { gap: space.sm },
 });

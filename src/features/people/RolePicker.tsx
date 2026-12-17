@@ -8,14 +8,29 @@ import { useTheme } from '@/theme/useTheme';
 import { chooseRole, continueAs, usePeople, type Person } from './repo';
 import { roleLabel, ROLES, type Role } from './roles';
 
-/** Three friendly choices. Asks once more when someone in the family already has that role. */
-export function RolePicker({ expecting, onDone }: { expecting: boolean; onDone?: () => void }) {
+/**
+ * Three friendly choices. Asks once more when someone in the family already has that role.
+ * With `onPick` it only reports the choice (first setup, before the family exists) and saves nothing.
+ */
+export function RolePicker({
+  expecting,
+  onDone,
+  value,
+  onPick,
+}: {
+  expecting: boolean;
+  onDone?: () => void;
+  value?: Role | null;
+  onPick?: (role: Role) => void;
+}) {
   const { c } = useTheme();
-  const { role } = usePeople();
+  const { role: saved } = usePeople();
+  const role = onPick ? (value ?? null) : saved;
   const [same, setSame] = useState<Person | null>(null);
 
   const pick = async (value: Role, isNew = false) => {
     haptic.tap();
+    if (onPick) return onPick(value);
     const person = await chooseRole(value, isNew);
     setSame(person);
     if (!person) onDone?.();
@@ -29,14 +44,16 @@ export function RolePicker({ expecting, onDone }: { expecting: boolean; onDone?:
   if (same) {
     return (
       <View style={styles.wrap}>
-        <Text variant="bodyStrong">Your family already has a {roleLabel(same.role, expecting)}. Is that you?</Text>
+        <Text variant="bodyStrong">Your family already has a {roleLabel(same.role, expecting)}.</Text>
         <Text variant="small" tone="muted">
-          Say yes if you used the app on another phone, or answered name cards on your partner’s phone.
+          Is that you, on a new phone? Say yes only if you used Little Steps before on your own phone, or answered name
+          cards on your partner’s phone. Otherwise you’d share their names and letters.
         </Text>
         <View style={styles.row}>
-          <Button label="Yes, it’s me" size="md" style={styles.flex} onPress={() => void itsMe(same)} />
-          <Button label="No, I’m new" variant="ghost" size="md" style={styles.flex} onPress={() => void pick(same.role, true)} />
+          <Button label="No, someone else" size="md" style={styles.flex} onPress={() => void pick(same.role, true)} />
+          <Button label="Yes, that’s me" variant="ghost" size="md" style={styles.flex} onPress={() => void itsMe(same)} />
         </View>
+        <Button label="Pick a different one" variant="ghost" size="md" onPress={() => setSame(null)} />
       </View>
     );
   }

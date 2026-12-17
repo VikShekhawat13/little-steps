@@ -20,3 +20,10 @@ describe('sign-in link routing', () => {
     expect(r('/')).toBe('/');
   });
 });
+
+test('family circle invites go to the join-circle screen', () => {
+  const t = 'c1.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA';
+  expect(redirectSystemPath({ path: `littlesteps://join?c=${t}`, initial: true })).toBe(`/join-circle?c=${t}`);
+  expect(redirectSystemPath({ path: `/join?c=${t}`, initial: false })).toBe(`/join-circle?c=${t}`);
+  expect(redirectSystemPath({ path: 'littlesteps://join?c=c1.short', initial: true })).toBe('littlesteps://join?c=c1.short');
+});

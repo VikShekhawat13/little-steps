@@ -6,6 +6,7 @@ import { Card, Text } from '@/components/ui';
 import { useQuery } from '@/db/useQuery';
 import { VisitRow } from '@/features/appointments/components';
 import { listAppointments } from '@/features/appointments/repo';
+import { visitIsOver } from '@/features/appointments/timing';
 import { listItemsDueBy } from '@/features/checklists/repo';
 import { getRunningContraction } from '@/features/contractions/repo';
 import { useKicksToday } from '@/features/kicks/repo';
@@ -43,7 +44,8 @@ export function Agenda({ hasBaby }: { hasBaby: boolean }) {
       );
       return {
         contraction,
-        visits: visits.filter((v) => dayOf(v.starts_at) >= from && dayOf(v.starts_at) <= until),
+        // A visit stays here until an hour after it starts (it may still be going on), then it's past.
+        visits: visits.filter((v) => !visitIsOver(v.starts_at) && dayOf(v.starts_at) <= until),
         soon: planned.filter((i) => i.date! >= from && i.date! <= until),
         started: planned.filter((i) => i.date! < from).length,
         items,

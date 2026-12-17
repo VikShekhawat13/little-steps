@@ -458,6 +458,8 @@ an end-to-end encrypted copy so the two parents' phones can stay in step.
 |---|---|---|
 | Database key (SQLCipher) | Android Keystore (SecureStore), per phone | Never |
 | Family sync key | Keystore on each parent's phone; recovery code on paper | Never |
+| Family circle key | `circle_setting` on the parents' phones (synced inside the family's encrypted copy); sealed for each relative's public key on the server | Never |
+| A relative's key pair (X25519) | Keystore (SecureStore) on the relative's phone; only the public half goes to the server | Never |
 | Supabase sign-in session | Keystore (SecureStore) | Never |
 | Supabase URL + publishable key | `.env.local` (local) and EAS environment variables (builds) | No (template: `.env.example`) |
 | Supabase `service_role` / secret key | Supabase dashboard only. Never used by the app | Never |
@@ -466,6 +468,28 @@ an end-to-end encrypted copy so the two parents' phones can stay in step.
 
 The publishable key is designed to ship inside apps: without a signed-in family member it can read
 nothing (RLS), and the data it could reach is ciphertext.
+
+### 7.2 Family circle
+
+Read-only relatives (Family plan, at most 6). A second, smaller encrypted copy beside the family's own:
+
+- **Parents' phones** build a few items from their own tables (`src/features/circle/items.ts`: summary, next visit, bag,
+  next vaccine, firsts, growth, letters, each opt-in except the summary), seal each with the circle key
+  (`src/crypto/circle.ts`, AAD binds kind and id) and upload only what changed (`circle_sent` holds hashes) after each sync.
+- **Server** (`supabase/migrations/20261217000001..3`): `circle_records` with `author`, `circle_keys` (the circle key
+  sealed per relative), `circle_invites` (hashed tokens), `circle_requests`. All access through `security definer`
+  functions; relatives may write only their own `blessing` and `viewer` rows, and pull only the shared copy plus their own.
+- **Relatives' phones** (`src/features/circle/viewer.ts`) keep `circle_follow` and `circle_item`, open the sealed key
+  with their X25519 secret (HKDF-SHA256 → XChaCha20-Poly1305), and show `src/app/family/`. The app gate in
+  `src/app/_layout.tsx` sends a phone with no family of its own but a followed one there.
+- **Joining:** a QR (token + key, 24 h) joins at once. A link (`/join/#c1.<token>`, 48 h, no key) lets the relative ask;
+  both phones derive a 4-digit check number from the token and the relative's public key; a parent seals the key for them.
+  The website page hands the link to the app with an Android `intent://` URL (Play Store fallback); `+native-intent.tsx`
+  routes it to `/join-circle`.
+- **Removing** someone rotates the key, re-seals it for everyone else and re-uploads the shared copy. A trigger deletes
+  what the removed relative wrote.
+- **Love and blessings** (`src/features/circle/blessings.ts`) are `blessing` rows written by relatives; parents pull
+  them into `circle_item` after each sync and see them on Today.
 
 ---
 

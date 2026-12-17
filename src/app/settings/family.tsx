@@ -73,7 +73,14 @@ function FamilyForm({ household, pregnancy, babies }: { household: Household; pr
 
   return (
     <Screen noTopInset footer={<Button label="Save changes" icon="checkmark" disabled={!nickname.trim()} loading={saving} onPress={save} />}>
-      <TextField label="Nickname" value={nickname} onChangeText={setNickname} maxLength={40} autoCapitalize="words" />
+      <TextField
+        label="Your family’s nickname"
+        value={nickname}
+        onChangeText={setNickname}
+        maxLength={40}
+        autoCapitalize="words"
+        hint="Shared with your partner’s phone. Your own name is in More → Who are you."
+      />
       {babies.length ? (
         <>
           <Text variant="bodyStrong">{babies.length > 1 ? 'Your babies' : 'Your baby'}</Text>

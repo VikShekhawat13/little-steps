@@ -3,13 +3,12 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { Button, Card, showToast, Text } from '@/components/ui';
+import { Button, Card, Text } from '@/components/ui';
 import { ideaFor, type IdeaLink } from '@/content/weekIdeas';
 import { addPack } from '@/features/checklists/repo';
 import { useLetters } from '@/features/letters/repo';
 import { nameLists } from '@/features/names/names';
 import { useNames } from '@/features/names/repo';
-import { RolePicker } from '@/features/people/RolePicker';
 import { useSettings } from '@/features/settings/store';
 import { space } from '@/theme/tokens';
 import { useTheme } from '@/theme/useTheme';
@@ -17,23 +16,6 @@ import { useTheme } from '@/theme/useTheme';
 export async function openHospitalBag() {
   // Adding a list that is already there changes nothing, so this also just opens it.
   router.push({ pathname: '/care/list', params: { id: await addPack('hospital_bag') } });
-}
-
-/** Asked once on each phone, also after joining a partner's family. */
-export function RoleCard() {
-  const asked = useSettings((s) => s.roleAsked);
-  const set = useSettings((s) => s.set);
-  if (asked) return null;
-  return (
-    <Card style={styles.card}>
-      <Text variant="heading">Who’s using this phone?</Text>
-      <Text variant="small" tone="muted">
-        It only changes what you see first. You can both do everything, and change this any time in More.
-      </Text>
-      <RolePicker expecting onDone={() => showToast('Lovely. This is your Today now', 'heart')} />
-      <Button label="Skip" variant="ghost" size="md" onPress={() => void set('roleAsked', true)} />
-    </Card>
-  );
 }
 
 const links: Record<IdeaLink, { label: string; open: () => void }> = {

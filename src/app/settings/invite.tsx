@@ -1,3 +1,4 @@
+import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
 import QRCode from 'react-native-qrcode-svg';
@@ -12,11 +13,13 @@ import { useTheme } from '@/theme/useTheme';
 export default function InvitePartner() {
   const { c } = useTheme();
   const createInvite = useSync((s) => s.createInvite);
+  const syncOn = useSync((s) => s.status === 'on');
   const [invite, setInvite] = useState<{ text: string; expiresAt: string } | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
+    if (!syncOn) return;
     let live = true;
     createInvite()
       .then((i) => live && setInvite(i))
@@ -24,7 +27,18 @@ export default function InvitePartner() {
     return () => {
       live = false;
     };
-  }, [createInvite, attempt]);
+  }, [createInvite, attempt, syncOn]);
+
+  // The code carries the family key, which exists only once sync is on.
+  if (!syncOn) {
+    return (
+      <Screen noTopInset>
+        <Text variant="title">Invite your partner</Text>
+        <Text tone="muted">First turn on Backup & partner sync on this phone. Then come back here to show your partner the code.</Text>
+        <Button label="Turn on sync" icon="cloud-upload" onPress={() => router.replace('/settings/sync')} />
+      </Screen>
+    );
+  }
 
   return (
     <Screen noTopInset>

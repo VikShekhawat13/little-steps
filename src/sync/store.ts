@@ -31,6 +31,8 @@ type SyncStore = {
   pending: number;
   syncing: boolean;
   error: string | null;
+  /** The family circle's shared copy couldn't be updated. The family's own sync still worked. */
+  circleError: string | null;
   init: () => Promise<void>;
   /** Emails a sign-in link that opens this app (littlesteps://auth-callback). */
   sendLink: (email: string) => Promise<void>;
@@ -150,6 +152,7 @@ export const useSync = create<SyncStore>((set, get) => {
     pending: 0,
     syncing: false,
     error: null,
+    circleError: null,
 
     async init() {
       if (!syncConfigured) return set({ status: 'unconfigured' });
@@ -230,6 +233,7 @@ export const useSync = create<SyncStore>((set, get) => {
       try {
         const result = await syncOnce(key);
         set({
+          circleError: result.circleError,
           error: result.unreadable
             ? `${result.unreadable} item(s) couldn’t be decrypted on this phone. Check you’re in the right family.`
             : null,

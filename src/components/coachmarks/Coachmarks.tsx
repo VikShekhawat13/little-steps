@@ -57,6 +57,9 @@ type Ctx = {
 
 const CoachContext = createContext<Ctx | null>(null);
 
+/** Kept in seenTips when the parent chose "Skip all tips". */
+export const ALL_TIPS = '*';
+
 function useCoach() {
   const ctx = useContext(CoachContext);
   if (!ctx) throw new Error('CoachmarkProvider missing');
@@ -78,10 +81,15 @@ export function CoachmarkProvider({ children }: { children: ReactNode }) {
     []
   );
 
-  const finish = useCallback(() => {
-    if (active?.tourId) void markTipSeen(active.tourId);
-    setActive(null);
-  }, [active, markTipSeen]);
+  // Closing (the back button) ends this screen's tips; "Skip all tips" ends them on every screen,
+  // until More → Show tips again.
+  const finish = useCallback(
+    (all: boolean) => {
+      if (active?.tourId) void markTipSeen(active.tourId).then(() => (all ? markTipSeen(ALL_TIPS) : undefined));
+      setActive(null);
+    },
+    [active, markTipSeen]
+  );
 
   const next = useCallback(() => {
     haptic.tap();
@@ -106,7 +114,8 @@ export function CoachmarkProvider({ children }: { children: ReactNode }) {
           total={active.steps.length}
           targets={targets}
           onNext={next}
-          onSkip={finish}
+          onSkip={() => finish(true)}
+          onClose={() => finish(false)}
         />
       ) : null}
     </CoachContext.Provider>
@@ -130,7 +139,7 @@ export function CoachTarget({ id, children, style }: { id: string; children: Rea
 /** Shows `steps` once per install, the first time the screen is focused. */
 export function useTour(tourId: string, steps: TourStep[], enabled = true) {
   const { start, stop } = useCoach();
-  const seen = useSettings((s) => s.seenTips.includes(tourId));
+  const seen = useSettings((s) => s.seenTips.includes(tourId) || s.seenTips.includes(ALL_TIPS));
   const stepsRef = useRef(steps);
   useEffect(() => {
     stepsRef.current = steps;
@@ -178,6 +187,7 @@ function CoachOverlay({
   targets,
   onNext,
   onSkip,
+  onClose,
 }: {
   step: TourStep;
   index: number;
@@ -185,6 +195,7 @@ function CoachOverlay({
   targets: RefObject<Map<string, RefObject<ViewRef | null>>>;
   onNext: () => void;
   onSkip: () => void;
+  onClose: () => void;
 }) {
   const { c } = useTheme();
   const { width: W, height: H } = useWindowDimensions();
@@ -230,7 +241,7 @@ function CoachOverlay({
   const last = index + 1 >= total;
 
   return (
-    <Modal visible transparent animationType="none" statusBarTranslucent navigationBarTranslucent onRequestClose={onSkip}>
+    <Modal visible transparent animationType="none" statusBarTranslucent navigationBarTranslucent onRequestClose={onClose}>
       <Animated.View style={[StyleSheet.absoluteFill, { opacity: fade }]}>
         <Pressable style={StyleSheet.absoluteFill} onPress={onNext} accessibilityLabel="Next tip">
           {hole ? (
@@ -286,7 +297,7 @@ function CoachOverlay({
             {!last ? (
               <Pressable accessibilityRole="button" onPress={onSkip} hitSlop={10} style={styles.skip}>
                 <Text variant="small" tone="muted">
-                  Skip tips
+                  Skip all tips
                 </Text>
               </Pressable>
             ) : null}

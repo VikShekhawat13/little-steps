@@ -102,7 +102,10 @@ export default function More() {
               icon="person"
               iconTone="secondary"
               title="Who are you?"
-              subtitle={settings.role ? roleLabel(settings.role, expecting) : expecting ? 'Mom-to-be, dad-to-be or parent-to-be' : 'Mom, dad or parent'}
+              subtitle={
+                [settings.myName, settings.role ? roleLabel(settings.role, expecting) : null].filter(Boolean).join(' · ') ||
+                (expecting ? 'Your name, and mom-to-be, dad-to-be or parent-to-be' : 'Your name, and mom, dad or parent')
+              }
               onPress={() => router.push('/settings/role')}
             />
             <ListRow icon="heart" title="Names together" subtitle="Swipe until you both love one" onPress={() => router.push('/care/names')} />
@@ -169,6 +172,13 @@ export default function More() {
                 : 'Off · share with your partner\'s phone'
             }
             onPress={() => router.push('/settings/sync')}
+          />
+          <ListRow
+            icon="people-circle"
+            iconTone="secondary"
+            title="Family circle"
+            subtitle="Grandparents and family follow along, read-only"
+            onPress={() => router.push('/settings/circle')}
           />
         </Section>
       ) : null}

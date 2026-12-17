@@ -34,7 +34,7 @@ export default function PrivacyStep() {
       if (usageConfigured) await setUsageStats(share);
       await refreshGate();
       haptic.success();
-      if (!returning) router.push(resumeRoute(syncConfigured)); // otherwise the app opens by itself
+      if (!returning) router.push(resumeRoute(syncConfigured, useSettings.getState().onboardingPath)); // otherwise the app opens by itself
     } finally {
       setSaving(false);
     }

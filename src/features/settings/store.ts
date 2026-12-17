@@ -41,6 +41,12 @@ export type SettingsValues = {
   role: Role | null;
   /** True once the parent chose a role or skipped the question. */
   roleAsked: boolean;
+  /** What this parent is called, for the greeting on Today. Only on this phone, never synced. */
+  myName: string | null;
+  /** True once the parent gave a name or skipped the question. */
+  nameAsked: boolean;
+  /** Joined a family but hasn't answered "About you" yet: setup isn't finished on this phone. */
+  aboutPending: boolean;
   /** Agreed names that were already celebrated on this phone. */
   namesSeen: string[];
   /** Optional anonymous usage statistics, and the random id they carry. See src/features/analytics. */
@@ -53,6 +59,16 @@ export type SettingsValues = {
   activeMark: string | null;
   /** Free or Family, as the server said last. See src/features/plan. */
   plan: PlanInfo | null;
+  /** On a relative's phone: who they are to the family (see src/features/circle/people.ts). Their name is myName. */
+  circleRelation: string | null;
+  /** On a relative's phone: a request to join sent from a link, waiting for a parent. */
+  circlePending: { requestId: string; token: string } | null;
+  /** An invite link that opened the app, waiting to be used on the family circle join screen. */
+  circleInviteLink: string | null;
+  /** On a parent's phone: how far blessings from the family circle were read (see src/features/circle/blessings.ts). */
+  blessingCursor: { householdId: string; seq: number } | null;
+  /** On a parent's phone: the newest blessing already seen on Today. */
+  blessingsSeenAt: string | null;
   /** First run: new family, joining a partner, or a new phone. Brings the email link back to the right step. */
   onboardingPath: OnboardingPath | null;
   /** The first time this version or later was opened. Gentle questions on Today wait a few days from here. */
@@ -83,6 +99,9 @@ const defaults: SettingsValues = {
   personId: null,
   role: null,
   roleAsked: false,
+  myName: null,
+  nameAsked: false,
+  aboutPending: false,
   namesSeen: [],
   usageStats: false,
   usageId: null,
@@ -90,6 +109,11 @@ const defaults: SettingsValues = {
   trialExtraUntil: null,
   activeMark: null,
   plan: null,
+  circleRelation: null,
+  circlePending: null,
+  circleInviteLink: null,
+  blessingCursor: null,
+  blessingsSeenAt: null,
   onboardingPath: null,
   firstUsedAt: null,
   nudges: {},

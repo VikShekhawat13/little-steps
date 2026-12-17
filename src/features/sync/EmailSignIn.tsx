@@ -132,15 +132,20 @@ export function EmailSignIn({ onStuck, onSignedIn }: Props) {
           hint="We’ll email you a sign-in link. No password needed."
         />
         <Button label="Email me a sign-in link" icon="mail" loading={busy} disabled={!EMAIL.test(email.trim())} onPress={() => void send()} />
-        <Button
-          label="I was given a password"
-          variant="ghost"
-          size="md"
+        {/* For app reviewers, who get a password for a test account. Kept small: parents sign in by email link. */}
+        <Text
+          variant="small"
+          tone="muted"
+          align="center"
+          accessibilityRole="link"
           onPress={() => {
             setPassword('');
             setError(null);
           }}
-        />
+          style={styles.reviewer}
+        >
+          Given a password to sign in? Use it here
+        </Text>
       </View>
     );
   }
@@ -201,4 +206,5 @@ const styles = StyleSheet.create({
   wrap: { gap: space.md },
   row: { flexDirection: 'row', alignItems: 'center', gap: space.md },
   flex: { flex: 1, gap: 2 },
+  reviewer: { paddingVertical: space.xs },
 });

@@ -1,7 +1,8 @@
 /**
- * Builds the public website (home, privacy policy, delete account) into dist/site.
+ * Builds the public website (home, privacy policy, delete account, family circle invites) into dist/site.
  * The policy text comes straight from the notice in the app, so the two can't drift apart.
- * No scripts, cookies, fonts or images from anywhere else.
+ * No cookies, fonts or images from anywhere else. Only the join page has a few lines of script: it reads the
+ * invite from the part of the link after #, which browsers never send to the server.
  *
  *   npm run site
  */
@@ -34,7 +35,7 @@ li{margin:.35rem 0}
 footer{font-size:.9rem;border-top:1px solid var(--line);margin-top:2rem}
 `;
 
-function page(path, title, description, body) {
+function page(path, title, description, body, head = '') {
   const up = path ? '../' : './';
   const dir = new URL(path, out);
   mkdirSync(dir, { recursive: true });
@@ -49,7 +50,7 @@ function page(path, title, description, body) {
 <meta name="description" content="${esc(description)}">
 <link rel="icon" href="${up}icon.png">
 <style>${css}</style>
-</head>
+${head}</head>
 <body>
 <header>
 <a href="${up}"><img src="${up}icon.png" alt="">Little Steps</a>
@@ -134,6 +135,59 @@ page(
 </ul>
 <h2>Delete only some of your data</h2>
 <p>You don’t need to delete your account for that. In the app you can delete any entry, or only the encrypted copy on our server under <strong>More</strong> → <strong>Backup &amp; partner sync</strong> → <strong>Delete the cloud copy</strong>.</p>`
+);
+
+const PACKAGE = 'com.littlesteps.parenting';
+const PLAY = `https://play.google.com/store/apps/details?id=${PACKAGE}`;
+
+// Family circle invite links: https://…/join/#c1.<token>. The page hands the invite to the app; without the app,
+// the Play Store opens instead. The invite itself stays in the browser: it is after # and never sent anywhere.
+page(
+  'join/',
+  'You’re invited · Little Steps',
+  'An invite to follow a family in Little Steps.',
+  `<h1>You’re invited to a family circle</h1>
+<p>Someone in your family uses Little Steps and would like you to follow along: the weeks, and the moments they choose to share. You can send them love, but you can’t change anything.</p>
+<div class="card" id="ok" hidden>
+<p><a class="button" id="open" href="#">Open in Little Steps</a></p>
+<p class="muted">No app yet? The button takes you to the Play Store. Once it’s installed, come back here and tap the button again.</p>
+</div>
+<div class="card" id="other" hidden>
+<p>Little Steps is for Android phones. Open this link on your Android phone.</p>
+</div>
+<div class="card" id="bad" hidden>
+<p>This link isn’t complete. Ask them to send it again, in one piece.</p>
+</div>
+<h2>If the button doesn’t open the app</h2>
+<ol>
+<li>Install <a href="${PLAY}">Little Steps from the Play Store</a>.</li>
+<li>Copy this link: <button type="button" id="copy">Copy link</button> <span id="copied" class="muted"></span></li>
+<li>In the app, choose <strong>I’m family</strong>, sign in, then <strong>I got a link</strong> and paste it.</li>
+</ol>
+<p class="muted">Then the parents let you in from their phone. You both see the same 4-digit number, so they know it’s you.</p>
+<p class="muted">The invite works for 2 days, for one person. <a href="../privacy/">What Little Steps keeps about you</a>.</p>
+<script>
+addEventListener('hashchange', function () { location.reload(); });
+(function () {
+  var m = /^#(c1\\.[A-Za-z0-9_-]{32,})$/.exec(location.hash);
+  var show = function (id) { document.getElementById(id).hidden = false; };
+  if (!m) return show('bad');
+  if (!/Android/i.test(navigator.userAgent)) show('other');
+  else show('ok');
+  document.getElementById('open').href = 'intent://join?c=' + m[1] +
+    '#Intent;scheme=littlesteps;package=${PACKAGE};S.browser_fallback_url=' + encodeURIComponent('${PLAY}') + ';end';
+  document.getElementById('copy').onclick = function () {
+    var done = function (t) { document.getElementById('copied').textContent = t; };
+    if (navigator.clipboard) navigator.clipboard.writeText(location.href).then(function () { done('Copied'); }, function () { done('Press and hold the address bar to copy it'); });
+    else done('Press and hold the address bar to copy it');
+  };
+})();
+</script>`,
+  `<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<style>.button{display:inline-block;background:var(--pink);color:var(--bg);font-weight:800;text-decoration:none;padding:.8rem 1.4rem;border-radius:999px}
+button{font:inherit;color:var(--pink);background:none;border:1px solid var(--line);border-radius:999px;padding:.2rem .8rem;cursor:pointer}</style>
+`
 );
 
 console.log('Website written to dist/site');

@@ -39,6 +39,12 @@ export default function StartStep() {
       title: 'Join my partner',
       body: 'Your partner already uses Little Steps. You’ll share everything, and their plan.',
     },
+    {
+      path: 'circle',
+      icon: 'people-circle',
+      title: 'I’m family',
+      body: 'A grandparent, aunt, uncle or friend. Follow along with the parents, read-only.',
+    },
   ];
 
   return (
@@ -47,10 +53,10 @@ export default function StartStep() {
         <Text variant="title">Starting fresh, or joining?</Text>
         <Text tone="muted">Both parents can use Little Steps, each on their own phone, with the same family.</Text>
       </View>
-      {options.map((o) => (
+      {options.filter((o) => syncConfigured || o.path !== 'circle').map((o) => (
         <Card key={o.path} onPress={() => void go(o.path)} style={styles.option} accessibilityLabel={`${o.title}. ${o.body}`}>
-          <View style={[styles.icon, { backgroundColor: o.path === 'new' ? c.primarySoft : c.secondarySoft }]}>
-            <Ionicons name={o.icon} size={26} color={o.path === 'new' ? c.primary : c.secondary} />
+          <View style={[styles.icon, { backgroundColor: o.path === 'new' ? c.primarySoft : o.path === 'circle' ? c.accentSoft : c.secondarySoft }]}>
+            <Ionicons name={o.icon} size={26} color={o.path === 'new' ? c.primary : o.path === 'circle' ? c.accent : c.secondary} />
           </View>
           <View style={styles.flex}>
             <Text variant="heading">{o.title}</Text>

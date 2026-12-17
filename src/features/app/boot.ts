@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 
 import { openDatabase } from '@/db/client';
+import { followCount, forgetViewerKeys } from '@/features/circle/viewer';
 import { getHousehold } from '@/features/household/repo';
 import { startTrial } from '@/features/account/useAccount';
 import { startCommonProps } from '@/features/analytics/common';
@@ -17,6 +18,8 @@ type BootState = {
   encrypted: boolean;
   hasConsent: boolean;
   hasHousehold: boolean;
+  /** A relative's phone that follows at least one family (family circle). */
+  hasCircle: boolean;
   boot: () => Promise<void>;
   /** Re-reads consent / household after onboarding steps. */
   refreshGate: () => Promise<void>;
@@ -30,6 +33,7 @@ export const useBoot = create<BootState>((set, get) => ({
   encrypted: false,
   hasConsent: false,
   hasHousehold: false,
+  hasCircle: false,
 
   async boot() {
     set({ status: 'loading', error: null });
@@ -52,17 +56,18 @@ export const useBoot = create<BootState>((set, get) => ({
   },
 
   async refreshGate() {
-    const [consent, household] = await Promise.all([getCurrentConsent(), getHousehold()]);
+    const [consent, household, follows] = await Promise.all([getCurrentConsent(), getHousehold(), followCount()]);
     if (consent && household) await startTrial();
-    set({ hasConsent: consent != null, hasHousehold: household != null });
+    set({ hasConsent: consent != null, hasHousehold: household != null, hasCircle: follows > 0 });
   },
 
   async wipe() {
     await useSync.getState().eraseCloud();
     stopPendingRefresh();
     await deleteEverything();
+    await forgetViewerKeys();
     useSettings.getState().resetToDefaults();
-    set({ hasConsent: false, hasHousehold: false });
+    set({ hasConsent: false, hasHousehold: false, hasCircle: false });
     await get().boot();
   },
 }));

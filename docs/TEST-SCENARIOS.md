@@ -327,7 +327,7 @@ AA4 needs the two-parents script in Supabase, AA5 an account with a password (se
 | AA2 | Must | Write to us | More → Write to us | Your email app opens with the address and the version, nothing about you |
 | AA3 | Must | Privacy page | More → Privacy & consent → Open this notice as a web page | The page opens with the same text |
 | AA4 | Must | No third parent | With both parents in the family, scan an invite with a third account | "This family already has two parents." |
-| AA5 | Must | Sign in with a password | Your account → I was given a password | Signed in. A wrong password says the two don't match |
+| AA5 | Must | Sign in with a password | Your account → "Given a password to sign in? Use it here" | Signed in. A wrong password says the two don't match |
 | AA6 | Should | Reminder icon | Wait for any reminder | Two small footprints, not a grey square |
 
 ## AB. Screen styles (0.13.0)
@@ -364,12 +364,56 @@ AD3–AD5 need `20261216000001_suggestions.sql` in Supabase. AD6–AD8 need a Po
 | AD3 | Must | Offline | Airplane mode → send a suggestion → turn internet on → reopen the app | It shows "Waiting for internet", then Sent |
 | AD4 | Must | Email only if allowed | Signed in: send one with "You may email me" and one without | Only the first shows the email in `suggestion_list` |
 | AD5 | Should | Without an account | During the 5-day trial, send a suggestion | It arrives, with no email |
-| AD6 | Gate | Statistics question | Statistics off → open Today | The card "Help us make Little Steps better" with Yes / Remind me later / Don't show again |
+| AD6 | Gate | Statistics question | Statistics off → close and reopen the app (not right after setup) → open Today | The card "Help us make Little Steps better" with Yes / Remind me later / Don't show again |
 | AD7 | Must | Later and never | Tap Remind me later; reopen. Then Don't show again | Gone for 7 days; never again after Don't show again |
 | AD8 | Must | What is sent | Turn statistics on, open the kick counter for 40 s, go to Lists, put the app in the background | PostHog shows `screen_left` kick_counter s30_2m, `screen_viewed` lists, `session_ended`, each with `account` and `plan`, and nothing typed |
 | AD9 | Must | Backup question | Sync off, from the second day | "Keep your entries safe … we can't read it"; Turn on backup opens Backup & partner sync |
 | AD11 | Gate | Keyboard never covers the text box | Type in a box low on the screen: Suggest an idea, a visit note, a list item, a baby note | The screen moves up and what you type stays visible above the keyboard; the button at the bottom sits above it; the tab bar hides while typing |
 | AD10 | Should | One at a time | Sync off and statistics off | Only one question shows; the other comes after it is answered |
+
+## AE. Each parent their own, and the QA fixes (0.15.0)
+
+AE1–AE5 need two phones and sync. Install over 0.14.0; don't uninstall. (These were planned as 0.14.1 and ship in 0.15.0.)
+
+| ID | Priority | Scenario | Steps | Expected |
+|---|---|---|---|---|
+| AE1 | Gate | Dad joins and is himself | Mom's phone: Invite partner. Dad's new phone: Join my partner → sign in → agree → scan | Camera fits on the screen without scrolling. After the scan: "Welcome to the family" asks his name, who he is, reminders and app lock. Today greets him by his own name, not Mom's |
+| AE2 | Gate | Not merged by mistake | On Dad's phone, tap Mom-to-be on the "Who are you?" step | "Your family already has a Mom-to-be." with **No, someone else** as the main button; it doesn't merge unless "Yes, that's me" is tapped |
+| AE3 | Gate | Joining from More doesn't wipe without asking | A phone with its own entries: More → Backup & partner sync → join → scan | "Replace what's on this phone?" with Export a copy first, Join and replace, Cancel. Cancel keeps everything; the same code can be scanned again |
+| AE4 | Must | Reminders for the joiner | Dad turns on reminders on the welcome step; Mom adds a visit for tomorrow | Dad gets the reminder too |
+| AE5 | Must | Baby-stage family | Join a family whose baby is here | The welcome step asks who you are as Mom, Dad or Parent |
+| AE6 | Gate | Phones set up before 0.15.0 | Install 0.15.0 over 0.14.0 | Today shows "About you" once: name and (if not chosen) who you are. Skip hides it. The greeting uses the name; More → Who are you shows and changes it |
+| AE7 | Must | Family nickname | New family → "Tell us a little" | The field is "Your family's nickname", e.g. Team Bump; the next step asks your own name |
+| AE8 | Must | One question at a time | Fresh install, finish setup | Today shows "About you" and no statistics card; the statistics card comes on a later app start |
+| AE9 | Must | Visits in the past | Add a visit after 10:00 | It starts tomorrow at 10:00. Set it for later today with "1 day" before: "no reminder will come" shows. A visit earlier than an hour ago isn't the "Next visit" or on Today |
+| AE10 | Should | Skip all tips | Tap "Skip all tips" on any tip | No tips on other screens; More → Show tips again brings them back |
+| AE11 | Should | Invite with sync off | More → Backup & partner sync off → open Invite partner | "First turn on Backup & partner sync" with a Turn on sync button, no error |
+| AE12 | Should | Wording | Visit → Questions to ask; Lists → Hospital bag; sign-in screens | Placeholder "e.g. When is the next scan?"; "mom" not "mum"; the reviewer password is a small link |
+
+## AF. Family circle (0.15.0)
+
+Needs the three family circle SQL files run (docs/ACCOUNTS-SETUP.md), sync on for the parents, and a second phone for the
+relative (a phone of your own or a tester's, with its own email address). AF1–AF4 are the core; do them first.
+
+| ID | Priority | Scenario | Steps | Expected |
+|---|---|---|---|---|
+| AF1 | Gate | Turn it on | Mom: More → Family circle. If there's no plan yet, start the trial there | "In your circle · 0 of 6", the invite buttons, "What they see" with all extras off, and Love and blessings on |
+| AF2 | Gate | Join in person | Mom: Show a QR code. Relative's phone: fresh install → I'm family → privacy → sign in → Nani + first name → Scan their code | The relative sees the family screen with the week (or baby's age) and nothing else. On Mom's and Dad's phones, after a sync: "Nani (Sushila)" in the circle |
+| AF3 | Gate | Join from afar | Mom: Send an invite link, over WhatsApp. Relative: open the link in Chrome → Open in Little Steps → sign in, who you are → Ask to join | The relative sees a 4-digit number and "Waiting for them to let you in". Mom sees the request under "Waiting for you" with the same number. Let them in → within about 20 seconds the relative's phone opens the family screen |
+| AF4 | Gate | Choose what they see | Mom turns on Next visit and Firsts; adds a first. Relative pulls down or reopens | The next visit (day and kind) and the first appear. Turn Firsts off again → it disappears on the relative's phone after the next sync |
+| AF5 | Gate | Never shared | Mom logs kicks, a contraction, a mood entry, a private letter and a baby-name suggestion | Nothing of these on the relative's phone, whatever is ticked |
+| AF6 | Gate | Love | Relative: Send a ❤️, then a blessing | Mom's Today: "Love from your family" with both; Dad's too after sync. Seen hides the card; More → Family circle → Love from family lists them; Hide removes one from both parents' phones |
+| AF7 | Must | Blessings off | Mom turns off Love and blessings | The relative's card says the parents turned off messages; sending is refused |
+| AF8 | Gate | Remove someone | Mom: tap a relative in the circle → remove | They see "You're no longer in this circle" with what they had; new things Mom shares don't reach them. Their name and messages disappear from the server; the other relatives still update |
+| AF9 | Must | Leave | Relative: More → Leave this family circle | The family is gone from their phone; Mom's circle no longer lists them after a refresh |
+| AF10 | Must | Plan ends | Let the trial run out (or take back a gift) | The relative sees "Updates are paused" with what they had; parents keep using the app; turning the plan back on resumes updates |
+| AF11 | Must | Two relatives | Add a second relative; both send blessings | Each relative sees only their own messages under "You sent", never the other's |
+| AF12 | Must | Six at most | Try to let in a 7th person | Refused: "Your family circle already has six people." |
+| AF13 | Should | Link on the wrong phone | Open an invite link on Mom's phone, and on a laptop | Mom's phone: "This invite is for family"; laptop: "Open this link on your Android phone" |
+| AF14 | Should | Old or cut-off link | Open a link after 2 days, and one with its end cut off | Expired: "This invite is invalid or has expired" in the app. Cut off: the website says the link isn't complete |
+| AF15 | Should | One more family | Relative: More → Follow one more family → join a second family | Both families show, with Family 1 / Family 2 to switch |
+| AF16 | Must | Privacy notice | Install over 0.14.0 | The app asks to agree to the new notice once; it has a Family circle section. The relative's phone shows the same notice at first start |
+| AF17 | Must | Delete a relative's account | Relative: More → Delete my account | Their phone starts fresh; the family keeps going; their name leaves the parents' circle list |
 
 ## Automated checks (run by the developer on every change)
 
