@@ -349,6 +349,31 @@ export const migrations: string[] = [
     author TEXT
   );
   `,
+
+  // 10 — A parent's own weight, activity, sleep and water. my_entry never leaves the phone. parent_entry holds a copy
+  // of the kinds (and moods, without the words) a parent chose to share with the other parent, with the same id.
+  `
+  CREATE TABLE my_entry (
+    id TEXT PRIMARY KEY NOT NULL,
+    kind TEXT NOT NULL,
+    at TEXT NOT NULL,
+    value INTEGER,
+    detail TEXT,${SYNC_COLS}
+  );
+  CREATE INDEX my_entry_at ON my_entry (kind, at);
+  CREATE TABLE parent_entry (
+    id TEXT PRIMARY KEY NOT NULL,
+    person_id TEXT NOT NULL,
+    kind TEXT NOT NULL,
+    at TEXT NOT NULL,
+    value INTEGER,
+    detail TEXT,${SYNC_COLS}
+  );
+  CREATE INDEX parent_entry_at ON parent_entry (person_id, kind, at);
+
+  -- An older app skips records of tables it doesn't know: read the cloud copy again from the beginning.
+  DELETE FROM sync_state WHERE key = 'pull_cursor';
+  `,
 ];
 
 export async function migrate(db: SQLiteDatabase): Promise<void> {

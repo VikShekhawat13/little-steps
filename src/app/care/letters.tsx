@@ -36,7 +36,7 @@ export default function Letters() {
         <HelpTip
           id="letters.private"
           title="Yours, until you share it"
-          body="A letter you keep to yourself stays on this phone. It is never uploaded, so it is not in the backup either. Use More → Export my data to keep a copy. A shared letter is on both phones when sync is on."
+          body="A letter you keep to yourself stays on this phone. It is never uploaded, so it is not in the backup either. Use Profile → Export my data to keep a copy. A shared letter is on both phones when sync is on."
         />
       </View>
       <Write

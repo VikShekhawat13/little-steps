@@ -11,10 +11,12 @@ import { palettes, radius, space, type Look } from '@/theme/tokens';
 import { useTheme } from '@/theme/useTheme';
 import { Drawing, Elephant, HeartShape, Plant } from './art';
 import { crayons } from './crayons';
+import { Moon, Star } from './SkyScene';
 
 const looks: { id: Look; name: string; about: string; family?: boolean }[] = [
   { id: 'classic', name: 'Classic', about: 'Soft, simple and calm' },
   { id: 'jungle', name: 'Little Jungle', about: 'Two elephants in a jungle that grows with your weeks', family: true },
+  { id: 'sky', name: 'Little Sky', about: 'What you note lights up the sky, and morning comes in its own time', family: true },
   { id: 'crayon', name: 'Crayon Box', about: 'A sketchbook of your life that you colour in' },
 ];
 
@@ -81,6 +83,15 @@ function Preview({ look }: { look: Look }) {
       <>
         <Elephant size={46} body="#B7D3DE" ear="#8DB1C1" ink="#1B3A2B" wearing="flowers" />
         <Plant size={28} kind="fern" light={scheme === 'light'} />
+      </>
+    );
+  }
+  if (look === 'sky') {
+    return (
+      <>
+        <Star size={14} />
+        <Moon size={44} />
+        <Star size={10} />
       </>
     );
   }

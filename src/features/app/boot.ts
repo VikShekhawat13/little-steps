@@ -3,6 +3,7 @@ import { create } from 'zustand';
 import { openDatabase } from '@/db/client';
 import { followCount, forgetViewerKeys } from '@/features/circle/viewer';
 import { getHousehold } from '@/features/household/repo';
+import { watchIdleSession } from '@/features/kicks/idle';
 import { startTrial } from '@/features/account/useAccount';
 import { startCommonProps } from '@/features/analytics/common';
 import { checkUsageConsent, watchUsage } from '@/features/analytics/usage';
@@ -44,6 +45,7 @@ export const useBoot = create<BootState>((set, get) => ({
       await get().refreshGate();
       set({ status: 'ready' });
       watchReminders();
+      watchIdleSession();
       startCommonProps();
       await checkUsageConsent().catch(() => undefined);
       watchUsage();

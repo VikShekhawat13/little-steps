@@ -41,7 +41,7 @@ export default function JoinPartnerStep() {
         <Card tone="secondary" style={styles.row}>
           <Ionicons name="phone-portrait" size={22} color={c.secondary} />
           <Text variant="small" style={styles.flex}>
-            Ask your partner to open <Text variant="small" style={styles.strong}>More → Backup & partner sync → Invite partner</Text>. The code works once, until tomorrow.
+            Ask your partner to tap the picture at the top left, then <Text variant="small" style={styles.strong}>Partner → Invite partner</Text>. The code works once, until tomorrow.
           </Text>
         </Card>
       )}

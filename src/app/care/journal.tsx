@@ -7,6 +7,7 @@ import { HelpTip } from '@/components/coachmarks/Coachmarks';
 import { Button, Card, EmptyState, NOTE_MAX, Screen, showToast, Text, TextField } from '@/components/ui';
 import { MoodMark, ShapePicker, WeatherPicker } from '@/features/journal/MoodStyles';
 import { addEntry, deleteEntry, moodOf, updateEntry, useJournal, type JournalEntry, type MoodValue } from '@/features/journal/repo';
+import { useSettings } from '@/features/settings/store';
 import { useScreenStyle } from '@/features/settings/useScreenStyle';
 import { confirm } from '@/lib/confirm';
 import { dayOf, formatTime, relativeDay } from '@/lib/dates';
@@ -18,18 +19,21 @@ export default function Journal() {
   const { c } = useTheme();
   const style = useScreenStyle('mood');
   const { data } = useJournal();
+  const sharing = useSettings((s) => s.meShare.includes('mood'));
   const [editing, setEditing] = useState<JournalEntry | null>(null);
 
   return (
     <Screen noTopInset>
       <View style={styles.head}>
         <Text tone="muted" style={styles.flex}>
-          A quiet place just for you. It stays on this phone and is not shared with your partner, even when sync is on.
+          {sharing
+            ? 'Your words stay on this phone, just for you. Your partner can see the face you pick, because you chose to share your mood.'
+            : 'A quiet place just for you. It stays on this phone and is not shared with your partner, even when sync is on.'}
         </Text>
         <HelpTip
           id="journal.private"
           title="Only on this phone"
-          body="Your journal is never uploaded, so it can’t be restored from the backup if you lose this phone. Use More → Export my data to keep a copy."
+          body="Your words are never uploaded, so they can’t be restored from the backup if you lose this phone. Use Profile → Export my data to keep a copy."
         />
       </View>
       <Entry key={editing?.id ?? 'new'} existing={editing} style={style} onDone={() => setEditing(null)} />
@@ -80,10 +84,10 @@ function Entry({ existing, style, onDone }: { existing: JournalEntry | null; sty
     setBusy(true);
     try {
       const value = mood ? Number(mood) : null;
-      if (existing) await updateEntry(existing.id, value, note);
+      if (existing) await updateEntry(existing, value, note);
       else await addEntry(value, note);
       haptic.success();
-      showToast('Saved, just for you', 'lock-closed');
+      showToast('Saved', 'checkmark-circle');
       setMood(null);
       setNote('');
       onDone();

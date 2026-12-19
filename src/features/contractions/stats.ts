@@ -24,6 +24,9 @@ export function withTimes(newestFirst: Contraction[]): TimedContraction[] {
   });
 }
 
+/** A timer running longer than this was left on by mistake: the app asks how long it really was. */
+export const FORGOTTEN_MS = 15 * 60_000;
+
 const average = (xs: number[]) => (xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : null);
 
 /** What was recorded in the last hour: how many, and the average length and interval. */

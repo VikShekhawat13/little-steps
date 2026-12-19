@@ -68,5 +68,5 @@ Cost: RevenueCat is free until about $2,500 of sales a month, then 1%. Google ke
 
 1. In EAS, set `EXPO_PUBLIC_PLAN_LIMITS` to `on` in `preview`, so the free plan's limits and the buy button
    show. Build an APK or AAB and install it from the closed test (purchases need the Play-installed app).
-2. With a license tester account: More → Your plan shows "₹499 for the first year, then ₹999 a year".
+2. With a license tester account: Profile → Your plan shows "₹499 for the first year, then ₹999 a year".
 3. Run AI1–AI8 in TEST-SCENARIOS.md.

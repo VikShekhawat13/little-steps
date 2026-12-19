@@ -4,7 +4,14 @@ import { insertRow, softDeleteRow, softDeleteRows, updateRow } from '@/db/write'
 import { uuidv7 } from '@/lib/ids';
 
 export type Household = { id: string; nickname: string; region: string };
-export type Pregnancy = { id: string; lmp_date: string | null; due_date: string; status: 'active' | 'delivered' | 'paused' };
+export type Pregnancy = {
+  id: string;
+  lmp_date: string | null;
+  due_date: string;
+  status: 'active' | 'delivered' | 'paused';
+  /** The parents switched back from baby mode: the babies and their entries are kept, but out of sight. */
+  reopened: boolean;
+};
 
 export type Child = { id: string; nickname: string; birth_date: string; pregnancy_id: string | null };
 
@@ -17,9 +24,14 @@ export async function getHousehold(): Promise<Household | null> {
 
 export async function getActivePregnancy(): Promise<Pregnancy | null> {
   const { db } = getDatabase();
-  return db.getFirstAsync<Pregnancy>(
-    "SELECT id, lmp_date, due_date, status FROM pregnancy WHERE deleted_at IS NULL ORDER BY status = 'active' DESC, created_at DESC LIMIT 1"
+  const row = await db.getFirstAsync<{ id: string; lmp_date: string | null; due_date: string; status: string }>(
+    "SELECT id, lmp_date, due_date, status FROM pregnancy WHERE deleted_at IS NULL ORDER BY status IN ('active', 'reopened') DESC, created_at DESC LIMIT 1"
   );
+  if (!row) return null;
+  // Words of their own in the database, so a late edit from the other phone can't switch a family back by accident.
+  const reopened = row.status === 'reopened' || row.status === 'reopened_paused';
+  const status = row.status === 'reopened' ? 'active' : row.status === 'reopened_paused' ? 'paused' : (row.status as Pregnancy['status']);
+  return { ...row, status, reopened };
 }
 
 /** A family starts with a pregnancy, or with a baby who is already here. */
@@ -39,7 +51,23 @@ export async function addPregnancy(dueDate: string, lmpDate: string | null = nul
 }
 
 /** Hides the countdown, weeks and week notes without deleting anything, or brings them back. */
-export const setPregnancyPaused = (id: string, paused: boolean) => updateRow('pregnancy', id, { status: paused ? 'paused' : 'active' });
+export async function setPregnancyPaused(id: string, paused: boolean) {
+  const reopened = (await getActivePregnancy())?.reopened;
+  await updateRow('pregnancy', id, { status: reopened ? (paused ? 'reopened_paused' : 'reopened') : paused ? 'paused' : 'active' });
+}
+
+/** Back from baby mode to the pregnancy view, for both parents. Nothing logged for the baby is deleted. */
+export async function switchBackToPregnancy() {
+  const pregnancy = await getActivePregnancy();
+  if (pregnancy?.status === 'delivered') await updateRow('pregnancy', pregnancy.id, { status: 'reopened', delivered_at: null });
+}
+
+/** Baby mode again, with the babies that were kept. */
+export async function switchToBabyAgain() {
+  const pregnancy = await getActivePregnancy();
+  const youngest = (await listAllChildren())[0];
+  if (pregnancy?.reopened && youngest) await updateRow('pregnancy', pregnancy.id, { status: 'delivered', delivered_at: youngest.birth_date });
+}
 
 export async function updateHouseholdNickname(id: string, nickname: string) {
   await updateRow('household', id, { nickname: nickname.trim() });
@@ -56,7 +84,13 @@ export async function currentHouseholdId(): Promise<string> {
   return household.id;
 }
 
+/** The babies the app shows: none while the parents switched back to the pregnancy view. */
 export async function listChildren(): Promise<Child[]> {
+  const [children, pregnancy] = await Promise.all([listAllChildren(), getActivePregnancy()]);
+  return pregnancy?.reopened ? [] : children;
+}
+
+async function listAllChildren(): Promise<Child[]> {
   const { db } = getDatabase();
   return db.getAllAsync<Child>(
     'SELECT id, nickname, birth_date, pregnancy_id FROM child WHERE deleted_at IS NULL ORDER BY birth_date DESC, created_at'
@@ -92,7 +126,7 @@ export async function removeChild(id: string) {
   }
   await softDeleteRow('child', id);
   const pregnancy = await getActivePregnancy();
-  if (pregnancy && (await listChildren()).length === 0) {
+  if (pregnancy && (await listAllChildren()).length === 0) {
     await updateRow('pregnancy', pregnancy.id, { status: 'active', delivered_at: null });
   }
 }
@@ -108,7 +142,8 @@ export function stageOf(data: { pregnancy: Pregnancy | null; children: Child[] }
 
 export function useHousehold() {
   return useQuery(['household', 'pregnancy', 'child'], async () => {
-    const [household, pregnancy, children] = await Promise.all([getHousehold(), getActivePregnancy(), listChildren()]);
-    return { household, pregnancy, children };
+    const [household, pregnancy, all] = await Promise.all([getHousehold(), getActivePregnancy(), listAllChildren()]);
+    const hidden = pregnancy?.reopened ?? false;
+    return { household, pregnancy, children: hidden ? [] : all, kept: hidden ? all : [] };
   });
 }

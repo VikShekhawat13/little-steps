@@ -2,14 +2,15 @@ import { StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Path } from 'react-native-svg';
 
-import { space } from '@/theme/tokens';
+import { skyMorning, space } from '@/theme/tokens';
 import { useTheme } from '@/theme/useTheme';
 import { Plant } from './art';
 import { crayons } from './crayons';
+import { Moon, Star, Sun } from './SkyScene';
 
 /** Quiet decoration for the smaller headers, kept to the top corner so it never sits behind text. Classic keeps its bubbles instead. */
 export function HeroBackdrop() {
-  const { look, scheme } = useTheme();
+  const { look, scheme, c } = useTheme();
   const insets = useSafeAreaInsets();
   const light = scheme === 'light';
   if (look === 'jungle') {
@@ -26,6 +27,26 @@ export function HeroBackdrop() {
             <Path d="M0 26Q80 2 180 18T360 12V50H0Z" fill={light ? '#4FA96C' : '#2B6A47'} />
           </Svg>
         </View>
+      </View>
+    );
+  }
+  if (look === 'sky') {
+    const day = c === skyMorning;
+    return (
+      <View style={styles.layer}>
+        <View style={[styles.hanging, { top: insets.top + space.sm, right: space.lg }]}>{day ? <Sun size={62} /> : <Moon size={58} />}</View>
+        {day
+          ? null
+          : [
+              [96, 10, 12],
+              [130, 44, 9],
+              [104, 66, 8],
+              [170, 18, 8],
+            ].map(([right, top, size]) => (
+              <View key={right} style={[styles.hanging, { right, top: insets.top + top }]}>
+                <Star size={size} />
+              </View>
+            ))}
       </View>
     );
   }

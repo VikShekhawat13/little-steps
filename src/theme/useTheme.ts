@@ -1,7 +1,8 @@
 import { useColorScheme } from 'react-native';
 
 import { useSettings } from '@/features/settings/store';
-import { groupColors, palettes, shapes, type ColorScheme } from './tokens';
+import { isNightHour } from '@/components/looks/sky';
+import { groupColors, palettes, shapes, skyMorning, type ColorScheme } from './tokens';
 
 export function useScheme(): ColorScheme {
   const system = useColorScheme();
@@ -15,5 +16,8 @@ export function useTheme() {
   const saved = useSettings((s) => s.look);
   // A value from a newer version of the app could be unknown here.
   const look = saved in palettes ? saved : 'classic';
-  return { scheme, look, c: palettes[look][scheme], groups: groupColors[scheme], shape: shapes[look] };
+  // Little Sky: the sun is up by day once baby is here.
+  const baby = useSettings((s) => s.skyMorning);
+  const morning = look === 'sky' && scheme === 'light' && baby && !isNightHour(new Date().getHours());
+  return { scheme, look, c: morning ? skyMorning : palettes[look][scheme], groups: groupColors[scheme], shape: shapes[look] };
 }

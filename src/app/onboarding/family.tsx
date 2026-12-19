@@ -90,7 +90,7 @@ export default function FamilyStep() {
             onChangeText={(t) => update({ babyName: t })}
             maxLength={40}
             autoCapitalize="words"
-            hint="Twins? Add the other one later in More → your family."
+            hint="Twins? Add the other one later in Profile → Your family."
           />
           <DateField label="Birth date" value={birthDate} onChange={(d) => update({ birthDate: d })} minimumDate={oldestBirthDate()} maximumDate={now} />
           <VaccinePicker value={vaccines} onChange={(v) => update({ vaccines: v })} />

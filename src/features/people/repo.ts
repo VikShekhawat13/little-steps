@@ -2,6 +2,7 @@ import { getDatabase } from '@/db/client';
 import { useQuery } from '@/db/useQuery';
 import { insertRow, updateRow } from '@/db/write';
 import { currentHouseholdId } from '@/features/household/repo';
+import { adoptShared } from '@/features/me/adopt';
 import { useSettings } from '@/features/settings/store';
 import { uuidv7 } from '@/lib/ids';
 import type { Role } from './roles';
@@ -52,12 +53,13 @@ export async function continueAs(person: Person): Promise<void> {
   const { db } = getDatabase();
   const old = useSettings.getState().personId;
   if (old && old !== person.id) {
-    for (const [table, column] of [['baby_name', 'suggested_by'], ['baby_name', 'answer_by'], ['letter', 'author'], ['my_letter', 'author']] as const) {
+    for (const [table, column] of [['baby_name', 'suggested_by'], ['baby_name', 'answer_by'], ['letter', 'author'], ['my_letter', 'author'], ['parent_entry', 'person_id']] as const) {
       const rows = await db.getAllAsync<{ id: string }>(`SELECT id FROM ${table} WHERE ${column} = ? AND deleted_at IS NULL`, [old]);
       for (const r of rows) await updateRow(table, r.id, { [column]: person.id });
     }
   }
   await remember(person.id, person.role);
+  await adoptShared(person.id);
 }
 
 /** The other parent, when they answer on this phone and have not used the app themselves. */
@@ -70,6 +72,8 @@ export async function forgetRole(): Promise<void> {
   await s.set('role', null);
   await s.set('roleAsked', false);
   await s.set('namesSeen', []);
+  // A new family starts with nothing shared.
+  await s.set('meShare', []);
 }
 
 export function usePeople() {

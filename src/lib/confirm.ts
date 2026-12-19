@@ -26,3 +26,23 @@ export function confirm(opts: {
     );
   });
 }
+
+/** Save, discard, or go back to what you were doing. Null: cancelled. */
+export function askSave(opts: { title: string; message: string }): Promise<'save' | 'discard' | null> {
+  if (Platform.OS === 'web') {
+    if (globalThis.confirm?.(`${opts.title}\n\nSave it?`)) return Promise.resolve('save');
+    return Promise.resolve(globalThis.confirm?.('Discard it?') ? 'discard' : null);
+  }
+  return new Promise((resolve) => {
+    Alert.alert(
+      opts.title,
+      opts.message,
+      [
+        { text: 'Cancel', style: 'cancel', onPress: () => resolve(null) },
+        { text: 'Discard', style: 'destructive', onPress: () => resolve('discard') },
+        { text: 'Save', onPress: () => resolve('save') },
+      ],
+      { cancelable: true, onDismiss: () => resolve(null) }
+    );
+  });
+}

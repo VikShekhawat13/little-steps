@@ -16,7 +16,7 @@ export const COMPARE: CompareRow[] = [
   { icon: 'heart', label: 'Baby names', free: `${FREE_NAMES} each`, family: 'As many as you like' },
   { icon: 'stats-chart', label: 'Weeks, months and trends', free: 'This week', family: 'All of them' },
   { icon: 'people-circle', label: 'Family circle: up to 6 relatives follow along and send love', free: false, family: true },
-  { icon: 'color-palette', label: 'The Little Jungle theme and second styles', free: false, family: true },
+  { icon: 'color-palette', label: 'The Little Sky and Little Jungle themes, and second styles', free: false, family: true },
 ];
 
 /** Why the comparison opened. Each says what the parent just reached for. */
@@ -25,7 +25,7 @@ export type Reason = 'names' | 'trends' | 'looks' | 'circle' | 'trial-ended' | '
 export const REASONS: Record<Reason, { title: string; body: string }> = {
   names: { title: 'More names with Family', body: `Free has room for ${FREE_NAMES} names for each parent. Family has no limit.` },
   trends: { title: 'See every week with Family', body: 'Free shows this week. Family puts all your weeks and months side by side.' },
-  looks: { title: 'More looks with Family', body: 'The Little Jungle theme and the second styles come with Family.' },
+  looks: { title: 'More looks with Family', body: 'Little Sky, Little Jungle and the second styles come with Family.' },
   circle: { title: 'Bring the grandparents in', body: 'With Family, up to 6 relatives follow along on their own phones and send love.' },
   'trial-ended': { title: 'Your Family trial has ended', body: 'Everything you saved is still here. Keep the extras with Family, or carry on with Free.' },
   explore: { title: 'Free or Family?', body: 'Free stays free. Family adds a few extras for the whole family.' },

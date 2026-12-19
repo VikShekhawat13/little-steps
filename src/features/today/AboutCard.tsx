@@ -41,7 +41,7 @@ export function AboutCard() {
     <Card style={styles.card}>
       <Text variant="heading">About you</Text>
       <Text variant="small" tone="muted">
-        Only for this phone. Your partner answers on theirs. Change it any time in More → Who are you.
+        Only for this phone. Your partner answers on theirs. Change it any time in Profile → Who are you.
       </Text>
       {nameAsked ? null : (
         <View style={styles.gap}>

@@ -6,6 +6,7 @@ import { Button, Card, DateField, Screen, showToast, Text, TextField } from '@/c
 import type { ChecklistKind } from '@/content/checklists';
 import { brandsDisclaimer, buyingDisclaimer, feedingNote } from '@/content/essentials';
 import { buyingGuideFor, deleteItem, updateItem, useChecklistItem, type ChecklistItem } from '@/features/checklists/repo';
+import { packItemInfo } from '@/features/checklists/info';
 import { haptic } from '@/lib/haptics';
 import { goBackOr } from '@/lib/nav';
 import { digits, numberOrNull } from '@/lib/numbers';
@@ -26,6 +27,7 @@ function Form({ item }: { item: ChecklistItem & { kind: ChecklistKind } }) {
   const [saving, setSaving] = useState(false);
   const shopping = item.kind === 'baby_essentials';
   const guide = buyingGuideFor(item, item.kind);
+  const note = packItemInfo(item.kind, item.sort)?.note;
 
   const save = async () => {
     setSaving(true);
@@ -33,7 +35,7 @@ function Form({ item }: { item: ChecklistItem & { kind: ChecklistKind } }) {
       await updateItem(item.id, { text, due_date: dueDate, quantity: numberOrNull(quantity) || null, price: numberOrNull(price) });
       haptic.success();
       showToast('Saved', 'checkmark-circle');
-      goBackOr('/lists');
+      goBackOr('/calendar?tab=lists');
     } finally {
       setSaving(false);
     }
@@ -42,21 +44,27 @@ function Form({ item }: { item: ChecklistItem & { kind: ChecklistKind } }) {
   const remove = async () => {
     await deleteItem(item.id);
     showToast('Item deleted', 'trash');
-    goBackOr('/lists');
+    goBackOr('/calendar?tab=lists');
   };
 
   return (
     <Screen noTopInset footer={<Button label="Save" icon="checkmark" disabled={!text.trim()} loading={saving} onPress={() => void save()} />}>
       <TextField label="Item" value={text} onChangeText={setText} maxLength={160} />
-      {shopping ? (
-        <View style={styles.row}>
-          <View style={styles.flex}>
-            <TextField label="How many" value={quantity} onChangeText={(t) => setQuantity(digits(t, 3))} keyboardType="number-pad" placeholder="1" />
-          </View>
+      <View style={styles.row}>
+        <View style={styles.flex}>
+          <TextField label="How many" value={quantity} onChangeText={(t) => setQuantity(digits(t, 3))} keyboardType="number-pad" placeholder="Optional" />
+        </View>
+        {shopping ? (
           <View style={styles.flex}>
             <TextField label="Price of one (₹)" value={price} onChangeText={(t) => setPrice(digits(t, 7))} keyboardType="number-pad" placeholder="Optional" />
           </View>
-        </View>
+        ) : null}
+      </View>
+      {note && !guide ? (
+        <Card style={styles.guide}>
+          <Text variant="bodyStrong">Good to know</Text>
+          <Text>{note}</Text>
+        </Card>
       ) : null}
       {guide ? (
         <Card style={styles.guide}>

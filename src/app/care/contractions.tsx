@@ -5,8 +5,8 @@ import { StyleSheet, View } from 'react-native';
 import { CoachTarget, HelpTip, useTour } from '@/components/coachmarks/Coachmarks';
 import { Button, Card, EmptyState, Screen, showToast, Text } from '@/components/ui';
 import { BreathButton, ContractionRow, HourHills, WideButton } from '@/features/contractions/components';
-import { deleteContraction, toggleContraction, useContractions } from '@/features/contractions/repo';
-import { lastHour, withTimes } from '@/features/contractions/stats';
+import { deleteContraction, setContractionLength, toggleContraction, useContractions } from '@/features/contractions/repo';
+import { FORGOTTEN_MS, lastHour, withTimes } from '@/features/contractions/stats';
 import { SafetyNote } from '@/features/kicks/components';
 import { useScreenStyle } from '@/features/settings/useScreenStyle';
 import { confirm } from '@/lib/confirm';
@@ -20,6 +20,13 @@ function KeepAwake() {
   return null;
 }
 
+const LENGTHS = [
+  { label: '30 seconds', ms: 30_000 },
+  { label: '1 minute', ms: 60_000 },
+  { label: '1½ minutes', ms: 90_000 },
+  { label: '2 minutes', ms: 120_000 },
+];
+
 export default function Contractions() {
   const style = useScreenStyle('contractions');
   const { data } = useContractions();
@@ -27,7 +34,9 @@ export default function Contractions() {
   const [shown, setShown] = useState(20);
   const [busy, setBusy] = useState(false);
   const list = withTimes(data ?? []);
-  const running = list.find((x) => !x.ended_at);
+  const open = list.find((x) => !x.ended_at);
+  const forgotten = open && now - Date.parse(open.started_at) > FORGOTTEN_MS ? open : undefined;
+  const running = forgotten ? undefined : open;
   const hour = lastHour(list, now);
   const latest = list[0];
 
@@ -51,6 +60,7 @@ export default function Contractions() {
 
   const toggle = async () => {
     if (busy) return;
+    if (forgotten) return showToast('First say how long the last one was', 'timer');
     setBusy(true);
     try {
       void haptic.strong();
@@ -92,6 +102,18 @@ export default function Contractions() {
       }
     >
       {running ? <KeepAwake /> : null}
+      {forgotten ? (
+        <Card tone="secondary" style={styles.hour}>
+          <Text variant="bodyStrong">The timer was left on</Text>
+          <Text variant="small">It started {formatDuration(now - Date.parse(forgotten.started_at))} ago. About how long was that contraction?</Text>
+          <View style={styles.lengths}>
+            {LENGTHS.map((l) => (
+              <Button key={l.ms} label={l.label} variant="secondary" size="md" onPress={() => void setContractionLength(forgotten, l.ms)} />
+            ))}
+          </View>
+          <Button label="Not sure, delete it" icon="trash" variant="ghost" size="md" onPress={() => void remove(forgotten.id)} />
+        </Card>
+      ) : null}
       {style === 'standard' ? (
         <CoachTarget id="contractions.button" style={styles.center}>
           <BreathButton running={running} now={now} onPress={() => void toggle()} />
@@ -164,5 +186,6 @@ const styles = StyleSheet.create({
   hour: { gap: space.md },
   stats: { flexDirection: 'row', gap: space.sm },
   list: { paddingVertical: space.xs },
+  lengths: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
   flex: { flex: 1 },
 });

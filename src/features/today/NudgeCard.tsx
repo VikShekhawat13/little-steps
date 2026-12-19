@@ -27,7 +27,7 @@ const COPY: Record<NudgeId, { icon: keyof typeof Ionicons.glyphMap; title: strin
   usage: {
     icon: 'stats-chart',
     title: 'Help us make Little Steps better',
-    body: 'Share anonymous usage statistics: which screens you open and for how long. Never what you write, never your name or email. You can turn it off any time in More.',
+    body: 'Share anonymous usage statistics: which screens you open and for how long. Never what you write, never your name or email. You can turn it off any time in your profile.',
     yes: 'Yes, share anonymously',
     link: 'What exactly is shared?',
   },

@@ -189,7 +189,7 @@ export function planBackup(on: boolean, now: Date): Note[] {
     kind: 'backup',
     title: 'Time for a copy',
     body: 'Export your data now and then, to keep a copy somewhere safe.',
-    url: '/more',
+    url: '/settings',
   }));
 }
 
@@ -220,7 +220,7 @@ export function planBag(dueDate: string | null, bagOpen: boolean, now: Date): No
       kind: 'bag',
       title: 'Hospital bag',
       body: 'A good week to look at the bag list.',
-      url: '/lists',
+      url: '/calendar?tab=lists',
       category: 'later',
     }));
 }

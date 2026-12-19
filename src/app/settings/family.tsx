@@ -47,7 +47,7 @@ function FamilyForm({ household, pregnancy, babies }: { household: Household; pr
       }
       haptic.success();
       showToast('Saved', 'checkmark-circle');
-      goBackOr('/more');
+      goBackOr('/settings');
     } catch (e) {
       Alert.alert('Could not save', e instanceof Error ? e.message : String(e));
     } finally {
@@ -79,7 +79,7 @@ function FamilyForm({ household, pregnancy, babies }: { household: Household; pr
         onChangeText={setNickname}
         maxLength={40}
         autoCapitalize="words"
-        hint="Shared with your partner’s phone. Your own name is in More → Who are you."
+        hint="Shared with your partner’s phone. Your own name is in Profile → Who are you."
       />
       {babies.length ? (
         <>

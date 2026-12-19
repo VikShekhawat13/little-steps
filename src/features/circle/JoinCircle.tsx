@@ -167,9 +167,9 @@ export function JoinCircle({ more = false, onBack }: { more?: boolean; onBack: (
             {mode === 'qr' ? (
               <>
                 <Text variant="small" tone="muted">
-                  With them? On their phone: More → Family circle → Show a QR code. Then point this camera at it.
+                  With them? On their phone: tap the picture at the top left → Family circle → Show a QR code. Then scan it.
                 </Text>
-                <QrScanner paused={busy} onScanned={(data) => void run(async () => {
+                <QrScanner label="Scan their code" hint="Point at the code on their phone" paused={busy} onScanned={(data) => void run(async () => {
                     await joinWithCircleQr(data);
                     await useSettings.getState().set('circleInviteLink', null);
                     await joined();

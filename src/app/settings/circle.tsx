@@ -15,6 +15,7 @@ import {
   type CirclePerson,
   type CircleRequest,
 } from '@/features/circle/repo';
+import { ArrivalNewsCard } from '@/features/circle/ArrivalNews';
 import { NOTHING_EXTRA, type CircleShare } from '@/features/circle/items';
 import { CIRCLE_MAX, personLabel } from '@/features/circle/people';
 import { stageOf, useHousehold } from '@/features/household/repo';
@@ -92,7 +93,7 @@ export default function FamilyCircle() {
     return (
       <Screen noTopInset>
         {intro}
-        <Text>Family circle works through your encrypted backup. Turn on Backup & partner sync first.</Text>
+        <Text>Family circle works through your encrypted backup. Turn on the backup first.</Text>
         <Button label="Turn on sync" icon="cloud-upload" onPress={() => router.push('/settings/sync')} />
       </Screen>
     );
@@ -210,6 +211,7 @@ export default function FamilyCircle() {
     <Screen noTopInset>
       {intro}
       {planCard}
+      <ArrivalNewsCard />
 
       {data.requests.length > 0 ? (
         <Card style={styles.gap}>
@@ -255,8 +257,8 @@ export default function FamilyCircle() {
               icon="person"
               iconTone="accent"
               title={personLabel(p.profile)}
-              subtitle={`Joined ${relativeDay(dayOf(p.joinedAt))}. Tap to remove`}
-              onPress={() => void remove(p)}
+              subtitle={`Joined ${relativeDay(dayOf(p.joinedAt))}`}
+              right={<Button label="Remove" variant="danger" size="md" loading={busy === `rm-${p.userId}`} onPress={() => void remove(p)} accessibilityHint={personLabel(p.profile)} />}
             />
           ))
         )}
@@ -286,7 +288,7 @@ export default function FamilyCircle() {
         {!expecting ? shareRow('vaccines', 'shield-checkmark', 'Next vaccine', 'Its name and date') : null}
         {shareRow('letters', 'mail', 'Letters to baby', 'Your shared letters, to read')}
         <Text variant="small" tone="muted">
-          Never shared: kicks, contractions, baby’s day, notes, visit questions, names you’re choosing and your mood journal.
+          Never shared: kicks, contractions, baby’s day, notes, visit questions, names you’re choosing, your mood journal and your own weight, activity, sleep and water.
         </Text>
       </Card>
 

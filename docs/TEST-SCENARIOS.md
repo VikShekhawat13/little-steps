@@ -4,7 +4,7 @@ Manual checks to run on a real Android phone before the release is used day to d
 Run the **Must** scenarios on every build; **Should** ones when time allows.
 Record results in the Notion tracker ("Test scenarios" database) or tick them here.
 
-> Use made-up data while testing. Delete test sessions afterwards (or use **More → Delete everything**
+> Use made-up data while testing. Delete test sessions afterwards (or use **Profile → Delete everything**
 > on a test phone) so trends only show real movements.
 
 ## Before you start
@@ -80,15 +80,15 @@ Record results in the Notion tracker ("Test scenarios" database) or tick them he
 |---|---|---|---|---|
 | G1 | Must | Works offline | Turn on Airplane mode and repeat B1–B5 and C1 | Everything works the same |
 | G2 | Must | App lock | With app lock on, start a session, leave the app for over 30 s, come back | Asks for fingerprint/PIN; after unlocking the session is intact |
-| G3 | Should | Export includes kicks | More → **Export my data**, open the file | Contains `kick_session` and `movement_event` sections with your entries |
-| G4 | Should | Delete everything | On a test phone only: More → **Delete everything** | Back to welcome screen; after onboarding again, no kicks remain |
+| G3 | Should | Export includes kicks | Profile → **Export my data**, open the file | Contains `kick_session` and `movement_event` sections with your entries |
+| G4 | Should | Delete everything | On a test phone only: Profile → **Delete everything** | Back to welcome screen; after onboarding again, no kicks remain |
 | G5 | Must | Safety message | Look at the bottom of Kicks and of the counting screen | The "If you notice a change in your baby's movements, contact your doctor…" message is visible |
 
 ## H. Look and accessibility
 
 | ID | Priority | Scenario | Steps | Expected |
 |---|---|---|---|---|
-| H1 | Should | Dark mode | More → Light or dark → Dark, visit all kick screens | Everything readable; no white flashes or invisible text |
+| H1 | Should | Dark mode | Profile → Light or dark → Dark, visit all kick screens | Everything readable; no white flashes or invisible text |
 | H2 | Should | Large text | Android Settings → Display → Font size at maximum, open the counting screen | Still usable; Finish and Pause reachable without scrolling issues |
 | H3 | Should | Small phone | On the smallest phone you have | Big button, chips and Finish all fit on the counting screen |
 
@@ -99,7 +99,7 @@ Phone A = the phone that already has your family; phone B = your partner's phone
 | ID | Priority | Scenario | Steps | Expected |
 |---|---|---|---|---|
 | I1 | Must | Sync is off until you choose | Upgrade phone A, open More | "Backup & partner sync" row says Off. Nothing has been sent anywhere |
-| I2 | Must | Sign in with the email link | More → Backup & partner sync → enter email → Email me a sign-in link → open the email **on the same phone** → tap the link | App opens, shows "Signing you in…", then the "Turn on sync" screen with "Signed in as …" |
+| I2 | Must | Sign in with the email link | Profile → Backup & partner sync → enter email → Email me a sign-in link → open the email **on the same phone** → tap the link | App opens, shows "Signing you in…", then the "Turn on sync" screen with "Signed in as …" |
 | I3 | Should | Used or old link | Tap the same link a second time (or one older than an hour) | "Couldn't sign you in… Ask for a new link" with a Back button; Send again works after 60 s |
 | I4 | Must | Separate consent | On "Turn on sync", read the 5 points | "Turn on sync" button stays disabled until the checkbox is ticked |
 | I5 | Must | Turn on and recovery code | Tick, Turn on sync (fingerprint if app lock is on) | Recovery code shown (14 groups). Write it down. Status "Sync is on", 0 changes waiting |
@@ -113,7 +113,7 @@ Phone A = the phone that already has your family; phone B = your partner's phone
 | I13 | Should | Not-an-invite QR | Scan any other QR code | "That isn't a Little Steps invite…" and nothing changes |
 | I14 | Should | Restore with recovery code | On a spare phone: onboarding → join → sign in with A's email → Recovery code tab → type the code | Family data downloads. A wrong code says it doesn't match |
 | I15 | Must | Delete the cloud copy | Phone A: Backup & partner sync → Delete the cloud copy → confirm | Data stays on both phones. Supabase `records` is empty. B shows the "cloud copy was deleted" message on its next sync |
-| I16 | Must | Delete everything while synced | Turn sync back on, then More → Delete everything | Phone wiped to onboarding; cloud copy and A's sign-in user gone in the dashboard (Authentication → Users) |
+| I16 | Must | Delete everything while synced | Turn sync back on, then Profile → Delete everything | Phone wiped to onboarding; cloud copy and A's sign-in user gone in the dashboard (Authentication → Users) |
 | I17 | Should | Delete everything offline | Airplane mode, sync on, Delete everything | "Couldn't delete the cloud copy… Nothing was deleted" and the data is still there |
 | I18 | Should | Camera permission | First scan on B, deny the camera | Explanation and "Allow camera" button; no crash |
 
@@ -122,7 +122,7 @@ Phone A = the phone that already has your family; phone B = your partner's phone
 | ID | Priority | Scenario | Steps | Expected |
 |---|---|---|---|---|
 | J1 | Must | Upgrade keeps your look | Install over the old version | App looks the same as before (Classic) until you choose another theme |
-| J2 | Must | Switch theme | More → Theme → Little Jungle, then Crayon Box, then Classic | Whole app changes at once. Choice is still there after closing and reopening the app |
+| J2 | Must | Switch theme | Profile → Theme → Little Jungle, then Crayon Box, then Classic | Whole app changes at once. Choice is still there after closing and reopening the app |
 | J3 | Should | Jungle reacts | Little Jungle → Today: tap each elephant, then a plant | Elephants hop and say something new; plants sway and say when the next one grows |
 | J4 | Should | Crayon Box colours | Crayon Box → Today: tap the house a few times, then a dashed drawing | House changes colour and keeps it after a restart; the dashed one says when you can colour it |
 | J5 | Should | The path | Tap each stop on the path | Shows the name, week and date. The last stop is your due date |
@@ -164,13 +164,13 @@ Phone A = the phone that already has your family; phone B = your partner's phone
 | N1 | Must | Pregnancy lists | Calendar → Vaccines & tests → add both lists | Dates match your weeks. Compare with your doctor's plan |
 | N2 | Must | Tick and correct | Tick one, open it, change the date done | Saved; no place to enter a result |
 | N3 | Must | Baby lists | After P1, add National (UIP) and Recommended (IAP) | Every item is tagged; birth doses are dated from the birth date |
-| N4 | Should | Corrected birth date | Change the birth date in More → your family | Suggested dates move with it; dates you picked yourself don't |
+| N4 | Should | Corrected birth date | Change the birth date in Profile → your family | Suggested dates move with it; dates you picked yourself don't |
 
 ## P. Baby is here
 
 | ID | Priority | Scenario | Steps | Expected |
 |---|---|---|---|---|
-| P1 | Must | Add baby | More → your family → Baby is here (use a test date) | Today shows baby's age; Kicks becomes Baby; kick history is kept |
+| P1 | Must | Add baby | Profile → your family → Baby is here (use a test date) | Today shows baby's age; Kicks becomes Baby; kick history is kept |
 | P2 | Must | One-tap log | Baby tab: feed, nappy, start and stop sleep, medicine | Each appears at the right time under today |
 | P3 | Must | Sleep survives closing | Start sleep, force-close, reopen | Still asleep, with the right length |
 | P4 | Should | Edit and history | Change a feed's time and minutes; open See all | Saved; filters work |
@@ -200,7 +200,7 @@ Phone A = the phone that already has your family; phone B = your partner's phone
 | S3 | Must | Nappy details | Baby → Nappy + → Both → colour, texture, amount | Shown in today's list and under For the doctor |
 | S4 | Should | Notes, growth, firsts | Add a temperature, a weight and a first smile, then edit and delete one | Lists, line and doctor summary follow |
 | S5 | Should | Typing slip | Temperature 98.6 with °C; weight 50 | Asks to check the number |
-| S6 | Must | Hide the pregnancy view | More → family → Hide the pregnancy view; later Show it again | Weeks and kicks disappear without loss, then return; same on the partner's phone |
+| S6 | Must | Hide the pregnancy view | Profile → family → Hide the pregnancy view; later Show it again | Weeks and kicks disappear without loss, then return; same on the partner's phone |
 
 ## T. Highlights
 
@@ -237,14 +237,14 @@ Do [ACCOUNTS-SETUP.md](ACCOUNTS-SETUP.md) first. To skip the wait, set the phone
 | ID | Priority | Scenario | Steps | Expected |
 |---|---|---|---|---|
 | W1 | Must | Update from 0.7.0 | Install over it, agree to the notice | All entries there; More says 5 more days |
-| W2 | Must | Sign in with the link | More → Create your free account → an email outside your Supabase team → tap the link on the phone | "You're signed in" with your email |
+| W2 | Must | Sign in with the link | Profile → Create your free account → an email outside your Supabase team → tap the link on the phone | "You're signed in" with your email |
 | W3 | Must | Sign in with the code | Same, but read the email on another device and type the code | Signed in |
 | W4 | Must | After 5 days | Not signed in, date 6 days ahead, reopen | The app asks to sign in. Contractions (while pregnant), help numbers, export and delete still open |
 | W5 | Must | Nothing is interrupted | Start the contraction timer or a kick session, put the app away, date 6 days ahead, return | The timer or session is still there |
 | W6 | Must | Email doesn't work | On the sign-in screen: flight mode, ask for a link, then Continue for today | The app opens; asks again the next day |
 | W7 | Must | Signed in and offline | Sign in, close the app, flight mode, wait over an hour, open | The app opens normally |
 | W8 | Must | Partner | Sign in on phone B with another email → Join my partner → scan the QR | Same family on both |
-| W9 | Must | Delete the account | More → Your account → Delete my account | Data still on the phone; the email is gone from Supabase → Authentication → Users |
+| W9 | Must | Delete the account | Profile → Your account → Delete my account | Data still on the phone; the email is gone from Supabase → Authentication → Users |
 | W11 | Must | Sign up at first start | Fresh install → agree → enter your email → tap the link | "You're signed in", then Set up my family. No 5-day notice afterwards |
 | W12 | Must | Try it first | Fresh install → agree → Try it for 5 days first | Setup continues without an email; More says 5 more days |
 | W10 | Should | Numbers | `select * from reports.overview` | Registered and active go up after W2; down after W9 |
@@ -281,7 +281,7 @@ Install the same version on both phones first. Y4 to Y9 need no sync unless it s
 | ID | Priority | Scenario | Steps | Expected |
 |---|---|---|---|---|
 | Y1 | Must | Choose a role | Today → Who's using this phone? → Dad-to-be | Ready for the day comes first; the question is gone |
-| Y2 | Must | Skip and change | Skip, then More → Who are you? → Mom-to-be | Kicks come first on Today |
+| Y2 | Must | Skip and change | Skip, then Profile → Who are you? → Mom-to-be | Kicks come first on Today |
 | Y3 | Must | Same parent, new phone | Join the family on another phone, pick a role that is taken → Yes, it's me | Earlier names and letters say "you" |
 | Y4 | Must | Suggest and answer on one phone | Names together → suggest Tara → Hand over → swipe right | Hearts meet, vibration, "You both love Tara" |
 | Y5 | Must | Swipes | Swipe up; swipe left; a short swipe | Maybe; Not this one; the card springs back. The page does not scroll under the card |
@@ -304,7 +304,7 @@ Z1–Z6 need the plans script in Supabase. Z7–Z12 need a build with `EXPO_PUBL
 
 | ID | Priority | Scenario | Steps | Expected |
 |---|---|---|---|---|
-| Z1 | Must | Nothing is closed | More → Your plan, no gift | "Everything is open"; names, months, trends and themes all work |
+| Z1 | Must | Nothing is closed | Profile → Your plan, no gift | "Everything is open"; names, months, trends and themes all work |
 | Z2 | Must | Give access | `give_access` with your own email, open Your plan | "Family plan, a gift" |
 | Z3 | Must | The partner has it too | Partner's phone in the same family → Your plan | Also a gift |
 | Z4 | Must | Take it back | `take_back`, open Your plan | "Everything is open" |
@@ -325,7 +325,7 @@ AA4 needs the two-parents script in Supabase, AA5 an account with a password (se
 |---|---|---|---|---|
 | AA1 | Gate | Update keeps everything | Install 0.12.0 over the app you have | All entries are still there; the icon is two baby footprints |
 | AA2 | Must | Write to us | More → Write to us | Your email app opens with the address and the version, nothing about you |
-| AA3 | Must | Privacy page | More → Privacy & consent → Open this notice as a web page | The page opens with the same text |
+| AA3 | Must | Privacy page | Profile → Privacy & consent → Open this notice as a web page | The page opens with the same text |
 | AA4 | Must | No third parent | With both parents in the family, scan an invite with a third account | "This family already has two parents." |
 | AA5 | Must | Sign in with a password | Your account → "Given a password to sign in? Use it here" | Signed in. A wrong password says the two don't match |
 | AA6 | Should | Reminder icon | Wait for any reminder | Two small footprints, not a grey square |
@@ -338,7 +338,7 @@ AA4 needs the two-parents script in Supabase, AA5 an account with a password (se
 | AB2 | Must | Contractions, Breathe with it | Tap the circle, wait 10 seconds, tap again | The circle grows for 4 s and shrinks for 6 s; the hill and the bar appear |
 | AB3 | Must | Baby, Living tiles | Tap Sleep, then Left, then Wet | Night sky with a timer; Left fills with colour; Wet saved with Undo |
 | AB4 | Must | Mood, Inner weather | Tap a sky, write a word, Save | The sky at the top changes; the entry shows the same sky |
-| AB5 | Must | Change a style | More → Screen styles → pick the other style for each screen | Still water, See the rhythm, the day as a clock, a soft shape. Nothing logged changes |
+| AB5 | Must | Change a style | Profile → Screen styles → pick the other style for each screen | Still water, See the rhythm, the day as a clock, a soft shape. Nothing logged changes |
 | AB6 | Must | Closed without a plan | With limits on and no plan, open Screen styles | The other style says "In the Family plan" and opens the plan page |
 | AB7 | Should | Kept after a plan ends | Choose another style, then let the plan end | The chosen style stays |
 | AB8 | Should | Remove animations | Turn on the phone's remove animations setting | Nothing moves; everything still works |
@@ -379,15 +379,15 @@ AE1–AE5 need two phones and sync. Install over 0.14.0; don't uninstall. (These
 |---|---|---|---|---|
 | AE1 | Gate | Dad joins and is himself | Mom's phone: Invite partner. Dad's new phone: Join my partner → sign in → agree → scan | Camera fits on the screen without scrolling. After the scan: "Welcome to the family" asks his name, who he is, reminders and app lock. Today greets him by his own name, not Mom's |
 | AE2 | Gate | Not merged by mistake | On Dad's phone, tap Mom-to-be on the "Who are you?" step | "Your family already has a Mom-to-be." with **No, someone else** as the main button; it doesn't merge unless "Yes, that's me" is tapped |
-| AE3 | Gate | Joining from More doesn't wipe without asking | A phone with its own entries: More → Backup & partner sync → join → scan | "Replace what's on this phone?" with Export a copy first, Join and replace, Cancel. Cancel keeps everything; the same code can be scanned again |
+| AE3 | Gate | Joining from More doesn't wipe without asking | A phone with its own entries: Profile → Backup & partner sync → join → scan | "Replace what's on this phone?" with Export a copy first, Join and replace, Cancel. Cancel keeps everything; the same code can be scanned again |
 | AE4 | Must | Reminders for the joiner | Dad turns on reminders on the welcome step; Mom adds a visit for tomorrow | Dad gets the reminder too |
 | AE5 | Must | Baby-stage family | Join a family whose baby is here | The welcome step asks who you are as Mom, Dad or Parent |
-| AE6 | Gate | Phones set up before 0.15.0 | Install 0.15.0 over 0.14.0 | Today shows "About you" once: name and (if not chosen) who you are. Skip hides it. The greeting uses the name; More → Who are you shows and changes it |
+| AE6 | Gate | Phones set up before 0.15.0 | Install 0.15.0 over 0.14.0 | Today shows "About you" once: name and (if not chosen) who you are. Skip hides it. The greeting uses the name; Profile → Who are you shows and changes it |
 | AE7 | Must | Family nickname | New family → "Tell us a little" | The field is "Your family's nickname", e.g. Team Bump; the next step asks your own name |
 | AE8 | Must | One question at a time | Fresh install, finish setup | Today shows "About you" and no statistics card; the statistics card comes on a later app start |
 | AE9 | Must | Visits in the past | Add a visit after 10:00 | It starts tomorrow at 10:00. Set it for later today with "1 day" before: "no reminder will come" shows. A visit earlier than an hour ago isn't the "Next visit" or on Today |
 | AE10 | Should | Skip all tips | Tap "Skip all tips" on any tip | No tips on other screens; More → Show tips again brings them back |
-| AE11 | Should | Invite with sync off | More → Backup & partner sync off → open Invite partner | "First turn on Backup & partner sync" with a Turn on sync button, no error |
+| AE11 | Should | Invite with sync off | Profile → Backup & partner sync off → open Invite partner | "First turn on Backup & partner sync" with a Turn on sync button, no error |
 | AE12 | Should | Wording | Visit → Questions to ask; Lists → Hospital bag; sign-in screens | Placeholder "e.g. When is the next scan?"; "mom" not "mum"; the reviewer password is a small link |
 
 ## AF. Family circle (0.15.0)
@@ -397,12 +397,12 @@ relative (a phone of your own or a tester's, with its own email address). AF1–
 
 | ID | Priority | Scenario | Steps | Expected |
 |---|---|---|---|---|
-| AF1 | Gate | Turn it on | Mom: More → Family circle. If there's no plan yet, start the trial there | "In your circle · 0 of 6", the invite buttons, "What they see" with all extras off, and Love and blessings on |
+| AF1 | Gate | Turn it on | Mom: Profile → Family circle. If there's no plan yet, start the trial there | "In your circle · 0 of 6", the invite buttons, "What they see" with all extras off, and Love and blessings on |
 | AF2 | Gate | Join in person | Mom: Show a QR code. Relative's phone: fresh install → I'm family → privacy → sign in → Nani + first name → Scan their code | The relative sees the family screen with the week (or baby's age) and nothing else. On Mom's and Dad's phones, after a sync: "Nani (Sushila)" in the circle |
 | AF3 | Gate | Join from afar | Mom: Send an invite link, over WhatsApp. Relative: open the link in Chrome → Open in Little Steps → sign in, who you are → Ask to join | The relative sees a 4-digit number and "Waiting for them to let you in". Mom sees the request under "Waiting for you" with the same number. Let them in → within about 20 seconds the relative's phone opens the family screen |
 | AF4 | Gate | Choose what they see | Mom turns on Next visit and Firsts; adds a first. Relative pulls down or reopens | The next visit (day and kind) and the first appear. Turn Firsts off again → it disappears on the relative's phone after the next sync |
 | AF5 | Gate | Never shared | Mom logs kicks, a contraction, a mood entry, a private letter and a baby-name suggestion | Nothing of these on the relative's phone, whatever is ticked |
-| AF6 | Gate | Love | Relative: Send a ❤️, then a blessing | Mom's Today: "Love from your family" with both; Dad's too after sync. Seen hides the card; More → Family circle → Love from family lists them; Hide removes one from both parents' phones |
+| AF6 | Gate | Love | Relative: Send a ❤️, then a blessing | Mom's Today: "Love from your family" with both; Dad's too after sync. Seen hides the card; Profile → Family circle → Love from family lists them; Hide removes one from both parents' phones |
 | AF7 | Must | Blessings off | Mom turns off Love and blessings | The relative's card says the parents turned off messages; sending is refused |
 | AF8 | Gate | Remove someone | Mom: tap a relative in the circle → remove | They see "You're no longer in this circle" with what they had; new things Mom shares don't reach them. Their name and messages disappear from the server; the other relatives still update |
 | AF9 | Must | Leave | Relative: More → Leave this family circle | The family is gone from their phone; Mom's circle no longer lists them after a refresh |
@@ -422,8 +422,8 @@ set a visit or diary time a few minutes ahead.
 
 | ID | Priority | Scenario | Steps | Expected |
 |---|---|---|---|---|
-| AG1 | Gate | Choose once | Phone set up before 0.16.0: open Today the next day | "Needs you" shows "New: reminders you can answer". **Turn on suggested** turns reminders on; **Choose myself** opens More → Notifications; **Done** hides it and the night diary stays off |
-| AG2 | Must | Notifications screen | More → Notifications | Reminders switch, four groups, Night diary with a time, kick count (pregnancy only), monthly letter and firsts, "Time for a copy" (backup off only) |
+| AG1 | Gate | Choose once | Phone set up before 0.16.0: open Today the next day | "Needs you" shows "New: reminders you can answer". **Turn on suggested** turns reminders on; **Choose myself** opens Profile → Notifications; **Done** hides it and the night diary stays off |
+| AG2 | Must | Notifications screen | Profile → Notifications | Reminders switch, four groups, Night diary with a time, kick count (pregnancy only), monthly letter and firsts, "Time for a copy" (backup off only) |
 | AG3 | Must | Night diary from the notification | Set the diary 2 min ahead. When it comes, **Write a line**, type, send. Close the app first for a second try | The line is in the mood journal, with the app open or closed. The notification goes away |
 | AG4 | Must | Question before a visit | Add a visit 3 days ahead; wait for "Anything to ask?" (7 pm) or set a visit reminder. **Add a question** | The question is on the visit |
 | AG5 | Must | After a visit | Two hours after a visit: **Add a note** | The note is added below the visit's note |
@@ -436,7 +436,7 @@ set a visit or diary time a few minutes ahead.
 | AG12 | Should | Groups | Turn off "Daily diary" | No diary, letter or firsts reminders; the others still come. Android's own app notification settings list the same groups |
 | AG13 | Should | Diary pauses itself | Leave three diary notes alone | It stops; "Needs you" offers to turn it back on |
 | AG14 | Must | Needs you | A visit today, something due, a medicine reminder that came, a name from the partner, love from family | Each shows with one button and Done; today's things first; more than three shows "See all"; Done hides it on this phone only |
-| AG15 | Gate | Trial on sign-up | New phone: Start our family here → the account screen | "30 days of Family, free" card. Sign up with a new email: Today says "You have 30 days of Family"; More → Your plan shows the trial |
+| AG15 | Gate | Trial on sign-up | New phone: Start our family here → the account screen | "30 days of Family, free" card. Sign up with a new email: Today says "You have 30 days of Family"; Profile → Your plan shows the trial |
 | AG16 | Must | No trial when joining | Second parent joins with a new email; a relative joins the family circle with a new email | Neither starts a trial; the family keeps the first one's end date |
 | AG17 | Must | Signing in again | On a new phone, sign in to an account older than a day that never had a trial | No trial starts by itself; the plan screen still offers it |
 | AG18 | Should | Countdown | With 7 days or fewer left | "Your Family trial ends in N days" with **Keep Family**; Done hides it for today. A notification 2 days before at 11 am. Neither within 14 days after the birth |
@@ -451,7 +451,7 @@ Needs the Step 8 setup in SUPABASE-SETUP.md, two phones in one family, and an AP
 | AH2 | Must | Letter and visit | A writes a shared letter, then adds a visit | B gets "A new letter" and "A new visit". A private letter sends nothing |
 | AH3 | Must | Not too many | A adds 5 names in 2 minutes | B gets one alert, not five |
 | AH4 | Must | Edits are quiet | A edits a name, logs a feed, counts kicks | No alert on B |
-| AH5 | Must | Turned off | B turns off Partner in More → Notifications; A adds a name | No alert on B. Turn it on again: the next one comes |
+| AH5 | Must | Turned off | B turns off Partner in Profile → Notifications; A adds a name | No alert on B. Turn it on again: the next one comes |
 | AH6 | Must | Family circle | A relative sends love; someone opens an invite link and asks to join | Both parents get "Love from your family" / "Someone asked to join" |
 | AH7 | Should | Relatives | A parent shares something new with the circle twice in a day | The relative gets "News from the family" once that day |
 | AH8 | Must | Sign out | B signs out; A adds a name | No alert on B |
@@ -465,7 +465,7 @@ a license tester's Google account (test purchases are free).
 
 | # | Priority | What | Steps | Expected |
 |---|---|---|---|---|
-| AI1 | Gate | Price | Free plan → More → Your plan | "₹499 for the first year, then ₹999 a year", in Google Play's format |
+| AI1 | Gate | Price | Free plan → Profile → Your plan | "₹499 for the first year, then ₹999 a year", in Google Play's format |
 | AI2 | Gate | Buy | Get the Family plan → pay in Google's sheet | "Thank you!", the plan screen says "You have the Family plan", relatives and names open |
 | AI3 | Must | Whole family | Look at the partner's phone | "Your partner bought it", the plan is open there too, no buy button |
 | AI4 | Must | Cancel the sheet | Open the sheet and close it | Nothing changes, no error |
@@ -477,6 +477,56 @@ a license tester's Google account (test purchases are free).
 | AI11 | Should | Today | Free plan, 3+ days after first use | "Free or Family?" in Needs you; Done hides it for 14 days. Never in the 14 days after a birth |
 | AI12 | Must | Trial ended | Let a trial end, open Today | The comparison opens once by itself ("Your Family trial has ended"), not again after closing |
 | AI8 | Should | Ended | Let a cancelled test subscription end | Back to Free after the 3 extra days; nothing deleted |
+
+## AJ. Family, sessions, lists and profile (0.19.0)
+
+AJ1–AJ8 need `20261219000001_leave_family.sql` in Supabase and two phones with **made-up data**.
+
+| ID | Priority | Scenario | Steps | Expected |
+|---|---|---|---|---|
+| AJ1 | Gate | Upgrade | Install 0.19.0 over 0.18.0 (don't uninstall) | Everything is still there; the notice explains what is new and asks once |
+| AJ2 | Gate | Delete everything asks clearly | Phone A, sharing: Profile → Delete everything | "…for the entire family?" with Cancel and Proceed. Cancel changes nothing |
+| AJ3 | Gate | The other parent decides | A: Proceed. Open B with internet | B says the shared family was deleted: keep, keep and back up again, export, or delete. Nothing was deleted on B by itself |
+| AJ4 | Gate | The code works again | On B: Keep it and back it up again → turn on the backup → Profile → Partner → Invite partner | A QR code appears; phone A can join with it |
+| AJ5 | Gate | Leave and come back | B: Profile → Partner → Leave this family | B goes to the start and can join again by code. A keeps everything |
+| AJ6 | Gate | Remove partner | A: Profile → Partner → Remove partner. Then open B | B says it is no longer in the family; its copy stays. A can invite again |
+| AJ7 | Must | Last parent | Alone in the family: Profile → Partner | Invite is offered; no Leave button |
+| AJ8 | Must | Remove a relative | Profile → Family circle | A Remove button on each person |
+| AJ9 | Gate | Scan | Join as a partner, and as a relative | One button opens the camera on the full screen, frame in the upper part; it closes by itself after the scan. Back and ✕ close it |
+| AJ10 | Must | Code first | Invite partner; Family circle → Show a QR code | The code is at the top, readable without scrolling |
+| AJ11 | Gate | Forgotten session | Start counting, tap 2 or 3 times, close the app for 15+ minutes, open it | The session has ended at the last tap. Continue counting goes on without the gap |
+| AJ12 | Must | Still counting? | Keep the counting screen open for 15 minutes without a tap | The question appears; Yes keeps it going, no answer ends it after 5 more |
+| AJ13 | Must | Finish | Count, then Finish | Save, Discard and Cancel. Discard with movements asks once more |
+| AJ14 | Must | Contraction left on | Start the contraction timer, come back after 15+ minutes | "The timer was left on": choose a length or delete it |
+| AJ15 | Gate | Ready-made list | Lists → a ready-made list: delete one, open ⓘ, set a number, add an item → Add this to My lists | It is under My lists as you left it, and gone from Ready-made lists |
+| AJ16 | Must | Edit a kept list | Change, delete (Undo), add, rename, delete the list | All work; a deleted list is offered again as ready-made |
+| AJ17 | Gate | Profile | Tap the picture on every tab | Profile with Your family, Look, Preferences, Your data. More is short |
+| AJ18 | Must | Picture | Profile → Change → a photo, then an emoji, then remove | It shows top left on every tab, only on this phone. No photo permission is asked |
+
+## AK. New tabs, your own entries, trends and Little Sky (0.19.0)
+
+Update **both parents' phones** before AK5 to AK8.
+
+| # | Priority | What | How | Expected |
+|---|---|---|---|---|
+| AK1 | Gate | Tabs while expecting | Open the app | Today, Pregnancy, Organise, More. Kicks come first on Pregnancy |
+| AK2 | Gate | Organise | Tap Visits, Vaccines, Lists | All three open, with what was there before |
+| AK3 | Must | Old reminders | Tap a visit, shopping or kick reminder planned before the update | It opens the right place |
+| AK4 | Must | Hidden pregnancy | Profile → Your family → hide the pregnancy view | Second tab is Journal; nothing mentions a pregnancy |
+| AK5 | Gate | Baby is here | Profile → Baby is here (or Today from week 34), choose Later for the circle | Both parents' phones change to 5 tabs after syncing. A relative still sees the pregnancy |
+| AK6 | Gate | Tell them | Today → Tell them baby is here | The relative sees baby's name and age after their next sync |
+| AK7 | Gate | Switch back | Profile → Back to the pregnancy view | Both phones are back at 4 tabs; nothing was deleted |
+| AK8 | Gate | And again | Profile → Baby is here | Baby and every entry are back |
+| AK9 | Gate | Private by default | Add weight, activity, sleep, water and a mood. Look at the partner's phone | The partner sees none of it |
+| AK10 | Gate | Share one kind | What I share → Sleep on. Partner: My trends | The partner can pick you and sees sleep only. A relative sees nothing |
+| AK11 | Gate | Stop sharing | Switch Sleep off, sync both | It is gone on the partner's phone, still on yours |
+| AK12 | Must | Mom or Dad tab | With a baby, on both phones | Titled by role; pumping first for mom, paperwork first for dad; both open everything |
+| AK13 | Must | Trends | Pregnancy, Baby and My trends, with and without the Family plan | This week is free. A day without entries is a gap, never zero |
+| AK14 | Must | Little Sky | Profile → Theme → Little Sky, then add a letter or a glass of water | One more star. Tap the moon and the heart |
+| AK15 | Must | Sunrise | Little Sky, baby is here, in the daytime | The sun rises once; lanterns instead of stars. After 19:00 it is night |
+| AK16 | Must | Journey so far | Baby here: Mom or Dad tab → See the whole journey | Pregnancy chapters, the birth, then baby's months up to today, without gaps. Tap a visit, letter or first: it opens |
+| AK17 | Gate | Journey is private | Note a mood on phone A, open Journey so far on phone B | B never sees A's mood or numbers. No words from the journal or letters on either phone |
+| AK18 | Must | Journey on the free plan | Free plan, after the first weeks | All moments are there; the line over time and the totals need Family |
 
 ## Automated checks (run by the developer on every change)
 
@@ -497,4 +547,8 @@ a license tester's Google account (test purchases are free).
 - kind notes: at most two a day, never in quiet hours, and wording that never says forgot or missing (`src/features/reminders`)
 - highlights never judge, gaps stay gaps, look-ahead dates (`src/features/highlights`)
 - usage statistics: nothing without consent, only listed events, offline queue, opt-out (`src/features/analytics`)
+- sessions that end by themselves, and ready-made lists changed before they are added, against a real database (`src/db/__tests__/sessionsAndLists.test.ts`)
+- a shared family that was deleted or left, seen from the other phone (`src/sync/__tests__/account.test.ts`)
+- private entries stay out of sync, sharing and unsharing, switching to baby mode and back, held news (`src/db/__tests__/stages.test.ts`)
+- a parent's trends: gaps stay gaps, moods are never averaged (`src/features/me`)
 - pregnancy week maths, ID generation and the sync clock (from 0.1)

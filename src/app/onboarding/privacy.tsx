@@ -115,7 +115,7 @@ export default function PrivacyStep() {
         </View>
       ) : null}
       <Text variant="small" tone="muted">
-        You can withdraw this at any time from More → Privacy.
+        You can withdraw this at any time from Profile → Privacy & consent.
       </Text>
     </Screen>
   );

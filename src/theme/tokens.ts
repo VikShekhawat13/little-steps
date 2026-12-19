@@ -1,7 +1,7 @@
 export type ColorScheme = 'light' | 'dark';
 
 /** The look of the app. Independent of light/dark: every look has both. */
-export type Look = 'classic' | 'jungle' | 'crayon';
+export type Look = 'classic' | 'jungle' | 'crayon' | 'sky';
 
 type Pair = readonly [background: string, foreground: string];
 
@@ -239,6 +239,107 @@ const crayon: Record<ColorScheme, Palette> = {
   },
 };
 
+const sky: Record<ColorScheme, Palette> = {
+  light: {
+    bg: '#F5F3FD',
+    surface: '#FFFFFF',
+    surfaceAlt: '#EEEBFB',
+    border: '#D6D0EE',
+    text: '#241F4D',
+    textMuted: '#5C5682',
+    textOnPrimary: '#FFFFFF',
+    primary: '#5A45B8',
+    primarySoft: '#E7E2FB',
+    secondary: '#7D4A05',
+    secondarySoft: '#FDEDCF',
+    accent: '#1B6652',
+    accentSoft: '#D9F1E8',
+    warning: '#8A5A00',
+    danger: '#B3261E',
+    dangerSoft: '#FBE4E4',
+    overlay: 'rgba(20, 16, 48, 0.76)',
+    gradient: ['#2A2466', '#2A2466', '#3C3489'],
+    tabBar: '#FFFFFF',
+    cardBorder: '#DDD7F2',
+    shadow: '#3C3489',
+    onHero: '#F3F0FF',
+    heroChip: 'rgba(255,255,255,0.18)',
+    heroInk: '#3C3489',
+    tiles: [
+      ['#E2DCFB', '#42308F'],
+      ['#FFE7B3', '#6A4300'],
+      ['#D3EFE4', '#14523F'],
+      ['#FADCE7', '#7F2349'],
+    ],
+  },
+  dark: {
+    bg: '#110F24',
+    surface: '#1D1A38',
+    surfaceAlt: '#28244A',
+    border: '#3B3664',
+    text: '#F2EFFF',
+    textMuted: '#B7B1D8',
+    textOnPrimary: '#241800',
+    primary: '#FFCB6B',
+    primarySoft: '#43351A',
+    secondary: '#B9ADFF',
+    secondarySoft: '#312A5E',
+    accent: '#7FD8B8',
+    accentSoft: '#1B4038',
+    warning: '#FFCB6B',
+    danger: '#FF9D9D',
+    dangerSoft: '#4A2230',
+    overlay: 'rgba(0, 0, 0, 0.78)',
+    gradient: ['#1E1A4A', '#1E1A4A', '#2B2566'],
+    tabBar: '#17142D',
+    cardBorder: '#3B3664',
+    shadow: '#000000',
+    onHero: '#F3F0FF',
+    heroChip: 'rgba(255,255,255,0.16)',
+    heroInk: '#1E1A4A',
+    tiles: [
+      ['#352C70', '#D9D2FF'],
+      ['#4A3A14', '#FFDF9B'],
+      ['#1C463C', '#B8EBD8'],
+      ['#4D2439', '#FFC6DA'],
+    ],
+  },
+};
+
+/** Little Sky once baby is here, by day. In the evening, and in dark mode, it is night again. */
+export const skyMorning: Palette = {
+  bg: '#FFF8F2',
+  surface: '#FFFFFF',
+  surfaceAlt: '#FCEBDF',
+  border: '#F1D8C7',
+  text: '#43210F',
+  textMuted: '#76503F',
+  textOnPrimary: '#FFFFFF',
+  primary: '#AE3A17',
+  primarySoft: '#FFE7DC',
+  secondary: '#8A2F58',
+  secondarySoft: '#FCE4EE',
+  accent: '#1B6649',
+  accentSoft: '#DCF2E6',
+  warning: '#8A5A00',
+  danger: '#B3261E',
+  dangerSoft: '#FBE4E1',
+  overlay: 'rgba(48, 24, 12, 0.74)',
+  gradient: ['#FFC6AB', '#FFC6AB', '#FFDB97'],
+  tabBar: '#FFFFFF',
+  cardBorder: '#F5DFD0',
+  shadow: '#A85A38',
+  onHero: '#4A1B0C',
+  heroChip: 'rgba(255,255,255,0.5)',
+  heroInk: '#FFDB97',
+  tiles: [
+    ['#FFDCCB', '#842A0E'],
+    ['#FFEBBB', '#6A4300'],
+    ['#D7F0E2', '#14523A'],
+    ['#FADCE7', '#7F2349'],
+  ],
+};
+
 /** The five groups on the Baby tab: soft behind text, strong for the day strip and outlines. The same in every look. */
 export const groupColors: Record<ColorScheme, Record<'eat' | 'sleep' | 'care' | 'play' | 'health', { soft: string; strong: string }>> = {
   light: {
@@ -257,7 +358,7 @@ export const groupColors: Record<ColorScheme, Record<'eat' | 'sleep' | 'care' | 
   },
 };
 
-export const palettes: Record<Look, Record<ColorScheme, Palette>> = { classic, jungle, crayon };
+export const palettes: Record<Look, Record<ColorScheme, Palette>> = { classic, jungle, crayon, sky };
 
 /** How chunky things are in each look. */
 export type Shape = { card: number; cardBorder: number; button: number };
@@ -266,6 +367,7 @@ export const shapes: Record<Look, Shape> = {
   classic: { card: 24, cardBorder: 1, button: 999 },
   jungle: { card: 26, cardBorder: 1.5, button: 999 },
   crayon: { card: 16, cardBorder: 2, button: 16 },
+  sky: { card: 28, cardBorder: 1, button: 999 },
 };
 
 export const space = { xs: 4, sm: 8, md: 12, lg: 16, xl: 24, xxl: 32 } as const;

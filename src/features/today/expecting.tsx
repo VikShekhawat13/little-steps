@@ -5,7 +5,7 @@ import { StyleSheet, View } from 'react-native';
 
 import { Button, Card, Text } from '@/components/ui';
 import { ideaFor, type IdeaLink } from '@/content/weekIdeas';
-import { addPack } from '@/features/checklists/repo';
+import { openPackList } from '@/features/checklists/open';
 import { useLetters } from '@/features/letters/repo';
 import { nameLists } from '@/features/names/names';
 import { useNames } from '@/features/names/repo';
@@ -13,10 +13,7 @@ import { useSettings } from '@/features/settings/store';
 import { space } from '@/theme/tokens';
 import { useTheme } from '@/theme/useTheme';
 
-export async function openHospitalBag() {
-  // Adding a list that is already there changes nothing, so this also just opens it.
-  router.push({ pathname: '/care/list', params: { id: await addPack('hospital_bag') } });
-}
+export const openHospitalBag = () => openPackList('hospital_bag');
 
 const links: Record<IdeaLink, { label: string; open: () => void }> = {
   letters: { label: 'Write it here', open: () => router.push('/care/letters') },
@@ -25,7 +22,7 @@ const links: Record<IdeaLink, { label: string; open: () => void }> = {
   ready: { label: 'Open Ready for the day', open: () => router.push('/care/ready') },
   journal: { label: 'Open my journal', open: () => router.push('/care/journal') },
   visit: { label: 'Add a visit', open: () => router.push('/care/visit-edit') },
-  lists: { label: 'Open the lists', open: () => router.push('/lists') },
+  lists: { label: 'Open the lists', open: () => router.navigate({ pathname: '/calendar', params: { tab: 'lists' } }) },
 };
 
 export function WeekIdea({ week }: { week: number }) {

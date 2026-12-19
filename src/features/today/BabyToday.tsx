@@ -5,12 +5,14 @@ import { StyleSheet, View } from 'react-native';
 import { CoachTarget, useTour } from '@/components/coachmarks/Coachmarks';
 import { CrayonScene } from '@/components/looks/CrayonScene';
 import { JungleScene } from '@/components/looks/JungleScene';
+import { SkyScene } from '@/components/looks/SkyScene';
 import { Button, Card, ChipGroup, Hero, Screen, Text } from '@/components/ui';
 import { TrialCard } from '@/features/account/TrialCard';
 import { tapStop, tapTimer } from '@/features/baby/actions';
 import { ago, methodLabel } from '@/features/baby/labels';
 import { useBabyDay } from '@/features/baby/repo';
 import { sleepType } from '@/features/baby/stats';
+import { ArrivalNewsCard } from '@/features/circle/ArrivalNews';
 import { WeekCard } from '@/features/highlights/WeekCard';
 import type { Child } from '@/features/household/repo';
 import { formatAge, formatTime, greeting } from '@/lib/dates';
@@ -32,11 +34,11 @@ export function BabyToday({ babies, name }: { babies: Child[]; name: string }) {
   const now = useNow(30_000);
   const sleeping = data?.sleeping ?? null;
 
-  useTour('today-baby-2', [
+  useTour('today-baby-3', [
     {
       icon: 'heart',
       title: 'Your home for life with baby',
-      body: 'This screen now shows your baby’s day. The Baby tab has feeds, nappies, sleep, growth, firsts and more.',
+      body: 'This screen now shows your baby’s day. The Baby tab has feeds, nappies, sleep, growth and firsts. The tab next to it is just for you.',
     },
     {
       target: 'today.last',
@@ -66,7 +68,7 @@ export function BabyToday({ babies, name }: { babies: Child[]; name: string }) {
   return (
     <Screen
       header={
-        <Hero scene={look === 'jungle' ? <JungleScene weeks={40} /> : look === 'crayon' ? <CrayonScene weeks={40} /> : undefined}>
+        <Hero scene={look === 'jungle' ? <JungleScene weeks={40} /> : look === 'crayon' ? <CrayonScene weeks={40} /> : look === 'sky' ? <SkyScene weeks={40} baby /> : undefined}>
           <Text variant="bodyStrong" tone="onHero" style={styles.dim}>
             {greeting()}
             {name ? `, ${name}` : ''} 👋
@@ -104,6 +106,7 @@ export function BabyToday({ babies, name }: { babies: Child[]; name: string }) {
         <ChipGroup label="Showing" compact options={babies.map((b) => ({ value: b.id, label: b.nickname }))} value={baby.id} onChange={(v) => v && setPicked(v)} />
       ) : null}
 
+      <ArrivalNewsCard />
       <TrialCard />
       <AboutCard />
       <NeedsYou />

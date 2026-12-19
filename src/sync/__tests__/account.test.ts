@@ -19,15 +19,22 @@ jest.mock('@/db/client', () => {
     getFirstAsync: async (sql: string, a: never[] = []) => mockRaw.prepare(sql).get(...a) ?? null,
     runAsync: async (sql: string, a: never[] = []) => mockRaw.prepare(sql).run(...a),
   };
-  return { getDatabase: () => ({ db }) };
+  return {
+    getDatabase: () => ({
+      db: { ...db, withTransactionAsync: (job: () => Promise<void>) => job() },
+      deviceId: 'phone',
+      clock: { now: () => '1', receive: () => undefined },
+    }),
+  };
 });
 jest.mock('expo-crypto', () => ({ randomUUID: () => `id-${Math.random()}`, getRandomBytes: (n: number) => Uint8Array.from({ length: n }, () => Math.floor(Math.random() * 256)) }));
 jest.mock('expo-notifications', () => ({}));
 jest.mock('expo-sharing', () => ({}));
 jest.mock('expo-file-system', () => ({ File: class {}, Paths: {} }));
 jest.mock('expo-constants', () => ({ __esModule: true, default: { expoConfig: { version: '0.8.0' } } }));
+let mockKey: Uint8Array | null = null;
 const mockForget = jest.fn(async () => undefined);
-jest.mock('@/crypto/familyKey', () => ({ getFamilyKey: async () => null, forgetFamilyKey: () => mockForget() }));
+jest.mock('@/crypto/familyKey', () => ({ getFamilyKey: async () => mockKey, forgetFamilyKey: () => mockForget() }));
 
 const mockAuth = { getSession: jest.fn(), verifyOtp: jest.fn(), signInWithPassword: jest.fn(), signOut: jest.fn(), onAuthStateChange: jest.fn() };
 const mockRpc = jest.fn();
@@ -49,6 +56,7 @@ beforeEach(() => {
   useSettings.getState().resetToDefaults();
   useSync.setState({ status: 'signed_out', checked: false, email: null, householdId: null, error: null });
   jest.clearAllMocks();
+  mockKey = null;
   mockRpc.mockResolvedValue({ data: null, error: null });
   mockAuth.signOut.mockResolvedValue({ error: null });
 });
@@ -144,4 +152,65 @@ it('explains sign-in trouble without blaming the parent', () => {
   expect(friendlyError(new Error('Email address "a@example.com" cannot be used as it is not authorized'))).toMatch(/on our side/);
   expect(friendlyError(new Error('Error sending confirmation email'))).toMatch(/on our side/);
   expect(friendlyError(new Error('email rate limit exceeded'))).toMatch(/in an hour/);
+});
+
+describe('when the shared family ends', () => {
+  const family = async (answer: Record<string, unknown>) => {
+    mockKey = new Uint8Array(32);
+    mockRaw.exec("INSERT INTO household (id, household_id, nickname, created_at, updated_at, hlc, device_id) VALUES ('h1', 'h1', 'Us', 'a', 'a', '1', 'phone')");
+    await writeSyncState({ remote_household: 'h1', pull_cursor: '4' });
+    useSync.setState({ status: 'on', email: 'a@example.com', checked: true, householdId: 'h1' });
+    mockAuth.getSession.mockResolvedValue({ data: { session: { user: { id: 'me' } } }, error: null });
+    mockRpc.mockImplementation(async (name: string) => answer[name] ?? { data: null, error: null });
+  };
+  const families = () => (mockRaw.prepare('SELECT COUNT(*) AS n FROM household').get() as { n: number }).n;
+  const calls = () => mockRpc.mock.calls.map((c) => c[0]);
+
+  it('from the other phone: this one stops, says why, and keeps everything', async () => {
+    await family({ my_family_state: { data: 'deleted', error: null } });
+    await useSync.getState().syncNow();
+    expect(useSettings.getState().familyEnded).toBe('deleted');
+    expect(useSync.getState()).toMatchObject({ status: 'signed_in', householdId: null });
+    expect(families()).toBe(1);
+  });
+
+  it('no code is made for a family that is gone', async () => {
+    await family({ my_family_state: { data: 'removed', error: null } });
+    await expect(useSync.getState().createInvite()).rejects.toThrow(/isn’t shared any more/);
+    expect(calls()).not.toContain('create_invite');
+  });
+
+  it('a server without this check, or no internet, never ends a family', async () => {
+    await family({ my_family_state: { data: null, error: { code: 'PGRST202', message: 'Could not find the function' } } });
+    await useSync.getState().syncNow();
+    expect(useSettings.getState().familyEnded).toBeNull();
+    await family({ my_family_state: { data: null, error: new Error('fetch failed') } }).catch(() => undefined);
+    await useSync.getState().syncNow();
+    expect(useSettings.getState().familyEnded).toBeNull();
+    expect(useSync.getState().status).toBe('on');
+  });
+
+  it('deleting this phone’s copy keeps the private journal and the sign-in', async () => {
+    await family({});
+    mockRaw.exec("INSERT INTO journal_entry (id, household_id, at, created_at, updated_at, hlc, device_id) VALUES ('j', 'h1', '2030-01-01', 'a', 'a', '1', 'phone')");
+    await useSync.getState().clearFamilyHere();
+    expect(families()).toBe(0);
+    expect((mockRaw.prepare('SELECT COUNT(*) AS n FROM journal_entry').get() as { n: number }).n).toBe(1);
+    expect(mockForget).toHaveBeenCalled();
+    expect(useSync.getState()).toMatchObject({ status: 'signed_in', email: 'a@example.com' });
+  });
+
+  it('delete everything goes on when the other parent already deleted the family', async () => {
+    await family({ delete_household: { data: null, error: new Error('Not a member of this family') } });
+    await useSync.getState().eraseCloud();
+    expect(calls()).toEqual(expect.arrayContaining(['delete_household', 'delete_my_account']));
+  });
+
+  it('leaving does nothing to this phone when the server says no', async () => {
+    await family({ leave_family: { data: null, error: new Error('fetch failed') } });
+    useSync.setState({ syncNow: async () => undefined });
+    await expect(useSync.getState().leaveFamily()).rejects.toThrow();
+    expect(families()).toBe(1);
+    expect(useSync.getState().status).toBe('on');
+  });
 });

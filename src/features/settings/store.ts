@@ -3,6 +3,7 @@ import { create } from 'zustand';
 import { getDatabase } from '@/db/client';
 import type { Role } from '@/features/people/roles';
 import type { OnboardingPath } from '@/features/app/onboardingPath';
+import type { ShareKind } from '@/features/me/kinds';
 import type { GroupId } from '@/features/notify/kinds';
 import type { PlanInfo } from '@/features/plan/plan';
 import type { ScreenStyles } from './screens';
@@ -76,7 +77,7 @@ export type SettingsValues = {
   firstUsedAt: string | null;
   /** Gentle questions on Today: asked again after `later`, never again once `never`. See src/features/today/nudgeRules.ts. */
   nudges: Partial<Record<'sync' | 'usage' | 'suggest', { later?: string; never?: boolean }>>;
-  /** Notification groups turned off in More → Notifications. See src/features/notify. */
+  /** Notification groups turned off in Profile → Notifications. See src/features/notify. */
   notifyOff: GroupId[];
   /** The new reminders of 0.16.0 wait until the parent chose: the suggested set, or their own. Null on phones set up before. */
   notifyChoice: 'suggested' | 'custom' | null;
@@ -104,6 +105,16 @@ export type SettingsValues = {
   /** The end of the family's last trial as this phone saw it, and the trial the comparison already opened for. */
   trialSeenUntil: string | null;
   trialEndShownFor: string | null;
+  /** The shared family ended for this phone while it wasn't looking: this parent still decides about the copy here. See src/features/account/FamilyEnded.tsx. */
+  familyEnded: 'deleted' | 'removed' | 'gone' | null;
+  /** Profile picture, only on this phone: an emoji, or a small photo kept inside the encrypted database. */
+  avatar: { emoji: string } | { photo: string } | null;
+  /** Which of this parent's own entries the other parent can see. Empty: none. See src/features/me. */
+  meShare: ShareKind[];
+  /** Little Sky: morning once baby is here, night before. Kept so the colours are right from the first moment. */
+  skyMorning: boolean;
+  /** The sunrise when baby arrives plays once. */
+  sunriseSeen: boolean;
 };
 
 const defaults: SettingsValues = {
@@ -162,6 +173,11 @@ const defaults: SettingsValues = {
   purchaseToCheck: false,
   trialSeenUntil: null,
   trialEndShownFor: null,
+  familyEnded: null,
+  avatar: null,
+  meShare: [],
+  skyMorning: false,
+  sunriseSeen: false,
 };
 
 type SettingsStore = SettingsValues & {

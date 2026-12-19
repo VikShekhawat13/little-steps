@@ -70,7 +70,7 @@ This prints the values too, so don't share its output.
 
 ## Step 6: After the new APK is installed
 
-1. In the app: **More → Share anonymous usage statistics** → on. Each phone decides for itself.
+1. In the app: **Profile → Share anonymous usage statistics** → on. Each phone decides for itself.
 2. Open Today, Lists and Calendar, then leave the app. Events are sent about 15 seconds after the first one, or when you leave the app.
 3. In PostHog → **Activity** you should see `screen_viewed`, `screen_left` and `feature_used` events, each with `account` and `plan`.
 
@@ -138,6 +138,6 @@ Filter out `platform = setup-script` if you send more test events.
 | Problem | Try |
 |---|---|
 | The check says it was sent, but nothing shows | The key belongs to another project or to the US region. Copy it again from the EU project |
-| The switch isn't in More | That APK was built before step 5. Build again |
+| The switch isn't in the profile | That APK was built before step 5. Build again |
 | Events from the phone are missing | Switch on? Online? Put the app in the background once |
 | A key leaked | Settings → Project → reset the token, then repeat steps 3 and 5 and build again |

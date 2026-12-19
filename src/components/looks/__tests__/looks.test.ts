@@ -1,10 +1,30 @@
 import { pregnancyProgress } from '@/features/household/pregnancy';
 import { colourWeek, PLANT_COUNT, plantsGrown, trailPoint, trailStops } from '../journey';
-import { crayonLines, jungleLines, lineOfTheDay } from '../lines';
+import { crayonLines, jungleLines, lineOfTheDay, skyLines } from '../lines';
+import { heart, isNightHour, LIGHTS_MAX, lightPlace, lightsLine, weekStars } from '../sky';
 
 describe('jungle', () => {
   it('starts with one plant, adds one every four weeks and stops when full', () => {
     expect([0, 3, 4, 19, 20, 35, 36, 42].map(plantsGrown)).toEqual([1, 1, 2, 5, 6, 9, PLANT_COUNT, PLANT_COUNT]);
+  });
+});
+
+describe('little sky', () => {
+  it('adds one star a week to the heart and stops when it is full', () => {
+    expect([-1, 0, 1, 23, 40, 42].map(weekStars)).toEqual([0, 0, 1, 23, 40, 40]);
+    expect(heart).toHaveLength(40);
+    for (const p of heart) expect(p.x > 28 && p.x < 170 && p.y > 0 && p.y < 120).toBe(true);
+  });
+  it('keeps the small lights inside the picture', () => {
+    for (let i = 0; i < LIGHTS_MAX; i++) {
+      const p = lightPlace(i);
+      expect(p.x + 16 < 360 && p.y + 24 < 176).toBe(true);
+    }
+  });
+  it('never makes a quiet day sound like too little', () => {
+    const words = [0, 1, 5, 80].flatMap((n) => [lightsLine(n, true), lightsLine(n, false)]).concat(skyLines).join(' ');
+    expect(words).not.toMatch(/only \d|less|fewer|missed|forgot|streak|goal/i);
+    expect([isNightHour(5), isNightHour(6), isNightHour(18), isNightHour(19)]).toEqual([true, false, false, true]);
   });
 });
 

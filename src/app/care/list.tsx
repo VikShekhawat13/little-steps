@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { CoachTarget, useTour } from '@/components/coachmarks/Coachmarks';
-import { AddField, Button, Card, CheckRow, EmptyState, Screen, showToast, Text, TextField } from '@/components/ui';
+import { AddField, Button, Card, EmptyState, Screen, showToast, Text, TextField } from '@/components/ui';
 import { checklistPacks } from '@/content/checklists';
 import { buyingDisclaimer, canSkip, essentialsSections, essentialsSources } from '@/content/essentials';
 import { track } from '@/features/analytics/usage';
@@ -11,14 +11,19 @@ import {
   addItem,
   addPackAdditions,
   buyingGuideFor,
+  deleteItem,
   deleteList,
   formatMoney,
   renameList,
+  restoreItem,
   setDone,
+  setQuantity,
   shoppingTotals,
   useChecklist,
   type ChecklistItem,
 } from '@/features/checklists/repo';
+import { packItemInfo } from '@/features/checklists/info';
+import { ItemRow } from '@/features/checklists/ItemRow';
 import { confirm } from '@/lib/confirm';
 import { relativeDay } from '@/lib/dates';
 import { goBackOr } from '@/lib/nav';
@@ -41,13 +46,13 @@ export default function List() {
             target: 'list.items',
             icon: 'cart',
             title: 'Plan, then buy',
-            body: 'Tap a name for what to look for and a few brands to compare. Set how many and the price there too. Tick the box once you’ve bought it.',
+            body: 'Tap ⓘ for what to look for, and a name for brands to compare and the price. Tick the box once you’ve bought it.',
           }
         : {
             target: 'list.items',
             icon: 'create',
             title: 'Make it yours',
-            body: 'Tick the box when it’s done. Tap the text to change it, set a date or delete it. Dated items show up on Today.',
+            body: 'Tick the box when it’s done. Tap the text to change it or set a date, ⓘ to know more, and the bin to take it off.',
           },
     ],
     !!data?.items.length
@@ -71,7 +76,7 @@ export default function List() {
     if (!ok) return;
     await deleteList(list.id);
     showToast('List deleted', 'trash');
-    goBackOr('/lists');
+    goBackOr('/calendar?tab=lists');
   };
 
   const toggle = async (i: ChecklistItem) => {
@@ -80,18 +85,25 @@ export default function List() {
   };
 
   const row = (i: ChecklistItem) => {
+    const info = packItemInfo(list.kind, i.sort);
     const details = [
       i.price != null ? formatMoney(i.price * (i.quantity ?? 1)) : null,
       i.due_date && !i.done ? `Do it by: ${relativeDay(i.due_date)}` : null,
     ].filter(Boolean);
     return (
-      <CheckRow
+      <ItemRow
         key={i.id}
         checked={!!i.done}
         onToggle={() => void toggle(i)}
-        title={i.quantity && i.quantity > 1 ? `${i.text} × ${i.quantity}` : i.text}
+        title={i.done && i.quantity && i.quantity > 1 ? `${i.text} × ${i.quantity}` : i.text}
         subtitle={details.join(' · ') || undefined}
-        onPress={() => router.push({ pathname: '/care/list-item', params: { id: i.id } })}
+        note={info?.note}
+        quantity={!i.done && (shopping || info?.counted || i.quantity != null) ? i.quantity : undefined}
+        onQuantity={(n) => void setQuantity(i.id, n)}
+        onDelete={() =>
+          void deleteItem(i.id).then(() => showToast('Item deleted', 'trash', { label: 'Undo', run: () => void restoreItem(i.id) }))
+        }
+        onEdit={() => router.push({ pathname: '/care/list-item', params: { id: i.id } })}
       />
     );
   };

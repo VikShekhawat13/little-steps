@@ -17,3 +17,4 @@ export { Heatmap } from './Heatmap';
 export { NOTE_MAX, NoteField } from './NoteField';
 export { CheckRow } from './CheckRow';
 export { AddField } from './AddField';
+export { Section } from './Section';

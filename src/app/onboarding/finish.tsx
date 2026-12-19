@@ -72,7 +72,7 @@ export default function FinishStep() {
         remindersOn = await requestReminderPermission();
       }
       await setSetting('remindersEnabled', remindersOn);
-      // A new phone starts with the suggested set; More → Notifications changes it.
+      // A new phone starts with the suggested set; Profile → Notifications changes it.
       if (remindersOn) await setSetting('notifyChoice', 'suggested');
       await refreshReminders();
       await setSetting('appLock', lock);
@@ -99,7 +99,7 @@ export default function FinishStep() {
         <Text tone="muted">
           {joined
             ? 'Your family’s details came from your partner’s phone. Now a little about you, on this phone.'
-            : 'A little about you, a look and two optional extras. You can change them any time in More.'}
+            : 'A little about you, a look and two optional extras. You can change them any time in your profile.'}
         </Text>
       </View>
 

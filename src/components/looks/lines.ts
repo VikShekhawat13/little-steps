@@ -19,6 +19,19 @@ export const jungleLines = [
   'Take a photo together this week. Both of you in it.',
 ];
 
+export const skyLines = [
+  'Two people, one very small moonbeam on the way.',
+  'The moon has the night shift too. You’re in good company.',
+  'Make a wish. Snacks count as a wish.',
+  'Somewhere up there is the star for your very first “we did it”.',
+  'Stay up late and talk about nothing. It’s a fine plan.',
+  'Even the moon only shows up fully now and then.',
+  'You’re somebody’s whole sky.',
+  'Pick a star each. Yours is the slightly sleepy one.',
+  'Good things grow quietly, a little every night.',
+  'Whoever laughs first makes the tea.',
+];
+
 /** Sketchbook drawings are little scenes from the parents' life, each with its own lines. */
 export const crayonLines: Record<DrawingId, string[]> = {
   sun: ['Good days ahead. Early mornings too.', 'You’ll both know exactly what sunrise looks like soon.'],

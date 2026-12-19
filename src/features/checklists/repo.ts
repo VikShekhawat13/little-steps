@@ -1,11 +1,13 @@
 import { checklistPacks, type ChecklistKind, type ChecklistPack } from '@/content/checklists';
-import { buyingGuides, type BuyingGuide } from '@/content/essentials';
+import type { BuyingGuide } from '@/content/essentials';
 import { getDatabase } from '@/db/client';
 import { useQuery } from '@/db/useQuery';
 import { ensureRows, insertRow, softDeleteRow, softDeleteRows, updateRow } from '@/db/write';
 import { currentHouseholdId } from '@/features/household/repo';
 import { stableId } from '@/lib/ids';
 import { track } from '@/features/analytics/usage';
+import type { Draft, PackKind } from './draft';
+import { packItemInfo } from './info';
 
 export type Checklist = { id: string; title: string; kind: ChecklistKind; template_ref: string | null };
 export type ChecklistSummary = Checklist & { total: number; done: number };
@@ -52,6 +54,43 @@ export async function addPack(kind: Exclude<ChecklistKind, 'custom'>): Promise<s
   return id;
 }
 
+/** The family's own copy of a ready-made list, if they added it. */
+export async function findPackList(kind: PackKind): Promise<string | null> {
+  const row = await getDatabase().db.getFirstAsync<{ id: string }>('SELECT id FROM checklist WHERE template_ref = ? AND deleted_at IS NULL LIMIT 1', [kind]);
+  return row?.id ?? null;
+}
+
+/**
+ * Keeps a ready-made list the way the parent left it in the preview. What they took off is stored as deleted,
+ * so it is never offered again as a "new idea".
+ */
+export async function addDraft(kind: PackKind, draft: Draft): Promise<string> {
+  const id = await addPack(kind);
+  const pack = checklistPacks.find((p) => p.kind === kind)!;
+  const items = await packItems(pack, id);
+  const kept = new Map(draft.items.flatMap((i) => (i.position == null ? [] : [[i.position, i] as const])));
+  await softDeleteRows('checklist_item', items.filter((_, position) => !kept.has(position)).map((i) => i.id));
+  for (const [position, i] of kept) {
+    if (i.quantity !== items[position].values.quantity) await updateRow('checklist_item', items[position].id, { quantity: i.quantity });
+  }
+  const householdId = await currentHouseholdId();
+  const now = Date.now();
+  const own = draft.items.filter((i) => i.position == null);
+  for (const [n, i] of own.entries()) {
+    await insertRow('checklist_item', householdId, {
+      checklist_id: id,
+      text: i.text,
+      done: 0,
+      done_at: null,
+      due_date: null,
+      quantity: i.quantity,
+      price: null,
+      sort: now + n,
+    });
+  }
+  return id;
+}
+
 /**
  * Items an app update added to a ready-made list after the family copied it. Items they deleted are
  * still in the table (marked as deleted), so those are never offered again.
@@ -71,12 +110,8 @@ export async function addPackAdditions(list: Pick<Checklist, 'id' | 'template_re
 
 /** Buying tips for an item of the baby arrival list. Found by position, so they survive a rename. */
 export function buyingGuideFor(item: Pick<ChecklistItem, 'sort'>, kind: ChecklistKind): (BuyingGuide & { name: string }) | null {
-  if (kind !== 'baby_essentials') return null;
-  const entry = checklistPacks.find((p) => p.kind === kind)?.items[item.sort];
-  if (!entry) return null;
-  const name = typeof entry === 'string' ? entry : entry[0];
-  const guide = buyingGuides[name];
-  return guide ? { ...guide, name } : null;
+  const info = packItemInfo(kind, item.sort);
+  return info?.guide ? { ...info.guide, name: info.name } : null;
 }
 
 export async function createList(title: string): Promise<string> {
@@ -114,7 +149,11 @@ export const setDone = (id: string, done: boolean) =>
 export const updateItem = (id: string, patch: Pick<ChecklistItem, 'text' | 'due_date' | 'quantity' | 'price'>) =>
   updateRow('checklist_item', id, { ...patch, text: patch.text.trim() });
 
+export const setQuantity = (id: string, quantity: number | null) => updateRow('checklist_item', id, { quantity });
+
 export const deleteItem = (id: string) => softDeleteRow('checklist_item', id);
+/** Undo for deleteItem. */
+export const restoreItem = (id: string) => updateRow('checklist_item', id, { deleted_at: null });
 
 export function useChecklists() {
   return useQuery(['checklist', 'checklist_item'], ({ db }) => db.getAllAsync<ChecklistSummary>(`${LISTS} ORDER BY sort, created_at`));

@@ -6,7 +6,7 @@
  * a baby, a medicine, a visit kind or what was logged. Gentle ones never say forgot, missing or overdue.
  */
 
-/** The six groups: each is an Android channel the parent can turn off, and a switch in More → Notifications. */
+/** The six groups: each is an Android channel the parent can turn off, and a switch in Profile → Notifications. */
 export type GroupId = 'visits' | 'baby' | 'diary' | 'partner' | 'circle' | 'app';
 
 export const GROUPS: readonly { id: GroupId; name: string; about: string }[] = [

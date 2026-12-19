@@ -1,9 +1,10 @@
 import { Ionicons } from '@expo/vector-icons';
-import { router } from 'expo-router';
+import { router, Stack } from 'expo-router';
 import { Linking, Pressable, StyleSheet, View } from 'react-native';
 
 import { Button, Card, ListRow, Screen, showToast, Text } from '@/components/ui';
 import { useChecklists } from '@/features/checklists/repo';
+import { stageOf, useHousehold } from '@/features/household/repo';
 import { CONTACT_KINDS, dialable, useContacts, type Contact } from '@/features/ready/repo';
 import { openHospitalBag } from '@/features/today/expecting';
 import { haptic } from '@/lib/haptics';
@@ -14,6 +15,7 @@ import { useTheme } from '@/theme/useTheme';
 export default function Ready() {
   const { c } = useTheme();
   const contacts = useContacts().data;
+  const born = stageOf(useHousehold().data) === 'parent';
   const bag = useChecklists().data?.find((l) => l.kind === 'hospital_bag');
   if (!contacts) return <Screen noTopInset>{null}</Screen>;
   const hospital = contacts.find((x) => x.kind === 'hospital');
@@ -27,19 +29,20 @@ export default function Ready() {
 
   return (
     <Screen noTopInset>
-      <Button label="Time contractions" icon="timer" onPress={() => router.push('/care/contractions')} style={styles.big} />
+      <Stack.Screen options={{ title: born ? 'Who to call' : 'Ready for the day' }} />
+      {born ? null : <Button label="Time contractions" icon="timer" onPress={() => router.push('/care/contractions')} style={styles.big} />}
       {hospital ? (
         <Button label={`Call ${hospital.label}`} icon="call" variant="secondary" onPress={() => call(hospital)} style={styles.big} />
       ) : (
         <Button label="Add the hospital’s number" icon="add" variant="secondary" onPress={() => edit({ kind: 'hospital' })} style={styles.big} />
       )}
-      <Button
+      {born ? null : <Button
         label={bag ? `The bag · ${bag.done} of ${bag.total} packed` : 'The bag'}
         icon="bag-handle"
         variant="ghost"
         onPress={() => void openHospitalBag()}
         style={styles.big}
-      />
+      />}
 
       <Text variant="heading">Who to call</Text>
       {contacts.length ? (

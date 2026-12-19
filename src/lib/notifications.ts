@@ -114,7 +114,7 @@ export async function scheduleNote(kind: NoteKind, r: LocalReminder, group: Grou
   });
 }
 
-/** Swaps all notifications of one kind for a new set. A group turned off in More → Notifications sends nothing. */
+/** Swaps all notifications of one kind for a new set. A group turned off in Profile → Notifications sends nothing. */
 export async function replaceReminders(kind: NoteKind, reminders: LocalReminder[]): Promise<void> {
   if (Platform.OS === 'web') return;
   await cancelByKind(kind);

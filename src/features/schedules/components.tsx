@@ -72,7 +72,7 @@ function Groups({ items }: { items: ScheduleItem[] }) {
   ));
 }
 
-/** The Vaccines & tests half of the Calendar tab. */
+/** The Vaccines & tests part of Organise. */
 export function ScheduleView() {
   const { c } = useTheme();
   const { data } = useSchedule();

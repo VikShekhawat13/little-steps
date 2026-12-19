@@ -149,7 +149,14 @@ export function BabyHome({ babies }: { babies: Child[] }) {
       <CoachTarget id="baby.more" style={styles.section}>
         <Text variant="heading">More about {baby.nickname}</Text>
         <Card style={styles.list}>
-          <ListRow icon="sparkles" iconTone="secondary" title="Highlights and trends" subtitle="Your weeks and months together" onPress={() => open('/care/highlights')} />
+          <ListRow icon="sparkles" iconTone="secondary" title="Highlights" subtitle="Your weeks and months together" onPress={() => open('/care/highlights')} />
+          <ListRow
+            icon="stats-chart"
+            iconTone="accent"
+            title="Baby trends"
+            subtitle="Feeds, sleep, nappies, play and growth"
+            onPress={() => router.push({ pathname: '/care/highlights', params: { child: baby.id, view: 'trends' } })}
+          />
           <ListRow icon="document-text" title="Baby notes" subtitle="Temperature, spit-up, skin, moving and more" onPress={() => open('/care/baby-notes')} />
           <ListRow icon="resize" iconTone="secondary" title="Growth" subtitle="Weight, length and head size" onPress={() => open('/care/growth')} />
           <ListRow icon="star" iconTone="accent" title="Firsts" subtitle="First smile, first laugh, first steps" onPress={() => open('/care/firsts')} />
@@ -166,7 +173,6 @@ export function BabyHome({ babies }: { babies: Child[] }) {
 
       <View style={styles.section}>
         <Button label="Baby’s details" icon="happy" variant="ghost" onPress={() => router.push({ pathname: '/care/baby', params: { id: baby.id } })} />
-        {baby.pregnancy_id ? <Button label="Kick counter history" icon="footsteps" variant="ghost" onPress={() => router.push('/kick/history')} /> : null}
       </View>
       <Text variant="small" tone="muted" align="center">
         This shows what you logged, not what is normal. If you are worried about your baby, call your doctor.

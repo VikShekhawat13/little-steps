@@ -23,6 +23,7 @@ export default function CareLayout() {
       <Stack.Screen name="visit-edit" options={{ title: 'Visit details' }} />
       <Stack.Screen name="vaccine" options={{ title: 'Vaccine or test' }} />
       <Stack.Screen name="list" options={{ title: 'Checklist' }} />
+      <Stack.Screen name="list-ready" options={{ title: 'Ready-made list' }} />
       <Stack.Screen name="list-item" options={{ title: 'Item' }} />
       <Stack.Screen name="baby" options={{ title: 'Baby’s details' }} />
       <Stack.Screen name="baby-log" options={{ title: 'Baby log' }} />
@@ -38,6 +39,11 @@ export default function CareLayout() {
       <Stack.Screen name="doctor" options={{ title: 'For the doctor' }} />
       <Stack.Screen name="highlights" options={{ title: 'Your time together' }} />
       <Stack.Screen name="journal" options={{ title: 'Mood journal' }} />
+      <Stack.Screen name="me-log" options={{ title: 'For you' }} />
+      <Stack.Screen name="my-trends" options={{ title: 'My trends' }} />
+      <Stack.Screen name="my-sharing" options={{ title: 'What I share' }} />
+      <Stack.Screen name="journey" options={{ title: 'Journey so far' }} />
+      <Stack.Screen name="pregnancy-trends" options={{ title: 'Pregnancy trends' }} />
       <Stack.Screen name="names" options={{ title: 'Names together' }} />
       <Stack.Screen name="name" options={{ title: 'Name' }} />
       <Stack.Screen name="letters" options={{ title: 'Letters to baby' }} />

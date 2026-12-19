@@ -11,7 +11,7 @@ export function VaccinePicker({ value, onChange }: { value: VaccineChoice; onCha
       <Text variant="bodyStrong">Baby’s vaccine list (optional)</Text>
       <ChipGroup label="Dates follow from the birth date" options={VACCINE_CHOICES} value={value} onChange={onChange} />
       <Text variant="small" tone="muted">
-        Not sure? Ask at your clinic which one they follow. You can add or change it any time in Calendar.
+        Not sure? Ask at your clinic which one they follow. You can add or change it any time in Organise.
       </Text>
     </View>
   );

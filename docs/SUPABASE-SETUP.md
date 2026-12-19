@@ -129,17 +129,23 @@ and out of chats: you add them yourself.
 Cost: Expo push and FCM are free. Each upload with news calls the function once (5 seconds after the last
 change); Supabase Free includes 500,000 calls a month.
 
+## Step 9: Leaving, removing and deleting a family (from 0.19.0)
+
+Run `supabase/migrations/20261219000001_leave_family.sql` in the SQL editor, once. Run it **before** installing 0.19.0.
+Without it the app keeps working, but Leave this family and Remove partner show an error, and the other phone
+isn't told when a family was deleted.
+
 ## Keeping it healthy
 
 - **Pausing:** free projects pause after 7 days without any activity. Daily use of the app keeps it
   awake; if it pauses, open the dashboard and click **Restore**. Phones keep working offline
   meanwhile and catch up afterwards.
 - **Backups:** the free plan has no automatic backups. The real copies are on the phones; use
-  More → Export my data now and then, and keep the recovery code safe.
+  Profile → Export my data now and then, and keep the recovery code safe.
 - **What the server can see:** sign-in emails, which family each email belongs to, how many rows
   exist and when they changed. It cannot see nicknames, dates, kicks or notes.
 - **Deleting:** in the app, Backup & partner sync → *Delete the cloud copy* removes the family's
-  data; More → *Delete everything* also removes the sign-in account. To remove everything at once,
+  data; Profile → *Delete everything* also removes the sign-in account. To remove everything at once,
   Project Settings → General → **Delete project**.
 - **Data Processing Agreement:** Supabase's DPA applies automatically to all projects
   (https://supabase.com/legal/dpa). Note it in your records (docs/PRIVACY.md §2 lists Supabase as

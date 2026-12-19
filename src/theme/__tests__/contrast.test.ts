@@ -1,4 +1,4 @@
-import { groupColors, palettes, type ColorScheme, type Look } from '../tokens';
+import { groupColors, palettes, skyMorning, type ColorScheme, type Look } from '../tokens';
 
 const luminance = (hex: string) => {
   const [r, g, b] = [1, 3, 5]
@@ -12,13 +12,16 @@ const ratio = (a: string, b: string) => {
 };
 
 // WCAG AA for normal text. Classic predates this check and is left as it was.
-describe.each<[Look, ColorScheme]>([
+describe.each<[Look | 'morning', ColorScheme]>([
   ['jungle', 'light'],
   ['jungle', 'dark'],
   ['crayon', 'light'],
   ['crayon', 'dark'],
+  ['sky', 'light'],
+  ['sky', 'dark'],
+  ['morning', 'light'],
 ])('%s %s is readable', (look, scheme) => {
-  const c = palettes[look][scheme];
+  const c = look === 'morning' ? skyMorning : palettes[look][scheme];
   const pairs: [string, string, string][] = [
     ['text on bg', c.text, c.bg],
     ['muted on bg', c.textMuted, c.bg],
@@ -43,7 +46,7 @@ describe.each<[Look, ColorScheme]>([
   });
 });
 
-describe.each<[Look, ColorScheme]>((['classic', 'jungle', 'crayon'] as const).flatMap((l): [Look, ColorScheme][] => [[l, 'light'], [l, 'dark']]))('baby groups on %s %s', (look, scheme) => {
+describe.each<[Look, ColorScheme]>((['classic', 'jungle', 'crayon', 'sky'] as const).flatMap((l): [Look, ColorScheme][] => [[l, 'light'], [l, 'dark']]))('baby groups on %s %s', (look, scheme) => {
   const c = palettes[look][scheme];
   it.each(Object.entries(groupColors[scheme]))('%s', (_group, g) => {
     expect(ratio(c.text, g.soft)).toBeGreaterThanOrEqual(4.5);

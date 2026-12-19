@@ -3,7 +3,7 @@ import { router } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 
 import { CoachTarget, HelpTip, useTour } from '@/components/coachmarks/Coachmarks';
-import { Button, Card, EmptyState, Heatmap, Hero, Screen, Text } from '@/components/ui';
+import { Button, Card, EmptyState, Heatmap, Hero, ListRow, Screen, Section, Text } from '@/components/ui';
 import { BabyHome } from '@/features/baby/BabyHome';
 import { useHousehold } from '@/features/household/repo';
 import { openKickSession } from '@/features/kicks/actions';
@@ -11,19 +11,20 @@ import { QuickLogRow, SafetyNote, SessionRow } from '@/features/kicks/components
 import { SAFETY_LINE } from '@/features/kicks/labels';
 import { useKickOverview } from '@/features/kicks/repo';
 import { activeDurationMs, weekTrends } from '@/features/kicks/stats';
+import { MyDayCard } from '@/features/me/MyDayCard';
 import { dayOf, formatStopwatch, formatTime, today } from '@/lib/dates';
 import { useNow } from '@/lib/useNow';
 import { space } from '@/theme/tokens';
 import { useTheme } from '@/theme/useTheme';
 
-/** The second tab: kicks until the birth, then the baby. */
-export default function KicksOrBaby() {
+/** Pregnancy until the birth, then Baby. */
+export default function PregnancyOrBaby() {
   const { data } = useHousehold();
   if (!data) return null;
-  return data.children.length ? <BabyHome babies={data.children} /> : <KicksHome />;
+  return data.children.length ? <BabyHome babies={data.children} /> : <PregnancyHome />;
 }
 
-function KicksHome() {
+function PregnancyHome() {
   const { c } = useTheme();
   const { data } = useKickOverview();
   const day = today();
@@ -38,7 +39,7 @@ function KicksHome() {
   const quickLogs = data?.quickLogs ?? [];
   const sessionsThisWeek = sessions.filter((s) => trends.heatmap.days.includes(dayOf(s.started_at))).length;
 
-  useTour('kicks', [
+  useTour('pregnancy', [
     {
       target: 'kicks.start',
       icon: 'footsteps',
@@ -50,6 +51,12 @@ function KicksHome() {
       icon: 'add-circle',
       title: 'Felt one just now?',
       body: 'Log a single movement any time, or add a whole session afterwards. A rough number and time are fine.',
+    },
+    {
+      target: 'pregnancy.me',
+      icon: 'heart',
+      title: 'You count too',
+      body: 'Note your mood, weight, activity, sleep or water if you like. Only you see it, unless you choose to share.',
     },
     {
       target: 'kicks.trends',
@@ -70,10 +77,10 @@ function KicksHome() {
       header={
         <Hero compact>
           <View style={[styles.heroIcon, { backgroundColor: c.heroChip }]}>
-            <Ionicons name="footsteps" size={26} color={c.onHero} />
+            <Ionicons name="heart" size={26} color={c.onHero} />
           </View>
           <Text variant="title" tone="onHero">
-            Kick counter
+            Pregnancy
           </Text>
           <Text variant="bodyStrong" tone="onHero" style={styles.dim}>
             {todayTimes.length
@@ -120,9 +127,20 @@ function KicksHome() {
         <Button label="Add a past session" icon="time-outline" variant="ghost" size="md" onPress={() => router.push('/kick/past')} />
       </CoachTarget>
 
+      <Section title="Your pregnancy">
+        <ListRow icon="timer" iconTone="secondary" title="Contraction timer" subtitle="Time them, and see earlier ones" onPress={() => router.push('/care/contractions')} />
+        <ListRow icon="stats-chart" iconTone="accent" title="Pregnancy trends" subtitle="Kicks, contractions and your weeks so far" onPress={() => router.push('/care/pregnancy-trends')} />
+        <ListRow icon="mail" title="Letters to baby" subtitle="To read together one day" onPress={() => router.push('/care/letters')} />
+        <ListRow icon="heart" iconTone="secondary" title="Names together" subtitle="Swipe until you both love one" onPress={() => router.push('/care/names')} />
+      </Section>
+
+      <CoachTarget id="pregnancy.me">
+        <MyDayCard />
+      </CoachTarget>
+
       <View style={styles.sectionHead}>
         <Text variant="heading" style={styles.flex}>
-          Last 7 days
+          Kicks, last 7 days
         </Text>
         <HelpTip
           id="kicks.heatmap"
@@ -156,7 +174,7 @@ function KicksHome() {
         ) : null}
       </View>
       {sessions.length ? (
-        sessions.slice(0, 5).map((s) => <SessionRow key={s.id} s={s} />)
+        sessions.slice(0, 3).map((s) => <SessionRow key={s.id} s={s} />)
       ) : (
         <EmptyState icon="footsteps-outline" title="No sessions yet" body="Your finished counting sessions will appear here." />
       )}

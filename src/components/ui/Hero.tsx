@@ -3,6 +3,7 @@ import { type ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { ProfileButton } from '@/components/Avatar';
 import { HeroBackdrop } from '@/components/looks/HeroBackdrop';
 import { radius, space } from '@/theme/tokens';
 import { useTheme } from '@/theme/useTheme';
@@ -14,7 +15,7 @@ type Props = {
   scene?: ReactNode;
 };
 
-/** Header that bleeds under the status bar, decorated to match the chosen look. */
+/** Header of the main tabs: bleeds under the status bar, decorated to match the chosen look, with the way to the profile. */
 export function Hero({ children, compact, scene }: Props) {
   const { c, look } = useTheme();
   const insets = useSafeAreaInsets();
@@ -35,7 +36,10 @@ export function Hero({ children, compact, scene }: Props) {
         ) : scene ? null : (
           <HeroBackdrop />
         )}
-        <View style={styles.text}>{children}</View>
+        <View style={styles.row}>
+          <ProfileButton />
+          <View style={styles.text}>{children}</View>
+        </View>
         {scene}
       </LinearGradient>
     </View>
@@ -51,7 +55,8 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
   },
   withScene: { paddingBottom: 0, gap: space.md },
-  text: { paddingHorizontal: space.xl, gap: space.xs },
+  row: { flexDirection: 'row', alignItems: 'flex-start', gap: space.md, paddingHorizontal: space.lg },
+  text: { flex: 1, gap: space.xs },
   bubble: { position: 'absolute', borderRadius: 999, backgroundColor: 'rgba(255,255,255,0.14)' },
   b1: { width: 180, height: 180, right: -50, top: -40 },
   b2: { width: 90, height: 90, right: 90, bottom: -30 },

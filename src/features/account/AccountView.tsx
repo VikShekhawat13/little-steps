@@ -141,7 +141,7 @@ function SignedIn() {
       <Text variant="heading">{status === 'on' ? 'Backup is on' : 'Next, if you like'}</Text>
       <Card style={styles.list}>
         {status === 'on' ? (
-          <ListRow icon="cloud-done" iconTone="accent" title="Backup & partner sync" subtitle="Invite your partner, see your recovery code" onPress={() => router.push('/settings/sync')} />
+          <ListRow icon="cloud-done" iconTone="accent" title="Backup & recovery code" subtitle="Invite your partner, see your recovery code" onPress={() => router.push('/settings/sync')} />
         ) : (
           <>
             <ListRow
@@ -192,7 +192,7 @@ function SignedIn() {
         }}
       />
       <Text variant="small" tone="muted">
-        To erase what is on this phone as well, use More → Delete everything.
+        To erase what is on this phone as well, use Profile → Delete everything.
       </Text>
     </View>
   );

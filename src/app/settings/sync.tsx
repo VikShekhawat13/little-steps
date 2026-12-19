@@ -52,7 +52,7 @@ export default function SyncSettings() {
   if (s.status === 'unconfigured') {
     return (
       <Screen noTopInset>
-        <Text tone="muted">Backup & partner sync isn’t set up in this build of the app.</Text>
+        <Text tone="muted">Backup isn’t set up in this build of the app.</Text>
       </Screen>
     );
   }

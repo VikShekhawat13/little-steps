@@ -408,7 +408,7 @@ record, content sources, app version.
 ## 6.19 Notifications you can answer, and "Needs you" (0.16.0)
 
 - **All local.** Every notification is scheduled on the phone (expo-notifications). Nothing goes to a server.
-- **Six groups**, each an Android channel (`group_<id>`, private on the lock screen) and a switch in More → Notifications:
+- **Six groups**, each an Android channel (`group_<id>`, private on the lock screen) and a switch in Profile → Notifications:
   visits & schedule, baby care, daily diary, partner, family circle, app & account. Partner and family circle wait for push.
 - **Kinds and buttons** live in `src/features/notify/kinds.ts`; the planner is pure (`plan.ts`, tested).
   Gentle notes: at most three a day, never in quiet hours; the night diary pauses itself after three evenings left alone.
@@ -438,7 +438,7 @@ record, content sources, app version.
   account deletes it with the account.
 - **Firebase:** `app.config.ts` adds `googleServicesFile` from the EAS file variable `GOOGLE_SERVICES_JSON` or a
   local `google-services.json`, which is git-ignored. Without it, no push token and no alerts; nothing else changes.
-- **Settings:** More → Notifications shows Partner and Family circle when sync is on.
+- **Settings:** Profile → Notifications shows Partner and Family circle when sync is on.
 
 ## 6.21 Buying the Family plan (0.18.0)
 
@@ -459,6 +459,46 @@ record, content sources, app version.
   `src/features/plan/compare.ts`, only what is built), opened with a `reason` from every limit (names, trends,
   looks, family circle), from the Family card at the top of More, from a Today item at most every 14 days, and
   by itself once within a week after a trial ends. Only while limits are on, never in the 14 days after a birth.
+
+## 6.22 Family endings, sessions, lists and the profile (0.19.0)
+
+- **Family endings** (`20261219000001_leave_family.sql`): `delete_household` ends the family for everyone and leaves a
+  note for the other parent; `leave_family` (not for the last parent) and `remove_partner` take one parent out.
+  Before each sync and each invite the phone asks `my_family_state`. If it isn't a member any more it stops
+  syncing, keeps all its data, and `FamilyEnded.tsx` takes the place of the tabs until this parent chooses: export,
+  keep or delete. A server without the function counts as "still a member". Being offline never ends a family.
+  A parent who was removed already held the family key: new records are refused by the server's access rules, the key
+  isn't changed. (The circle key is separate and is changed when a relative is removed.)
+- **Sessions:** only kick counting is a session. It ends at the last activity after 15 minutes without one
+  (`idleEnd` in `kicks/stats.ts`, watcher in `kicks/idle.ts`), 20 with the counting screen open, which asks first. Another
+  phone's session is left alone for 6 hours. Without movements it is paused, never saved or deleted by itself.
+  A contraction left on for 15 minutes asks for its real length. Baby timers keep their own limits.
+- **Lists:** a ready-made list opens as a draft in memory (`checklists/draft.ts`). "Add this to My lists" writes it; what was
+  taken off is stored as deleted, so it isn't offered again after an update.
+- **Profile** (`src/app/settings/index.tsx`): opened from the picture on every main tab; More keeps what isn't a setting.
+  The picture is an emoji or a 256 px JPEG inside the encrypted settings table. The picker's and resizer's copies in
+  the cache are deleted at once. Never synced.
+
+## 6.23 Tabs by stage, the parents' own entries, trends (0.19.0)
+
+- **Tabs** (`src/app/(tabs)/_layout.tsx`): expecting shows Today, Pregnancy, Organise, More; with a baby Today, Mom/Dad/Parent,
+  Baby, Organise, More. With the pregnancy view hidden the second tab is Journal. The route files keep their old names
+  (`kicks`, `calendar`, `lists`), because reminders already planned on a phone hold those addresses.
+- **Baby is here, and back:** the stage is synced data, so both phones and the circle follow. Switching back stores
+  `pregnancy.status = 'reopened'` and keeps the babies; `listChildren()` then returns none. An older app version that gets this
+  still shows baby mode until it is updated.
+- **Telling the circle:** `arrival_held` lives in the synced `circle_setting.share` and is written **before** the child row.
+  `buildCircleItems` then builds the pregnancy summary and leaves out everything that hints at a birth. A partner's phone
+  older than 0.19.0 doesn't know the flag, so both phones must be updated.
+- **A parent's own entries** (`src/features/me`): `my_entry` is private like the journal. For a shared kind, a copy with the same
+  id goes to the synced `parent_entry`. Stopping clears the values before the tombstone. On a new phone `continueAs` takes the
+  shared rows back as the parent's own.
+- **Trends** repeat what was noted: no targets, ranges or scores; gaps stay gaps; moods are counted, never averaged.
+  This week is free, longer needs the Family plan.
+- **Journey so far** (`src/features/journey`, `src/app/care/journey.tsx`): after the birth, one story from the pregnancy to today.
+  Chapters are trimesters, baby's first twelve months, then years, each up to the day before the next. Read on the phone from what
+  is already stored; nothing new is saved or synced. Journal words and letter texts are never loaded, and the parent's own numbers
+  come only from this phone's `my_entry` and `journal_entry`. Moments are free; totals and the line over time need the Family plan.
 
 ## 7. Backup & partner sync (0.2.0)
 
@@ -551,13 +591,16 @@ Read-only relatives (Family plan, at most 6). A second, smaller encrypted copy b
 ## 7a. UX principles
 
 - **One-handed and sleepy-proof:** tap targets ≥ 44 pt (main actions 56 pt), big type (Nunito), haptic feedback on every action.
-- **Three looks, each in light and dark** (auto by default), chosen in setup or More → *Theme*, stored per phone:
-  *Classic* (gradient headers, soft cards), *Little Jungle* (two elephants; a new plant every 4 weeks) and
+- **Four looks, each in light and dark** (auto by default), chosen in setup or Profile → *Theme*, stored per phone:
+  *Classic* (gradient headers, soft cards), *Little Jungle* (two elephants; a new plant every 4 weeks), *Little Sky* (see below) and
   *Crayon Box* (a sketchbook of the parents' life that gains a colour every 5 weeks; a chalkboard in the dark).
   - The users are the **parents**. Humour is for adults, never about baby's health, never at one parent's expense, never advice.
   - Growth is driven **only by the calendar**, never by logged kicks, so nothing can read as praise or a warning.
+    Little Sky adds one star to a heart each week. Its small stars (lanterns after the birth) count *every kind* of entry
+    of the day together, so they say nothing about kicks; they start fresh each day without a word about it. No streaks.
+    It is night while expecting, and by day after the birth it uses its own morning colours (`skyMorning` in `tokens.ts`).
   - Colours live in `src/theme/tokens.ts`; scenes, artwork (drawn in code) and notes in `src/components/looks`.
-    Text contrast of both new looks is tested against WCAG AA.
+    Text contrast of every look is tested against WCAG AA.
   - Animations stop when the screen is out of view, and are off when the phone's *remove animations* setting is on.
 - **Guided tips (coachmarks):** every main screen has a short tour on first visit that spotlights each element
   (`useTour` + `<CoachTarget>` in `src/components/coachmarks`). Seen tours are remembered in `app_setting`;

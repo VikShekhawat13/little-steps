@@ -42,6 +42,10 @@ export async function toggleContraction(): Promise<'started' | 'ended'> {
   return 'started';
 }
 
+/** A forgotten timer: the parent says how long it really was. */
+export const setContractionLength = (x: Contraction, ms: number) =>
+  updateRow('contraction', x.id, { ended_at: new Date(Date.parse(x.started_at) + ms).toISOString() });
+
 export const deleteContraction = (id: string) => softDeleteRow('contraction', id);
 
 export function useContractions() {

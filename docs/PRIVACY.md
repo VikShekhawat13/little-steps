@@ -53,6 +53,7 @@ Every field the app stores. Nothing else is collected.
 | Data | Example | Category | Where | Purpose |
 |---|---|---|---|---|
 | Household nickname | "Our family" | Personal | Phone (+ end-to-end encrypted on server if sync is on) | Display |
+| Profile picture (optional): an emoji or a small photo | 🐘 | Personal | **Phone only**, in the encrypted database; never synced | Shown at the top of the app |
 | Due date / LMP date | 2030-06-15 | **Health** | Same | Pregnancy week, schedule dates |
 | Child nickname, birth date | "Baby", 2030-06-12 | Personal (child) | Same | Baby's age, vaccine dates |
 | Kick sessions & movement events, including ones added later with an approximate number | 10 movements, 21:05, strong | **Health** | Same | Kick history and trends |
@@ -67,6 +68,8 @@ Every field the app stores. Nothing else is collected.
 | Growth: weight, length, head size as typed | 3.25 kg | **Health** (child) | Same | Own record. No percentiles |
 | Firsts | "First smile", date | Personal (child) | Same | Keepsake |
 | Mood journal | mood 3, short note | **Health** | **Phone only. Never synced**, not even encrypted; included in the export | Personal journal, private from the partner |
+| A parent's own weight, activity, sleep and water (`my_entry`) | 61.5 kg, 30 min walk | **Health** | **Phone only** by default; included in the export | Personal, optional, private from the partner |
+| The kinds a parent chose to share with the other one (`parent_entry`) | same, and the mood face without its words | **Health** | Both parents' phones and the E2EE copy, until switched off or deleted | Only after the parent turns on that kind and confirms. Never to the family circle |
 | Role on this phone, chosen freely or skipped | "Dad-to-be" | Personal. Says which parent, so **treated as health** while expecting | Same | What Today shows first; who suggested or wrote something |
 | Baby names suggested, the reason, and the other parent's answer | "Tara", "it means star", love it | Personal | Same | Agree on a name together |
 | Shared letters to the baby (≤ 1000 chars) | free text | May contain health data | Same | Keepsake for both parents |
@@ -95,16 +98,16 @@ reads the phone's address book, and the publisher only ever holds them as cipher
 
 **Boy or girl:** the app never asks, stores, guesses or makes a game of it before the birth (India's PCPNDT Act).
 
-**Never collected:** the parents' real names and phone numbers, location, the phone's address book, photos, documents,
+**Never collected:** the parents' real names and phone numbers, location, the phone's address book, photos (apart from an optional profile picture that stays on the phone), documents,
 reports, scans, lab results, device advertising ID. An email address is
 asked for after 5 days of use, for the account; before that the app works without any contact detail.
 
-Weekly and monthly highlights, trends and the "For the doctor" screen are worked out on the phone from the
+Weekly and monthly highlights, trends, "Journey so far" and the "For the doctor" screen are worked out on the phone from the
 rows above. They are not stored or sent.
 
 ### 3a. Optional usage statistics
 
-Off by default. A parent can turn them on during setup or in More, and off again at any time.
+Off by default. A parent can turn them on during setup or in the profile, and off again at any time.
 
 - **The complete list of events** is typed in `src/features/analytics/events.ts`, and every detail has a fixed list of
   values, so typed text can't pass. Since notice `usage-2026-12-16` (0.14.0): app opened, how long a visit lasted, which
@@ -118,7 +121,7 @@ Off by default. A parent can turn them on during setup or in More, and off again
   a parent typed. For the baby, only that an entry was saved: never what kind or when.
 - **What screen names reveal:** whether a phone is used while expecting or with a baby. That is health-related
   (GDPR Art. 9), so it is sent only with the parent's explicit, separate consent, which says so in plain words, and can
-  be withdrawn in More. Statistics agreed under the earlier wording are switched off until the parent agrees again.
+  be withdrawn in the profile. Statistics agreed under the earlier wording are switched off until the parent agrees again.
 - **Children (DPDPA s.9):** no event describes the baby's day or behaviour: not what was logged, nor when, nor how
   often per baby.
 - **Internet address:** PostHog sees it as part of any connection. The project is set to discard it
@@ -146,7 +149,8 @@ Off by default. A parent can turn them on during setup or in More, and off again
 - **Shared by default:** the family nickname and the due date, or the baby's nickname and birth date (data
   minimisation: just enough for the week or the age). **Opt-in per item, by a parent:** next visit (day and kind), hospital
   bag progress, next vaccine (name, date), firsts, growth (weight, length), shared letters. **Never:** kicks, contractions,
-  baby logs, notes, visit questions, baby names, mood journal, private letters, people to call.
+  baby logs, notes, visit questions, baby names, mood journal, a parent's own entries, private letters, people to call. When baby arrives the parents choose to
+  tell the circle now or later (`arrival_held`); while held, nothing that hints at the birth is sent.
 - **Encryption:** a separate random circle key, synced between the parents inside the family's end-to-end encrypted copy,
   and sealed for each relative's phone with X25519 + HKDF-SHA256 + XChaCha20-Poly1305. Removing someone makes a new key
   (forward secrecy for what is shared afterwards). The server stores only ciphertext and who wrote each row.
@@ -190,7 +194,7 @@ Off by default. A parent can turn them on during setup or in More, and off again
 | Access & portability (GDPR Art. 15, 20; DPDPA s.11) | Settings → **Export all data** (readable JSON) |
 | Correction (GDPR Art. 16; DPDPA s.12) | Edit any record in place |
 | Erasure (GDPR Art. 17; DPDPA s.12) | Settings → **Delete everything** (phone + cloud copy + sign-in account when sync is on); Backup & partner sync → **Delete the cloud copy**. Without the app: by email, then `reports.delete_account('…')` in Supabase |
-| Withdraw consent (GDPR Art. 7(3); DPDPA s.6(4)) | Settings → withdraw; app stops and offers deletion. Usage statistics: one switch in More |
+| Withdraw consent (GDPR Art. 7(3); DPDPA s.6(4)) | Settings → withdraw; app stops and offers deletion. Usage statistics: one switch in the profile |
 | Grievance (DPDPA s.13) | Contact address in the privacy notice, the app (More → Write to us) and the website. Answer within 30 days |
 | Nomination (DPDPA s.14) | Partner pairing (invite QR) gives the other parent full access; formal process before public release |
 
@@ -255,6 +259,7 @@ Full DPIA to be completed before any public release (GDPR Art. 35).
 
 | Date | Change |
 |---|---|
+| 2026-12-19 | 0.19.0: notice 2026-12-19 (asks for consent again). Delete everything by one parent ends the shared family for everyone; the other parent is told and decides about their own copy. New: leave the family, remove the other parent. The server keeps a note (account, family, deleted or removed) for about 90 days, or until the account is deleted. Optional profile picture, only on the phone, in the encrypted database |
 | 2026-12-18 | 0.18.0, buying the Family plan: notice 2026-12-18b (asks for consent again). Google Play payments through RevenueCat (new processor, USA; transfer under its DPA/SCCs, to confirm before the public launch). The server keeps the end date, product and renewal of a purchase; RevenueCat knows the account's random id only |
 | 2026-12-18 | 0.17.0, alerts: notice 2026-12-18 (asks for consent again). Push addresses (Expo push token) per phone with groups turned off, deleted on sign-out or with the account; alerts waiting kept ≤ 2 days. New processors for delivery: Expo (push service) and Google Firebase Cloud Messaging. Fixed alert text only |
 | 2026-12-17 | 0.15.0, family circle: notice 2026-12-17 (asks for consent again). Up to 6 read-only relatives per Family plan family, each with their own account; parents choose what is shared, end-to-end encrypted with a separate circle key; relatives can send a ❤️ or a blessing; invites by QR or by link with parent approval and a check number. Relatives' names and messages are deleted from the server when they leave. The website gets an invite page with a few lines of in-browser script |
@@ -268,3 +273,4 @@ Full DPIA to be completed before any public release (GDPR Art. 35).
 | 2026-12-12 | 0.5.0–0.7.0: notice 2026-12-12b (asks for consent again). Nappy details, baby notes, growth, firsts, on-phone highlights, kicks added later. Optional anonymous usage statistics with separate consent; reverses the earlier "no analytics" decision. No lawyer or doctor has reviewed the app yet, so wording stays neutral and descriptive |
 | 2026-12-12 | 0.3.0: notice 2026-12-12 (asks for consent again). Visits, lists, vaccine/test schedules, contractions, baby logs and a phone-only mood journal. Bundled schedules are public information; using them sends nothing |
 | 2026-12-11 | 0.2.0: optional backup & partner sync built (email sign-in link, E2EE records, separate consent, cloud erasure) |
+| 2026-12-19 | 0.19.0, second part: a parent's own weight, activity, sleep and water, phone-only unless a kind is shared with the partner (off by default, confirmed each time, reversible). Family circle told of the birth now or later. Same notice version 2026-12-19, not published before. **Play Console:** the Data safety form and the Health apps declaration must mention fitness and wellness entries about the parent before this version is released; encrypted in transit, deletable, never shared with third parties |

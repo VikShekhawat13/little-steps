@@ -3,7 +3,7 @@ import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { BarChart, Button, Card, ChipGroup, EmptyState, Heatmap, ListRow, Screen, Segmented, Text } from '@/components/ui';
+import { BarChart, Button, Card, ChipGroup, EmptyState, Heatmap, LineChart, ListRow, Screen, Segmented, Text } from '@/components/ui';
 import { useFirsts } from '@/features/baby/firsts';
 import { formatMeasure, MEASURES, useGrowth } from '@/features/baby/growth';
 import { firstEmoji, groupOf } from '@/features/baby/labels';
@@ -27,10 +27,10 @@ type Tab = 'week' | 'month' | 'trends';
 
 /** Looking back on a week or a month, trends across weeks, and what is coming up. */
 export default function Highlights() {
-  const { child, week } = useLocalSearchParams<{ child?: string; week?: string }>();
+  const { child, week, view: asked } = useLocalSearchParams<{ child?: string; week?: string; view?: string }>();
   const { data: family } = useHousehold();
   const [picked, setPicked] = useState<string | null>(child ?? null);
-  const [view, setView] = useState<Tab>('week');
+  const [view, setView] = useState<Tab>(asked === 'trends' ? 'trends' : 'week');
   const baby = family?.children.find((x) => x.id === picked) ?? family?.children[0];
   if (!family || !baby) return <Screen noTopInset>{null}</Screen>;
   return (
@@ -225,23 +225,74 @@ function WeeklyReminder() {
           }}
         />
       ) : (
-        <ListRow icon="notifications-off" title="Want a note when a week is ready?" subtitle="Turn on Reminders in More first" onPress={() => router.navigate('/more')} />
+        <ListRow icon="notifications-off" title="Want a note when a week is ready?" subtitle="Turn on notifications in your profile first" onPress={() => router.push('/settings/notifications')} />
       )}
     </Card>
   );
 }
 
-const METRICS: { value: Metric; label: string; emoji: string; unit: string }[] = [
+const METRICS: { value: Metric | 'growth'; label: string; emoji: string; unit: string }[] = [
   { value: 'feeds', label: 'Feeds', emoji: '🍼', unit: 'feeds' },
   { value: 'nappies', label: 'Nappies', emoji: '💧', unit: 'nappies' },
   { value: 'sleep', label: 'Sleep', emoji: '😴', unit: 'hours' },
   { value: 'play', label: 'Play', emoji: '🤸', unit: 'minutes' },
+  { value: 'growth', label: 'Growth', emoji: '📏', unit: '' },
 ];
 const WEEKS = 6;
 const round = (v: number) => String(Math.round(v * 10) / 10);
 
 function Trends({ baby }: { baby: Child }) {
-  const [metric, setMetric] = useState<Metric>('feeds');
+  const [metric, setMetric] = useState<Metric | 'growth'>('feeds');
+  return (
+    <>
+      <ChipGroup label="Show" options={METRICS} value={metric} onChange={(m) => m && setMetric(m)} />
+      {metric === 'growth' ? <GrowthTrends baby={baby} /> : <LogTrends baby={baby} metric={metric} />}
+    </>
+  );
+}
+
+/** Weight, length and head size as plain lines through the parents' own numbers. */
+function GrowthTrends({ baby }: { baby: Child }) {
+  const { data } = useGrowth(baby.id);
+  if (!data) return null;
+  const open = () => router.push({ pathname: '/care/growth', params: { child: baby.id } });
+  if (!data.length)
+    return (
+      <>
+        <EmptyState icon="resize-outline" title="Nothing measured yet" body="Copy the numbers from a visit, and watch the lines grow." />
+        <Button label="Add a measurement" icon="add" variant="secondary" onPress={open} />
+      </>
+    );
+  return (
+    <>
+      {MEASURES.map((m) => {
+        const series = data.filter((g) => g[m.key] != null).reverse();
+        const last = series[series.length - 1];
+        if (!last) return null;
+        return (
+          <Card key={m.key} style={styles.card}>
+            <Text variant="heading">{m.label}</Text>
+            <Text>
+              {formatMeasure(last[m.key]!, m.key)}, {formatDate(last.measured_on, { year: false })}
+            </Text>
+            {series.length > 1 ? (
+              <LineChart
+                points={series.map((g) => ({ x: parseISODate(g.measured_on).getTime(), y: g[m.key]! }))}
+                label={`${m.label} from ${formatMeasure(series[0][m.key]!, m.key)} to ${formatMeasure(last[m.key]!, m.key)}, ${series.length} measurements`}
+              />
+            ) : null}
+          </Card>
+        );
+      })}
+      <Button label="Open growth" icon="resize" variant="ghost" onPress={open} />
+      <Text variant="small" tone="muted" align="center">
+        These are your own numbers, as you typed them.
+      </Text>
+    </>
+  );
+}
+
+function LogTrends({ baby, metric }: { baby: Child; metric: Metric }) {
   const now = useNow(60_000);
   const day = today();
   const allowed = lookBackOpen(usePlan().open, daysBetween(baby.birth_date, day), 'trends');
@@ -261,7 +312,6 @@ function Trends({ baby }: { baby: Child }) {
 
   return (
     <>
-      <ChipGroup label="Show" options={METRICS} value={metric} onChange={(m) => m && setMetric(m)} />
       <Card style={styles.card}>
         <Text variant="heading">Last 7 days</Text>
         <BarChart

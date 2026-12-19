@@ -5,6 +5,7 @@ import { StyleSheet, View } from 'react-native';
 import { CoachTarget, useTour } from '@/components/coachmarks/Coachmarks';
 import { CrayonScene } from '@/components/looks/CrayonScene';
 import { JungleScene } from '@/components/looks/JungleScene';
+import { SkyScene } from '@/components/looks/SkyScene';
 import { Trail } from '@/components/looks/Trail';
 import { Button, Card, Hero, ProgressRing, Screen, Text } from '@/components/ui';
 import { TrialCard } from '@/features/account/TrialCard';
@@ -75,13 +76,13 @@ function PregnancyToday({ pregnancy, name }: { pregnancy: Pregnancy; name: strin
         title: 'Your pregnancy at a glance',
         body: playful
           ? 'The path is your 40 weeks. Tap a stop to see when you reach it. Tap anything in the picture above too.'
-          : 'The ring fills up as the weeks go by. It shows how far along you are and how many days are left. Change the due date any time in More.',
+          : 'The ring fills up as the weeks go by. It shows how far along you are and how many days are left. Change the due date any time in your profile, the picture at the top left.',
       },
       {
         target: 'today.actions',
         icon: 'flash',
         title: 'Shortcuts for busy moments',
-        body: 'The things you need most, one tap away. Tell the app who you are in More, and it puts yours first.',
+        body: 'The things you need most, one tap away. Tell the app who you are in your profile, and it puts yours first.',
       },
       {
         target: 'today.privacy',
@@ -92,7 +93,7 @@ function PregnancyToday({ pregnancy, name }: { pregnancy: Pregnancy; name: strin
       {
         icon: 'apps',
         title: 'Find your way around',
-        body: 'Use the tabs at the bottom: Kicks, Calendar, Lists and More. Look for the “?” buttons when you want a quick explanation.',
+        body: 'Use the tabs at the bottom, and the picture at the top left for your profile: family, themes, notifications and your data. Look for the “?” buttons when you want a quick explanation.',
       },
     ],
   );
@@ -109,6 +110,8 @@ function PregnancyToday({ pregnancy, name }: { pregnancy: Pregnancy; name: strin
               <JungleScene key={p.weeks} weeks={p.weeks} />
             ) : look === 'crayon' ? (
               <CrayonScene weeks={p.weeks} />
+            ) : look === 'sky' ? (
+              <SkyScene weeks={p.weeks} baby={false} />
             ) : undefined
           }
         >

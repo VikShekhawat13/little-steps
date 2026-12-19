@@ -15,7 +15,7 @@ const PERKS: { icon: keyof typeof Ionicons.glyphMap; text: string }[] = [
 ];
 
 /**
- * The Family plan, easy to find at the top of More: while on Free, and during the trial. Opens the comparison.
+ * The Family plan, easy to find at the top of More and in the profile: while on Free, and during the trial. Opens the comparison.
  * Hidden when the plan is bought or a gift, and when everything is open for everyone.
  */
 export function FamilyCard() {

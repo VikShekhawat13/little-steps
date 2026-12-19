@@ -114,9 +114,9 @@ export function JoinFlow({
           {mode === 'qr' ? (
             <>
               <Text variant="small" tone="muted">
-                On your partner’s phone: More → Backup & partner sync → Invite partner. Then point this camera at the code.
+                On your partner’s phone: tap the picture at the top left → Partner → Invite partner. Then scan the code it shows.
               </Text>
-              <QrScanner paused={busy || confirm != null} onScanned={(data) => start(() => joinWithInvite(data).then(() => track('partner_joined')))} />
+              <QrScanner label="Scan partner’s code" hint="Point at the code on your partner’s phone" paused={busy || confirm != null} onScanned={(data) => start(() => joinWithInvite(data).then(() => track('partner_joined')))} />
             </>
           ) : (
             <>

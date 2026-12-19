@@ -31,9 +31,6 @@ export default function CircleQr() {
   return (
     <Screen noTopInset>
       <Text variant="title">Invite to your family circle</Text>
-      <Text tone="muted">
-        On their phone: install Little Steps, choose “I’m family”, sign in and scan this code. They’re in at once.
-      </Text>
       <Card style={styles.qrCard}>
         {invite ? (
           <View style={styles.qrBg}>
@@ -50,6 +47,9 @@ export default function CircleQr() {
           Works once, until {formatTime(invite.expiresAt)} tomorrow.
         </Text>
       ) : null}
+      <Text tone="muted">
+        On their phone: install Little Steps, choose “I’m family”, sign in and scan this code. They’re in at once.
+      </Text>
       <Text variant="small" tone="muted">
         🔒 This code opens what you share with your family circle, and nothing else. Show it only to the person joining. Far away? Send an invite link instead.
       </Text>

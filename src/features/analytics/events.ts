@@ -14,6 +14,7 @@ export const SCREENS = {
   '/kicks': 'kicks_tab',
   '/calendar': 'calendar',
   '/lists': 'lists',
+  '/me': 'me_tab',
   '/more': 'more',
   '/kick/session': 'kick_counter',
   '/kick/history': 'kick_history',
@@ -21,6 +22,11 @@ export const SCREENS = {
   '/kick/past': 'kick_past',
   '/care/contractions': 'contractions',
   '/care/journal': 'journal',
+  '/care/me-log': 'me_log',
+  '/care/my-trends': 'my_trends',
+  '/care/my-sharing': 'my_sharing',
+  '/care/journey': 'journey',
+  '/care/pregnancy-trends': 'pregnancy_trends',
   '/care/names': 'names',
   '/care/name': 'name',
   '/care/letters': 'letters',
@@ -32,6 +38,7 @@ export const SCREENS = {
   '/care/vaccine': 'vaccine',
   '/care/list': 'list',
   '/care/list-item': 'list_item',
+  '/care/list-ready': 'list_ready',
   '/care/baby': 'baby_day',
   '/care/baby-log': 'baby_log',
   '/care/baby-history': 'baby_history',
@@ -45,6 +52,10 @@ export const SCREENS = {
   '/care/first-edit': 'first_edit',
   '/care/highlights': 'highlights',
   '/care/help': 'help',
+  '/settings': 'profile',
+  '/settings/picture': 'picture',
+  '/settings/look': 'look',
+  '/settings/partner': 'partner',
   '/settings/account': 'account',
   '/settings/family': 'family',
   '/settings/invite': 'invite',
@@ -114,7 +125,7 @@ export type UsageEvents = {
   feature_used: { [F in Feature]: { feature: F; action: FeatureAction<F> } }[Feature];
   visit_saved: null;
   list_opened: null;
-  look_changed: { look: 'classic' | 'jungle' | 'crayon' };
+  look_changed: { look: 'classic' | 'jungle' | 'crayon' | 'sky' };
   screen_style_changed: { screen: 'kicks' | 'contractions' | 'baby' | 'mood'; style: 'standard' | 'other' };
   setting_changed: { setting: 'app_lock' | 'reminders'; on: boolean };
   sync_turned_on: null;
@@ -140,7 +151,7 @@ const SHAPE: { [E in UsageEvent]: Record<string, Allowed> } = {
   feature_used: { feature: Object.keys(FEATURES), action: allFeatureActions },
   visit_saved: {},
   list_opened: {},
-  look_changed: { look: ['classic', 'jungle', 'crayon'] },
+  look_changed: { look: ['classic', 'jungle', 'crayon', 'sky'] },
   screen_style_changed: { screen: ['kicks', 'contractions', 'baby', 'mood'], style: ['standard', 'other'] },
   setting_changed: { setting: ['app_lock', 'reminders'], on: 'boolean' },
   sync_turned_on: {},

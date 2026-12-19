@@ -1,6 +1,7 @@
 import { useQuery } from '@/db/useQuery';
 import { insertRow, softDeleteRow, updateRow } from '@/db/write';
 import { currentHouseholdId } from '@/features/household/repo';
+import { copyMood, dropMood } from '@/features/me/repo';
 import { track } from '@/features/analytics/usage';
 
 export type JournalEntry = { id: string; at: string; mood: number | null; note: string | null };
@@ -19,11 +20,19 @@ export const moodOf = (m: number | null) => MOODS.find((x) => x.value === String
 const tidy = (mood: number | null, note: string) => ({ mood, note: note.trim() || null });
 
 export async function addEntry(mood: number | null, note: string) {
-  await insertRow('journal_entry', await currentHouseholdId(), { at: new Date().toISOString(), ...tidy(mood, note) });
+  const at = new Date().toISOString();
+  const id = await insertRow('journal_entry', await currentHouseholdId(), { at, ...tidy(mood, note) });
+  await copyMood({ id, at, mood });
   track('feature_used', { feature: 'journal', action: 'saved' });
 }
-export const updateEntry = (id: string, mood: number | null, note: string) => updateRow('journal_entry', id, tidy(mood, note));
-export const deleteEntry = (id: string) => softDeleteRow('journal_entry', id);
+export async function updateEntry(entry: Pick<JournalEntry, 'id' | 'at'>, mood: number | null, note: string) {
+  await updateRow('journal_entry', entry.id, tidy(mood, note));
+  await copyMood({ id: entry.id, at: entry.at, mood });
+}
+export async function deleteEntry(id: string) {
+  await softDeleteRow('journal_entry', id);
+  await dropMood(id);
+}
 
 export function useJournal() {
   return useQuery(['journal_entry'], ({ db }) =>

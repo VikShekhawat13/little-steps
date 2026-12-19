@@ -38,6 +38,15 @@ export function readShare(json: string | null | undefined): CircleShare {
   }
 }
 
+/** "Tell them later": relatives still see the pregnancy although baby is here. Kept next to the choices above, and synced with them. */
+export function readHeld(json: string | null | undefined): boolean {
+  try {
+    return (JSON.parse(json ?? '{}') as Record<string, unknown>).arrival_held === true;
+  } catch {
+    return false;
+  }
+}
+
 export type CircleKind = 'summary' | 'next_visit' | 'bag' | 'next_vaccine' | 'first' | 'growth' | 'letter';
 /** Kinds a family has one of. The others have one item for each first, measurement or letter. */
 export const SINGLE_KINDS: CircleKind[] = ['summary', 'next_visit', 'bag', 'next_vaccine'];
@@ -57,9 +66,11 @@ export type CircleSource = {
 /** One shared item. `id` is the source row's id, or null for kinds a family has only one of. */
 export type CircleItem = { kind: CircleKind; id: string | null; data: Record<string, unknown> };
 
-export function buildCircleItems(src: CircleSource, share: CircleShare, now = Date.now()): CircleItem[] {
+export function buildCircleItems(src: CircleSource, share: CircleShare, now = Date.now(), held = false): CircleItem[] {
   const items: CircleItem[] = [];
-  const baby = src.child != null;
+  // While the news is held back, nothing may hint at it: not the summary, firsts, growth, vaccines, baby's doctor or newer letters.
+  const quiet = held && src.child != null;
+  const baby = src.child != null && !quiet;
   const day = today();
 
   items.push({
@@ -72,7 +83,7 @@ export function buildCircleItems(src: CircleSource, share: CircleShare, now = Da
 
   if (share.visits) {
     const next = src.appointments
-      .filter((a) => !visitIsOver(a.starts_at, now))
+      .filter((a) => !visitIsOver(a.starts_at, now) && !(quiet && (a.kind === 'baby' || a.kind === 'vaccine')))
       .sort((a, b) => a.starts_at.localeCompare(b.starts_at))[0];
     if (next) items.push({ kind: 'next_visit', id: null, data: { day: dayOf(next.starts_at), kind: next.kind } });
   }
@@ -88,17 +99,17 @@ export function buildCircleItems(src: CircleSource, share: CircleShare, now = Da
     if (next) items.push({ kind: 'next_vaccine', id: null, data: { name: next.name, due_date: next.due_date } });
   }
 
-  if (share.firsts) {
+  if (share.firsts && baby) {
     for (const f of src.firsts) items.push({ kind: 'first', id: f.id, data: { title: f.title, happened_on: f.happened_on } });
   }
 
-  if (share.growth) {
+  if (share.growth && baby) {
     for (const g of src.growth)
       items.push({ kind: 'growth', id: g.id, data: { measured_on: g.measured_on, weight_g: g.weight_g, length_mm: g.length_mm } });
   }
 
   if (share.letters) {
-    for (const l of src.letters) items.push({ kind: 'letter', id: l.id, data: { at: l.at, body: l.body } });
+    for (const l of src.letters) if (!quiet || dayOf(l.at) < src.child!.birth_date) items.push({ kind: 'letter', id: l.id, data: { at: l.at, body: l.body } });
   }
 
   return items;

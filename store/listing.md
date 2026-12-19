@@ -23,6 +23,7 @@ WHILE YOU ARE EXPECTING
 • Pack the hospital bag, plan what to buy and tick off paperwork
 • Find a name you both love: one suggests, the other swipes
 • Write letters to your baby
+• Look back on your weeks, kicks and contractions as simple pictures
 
 WHEN YOUR BABY IS HERE
 • Log feeds, pumping, nappies, naps and night sleep with one tap or a timer
@@ -34,7 +35,9 @@ WHEN YOUR BABY IS HERE
 
 FOR BOTH PARENTS
 • Connect two phones by scanning a code, and see the same diary on both
-• Each phone can have its own look: Classic, Little Jungle or Crayon Box
+• Each phone can have its own look: Classic, Crayon Box, or with the Family plan Little Jungle and Little Sky
+• Note your own mood, weight, activity, sleep and water. Only you see them, unless you share them with your partner
+• Family plan: invite grandparents and close family to follow along, read-only
 
 PRIVATE FROM THE START
 • What you write is stored encrypted on your phone
@@ -42,7 +45,7 @@ PRIVATE FROM THE START
 • No ads, and nothing is sold
 • Works without internet
 • Export a copy or delete everything at any time
-• We never ask for your name, phone number, photos or test results
+• We never ask for your phone number, location, reports or test results
 
 The first 5 days work without an account. After that you sign in with your email address. The contraction timer, help numbers, export and delete always work without one.
 

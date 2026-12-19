@@ -34,7 +34,7 @@ export default function InvitePartner() {
     return (
       <Screen noTopInset>
         <Text variant="title">Invite your partner</Text>
-        <Text tone="muted">First turn on Backup & partner sync on this phone. Then come back here to show your partner the code.</Text>
+        <Text tone="muted">First turn on the backup on this phone. Then come back here to show your partner the code.</Text>
         <Button label="Turn on sync" icon="cloud-upload" onPress={() => router.replace('/settings/sync')} />
       </Screen>
     );
@@ -43,9 +43,6 @@ export default function InvitePartner() {
   return (
     <Screen noTopInset>
       <Text variant="title">Invite your partner</Text>
-      <Text tone="muted">
-        On your partner’s phone: install Little Steps, choose “Join my partner”, sign in and scan this code. Already using the app on their own? More → Backup & partner sync → join.
-      </Text>
       <Card style={styles.qrCard}>
         {invite ? (
           <View style={styles.qrBg}>
@@ -62,6 +59,9 @@ export default function InvitePartner() {
           Works once, until {formatTime(invite.expiresAt)} tomorrow.
         </Text>
       ) : null}
+      <Text tone="muted">
+        On your partner’s phone: install Little Steps, choose “Join my partner”, sign in and scan this code. Already using the app on their own? Profile → Partner → join.
+      </Text>
       <Text variant="small" tone="muted">
         🔒 This code contains your family’s encryption key. Show it only to your partner, in person. Don’t screenshot or send it.
       </Text>

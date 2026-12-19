@@ -2,7 +2,7 @@
   "expo": {
     "name": "Little Steps",
     "slug": "little-steps",
-    "version": "0.18.0",
+    "version": "0.19.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
@@ -23,7 +23,7 @@
       },
       "predictiveBackGestureEnabled": false,
       "package": "com.littlesteps.parenting",
-      "versionCode": 20,
+      "versionCode": 21,
       "allowBackup": false,
       "permissions": [
         "android.permission.POST_NOTIFICATIONS",
@@ -93,6 +93,13 @@
           "cameraPermission": "Little Steps uses the camera only to scan your partner's invite code. Nothing is recorded or saved.",
           "recordAudioAndroid": false,
           "barcodeScannerEnabled": true
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "microphonePermission": false,
+          "photosPermission": "Little Steps uses only the picture you choose for your profile. It stays on this phone."
         }
       ]
     ],

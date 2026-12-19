@@ -113,7 +113,7 @@ async function saveFollow(householdId: string, key: Uint8Array, version: number,
 /** In person: the QR from a parent's phone. In at once. */
 export async function joinWithCircleQr(scanned: string): Promise<string> {
   const invite = decodeCircleInvite(scanned.trim());
-  if (!invite) throw new Error('That isn’t a Little Steps family circle code. Ask them to open More → Family circle → Show a QR code.');
+  if (!invite) throw new Error('That isn’t a Little Steps family circle code. Ask them to open Profile → Family circle → Show a QR code.');
   const { publicKey } = await viewerKeys();
   const { data, error } = await supabase().rpc('join_circle', { p_token: invite.token, p_public_key: publicKey });
   if (error) throw new Error(friendlyError(error));

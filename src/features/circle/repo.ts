@@ -22,12 +22,20 @@ import { KEY_BYTES } from '@/crypto/box';
 import { getDatabase } from '@/db/client';
 import { insertRow, updateRow } from '@/db/write';
 import { friendlyError, supabase } from '@/sync/supabase';
+import { listChildren } from '@/features/household/repo';
 import { sendAlertsSoon } from '@/features/notify/alerts';
 import { pullBlessings } from './blessings';
-import { buildCircleItems, planCirclePush, readShare, type CircleShare, type CircleSource } from './items';
+import { buildCircleItems, planCirclePush, readHeld, readShare, type CircleShare, type CircleSource } from './items';
 import { readProfile, type Profile } from './people';
 
-export type CircleSetting = { key: Uint8Array; version: number; share: CircleShare; blessings: boolean };
+export type CircleSetting = {
+  key: Uint8Array;
+  version: number;
+  share: CircleShare;
+  /** Baby is here, but relatives aren't told yet. */
+  held: boolean;
+  blessings: boolean;
+};
 
 type SettingRow = { circle_key: string; key_version: number; share: string; blessings: number };
 
@@ -40,7 +48,7 @@ export async function getCircleSetting(householdId: string): Promise<CircleSetti
   if (!row) return null;
   const key = base64.decode(row.circle_key);
   if (key.length !== KEY_BYTES) return null;
-  return { key, version: row.key_version, share: readShare(row.share), blessings: row.blessings === 1 };
+  return { key, version: row.key_version, share: readShare(row.share), held: readHeld(row.share), blessings: row.blessings === 1 };
 }
 
 /** The first time a parent opens Family circle. The partner's phone gets the same key through sync. */
@@ -58,7 +66,15 @@ export async function ensureCircle(householdId: string): Promise<CircleSetting> 
 
 export async function setCircleShare(householdId: string, patch: Partial<CircleShare>): Promise<void> {
   const current = await ensureCircle(householdId);
-  await updateRow('circle_setting', householdId, { share: JSON.stringify({ ...current.share, ...patch }) });
+  await updateRow('circle_setting', householdId, { share: shareJson({ ...current.share, ...patch }, current.held) });
+}
+
+const shareJson = (share: CircleShare, held: boolean) => JSON.stringify(held ? { ...share, arrival_held: true } : share);
+
+/** "Tell the family circle later" when baby arrives, and telling them after all. Does nothing without a circle. */
+export async function holdArrivalNews(householdId: string, held: boolean): Promise<void> {
+  const current = await getCircleSetting(householdId);
+  if (current && current.held !== held) await updateRow('circle_setting', householdId, { share: shareJson(current.share, held) });
 }
 
 export async function setCircleBlessings(householdId: string, on: boolean): Promise<void> {
@@ -82,9 +98,12 @@ export async function loadCircleSource(): Promise<CircleSource> {
   const pregnancy = await db.getFirstAsync<{ due_date: string }>(
     `SELECT due_date FROM pregnancy WHERE ${live} ORDER BY created_at DESC LIMIT 1`
   );
-  const child = await db.getFirstAsync<{ nickname: string; birth_date: string }>(
-    `SELECT nickname, birth_date FROM child WHERE ${live} ORDER BY created_at DESC LIMIT 1`
-  );
+  // Back in the pregnancy view, the babies that are kept stay out of the shared copy too.
+  const child = (await listChildren()).length
+    ? await db.getFirstAsync<{ nickname: string; birth_date: string }>(
+        `SELECT nickname, birth_date FROM child WHERE ${live} ORDER BY created_at DESC LIMIT 1`
+      )
+    : null;
   const bag = await db.getFirstAsync<{ done: number | null; total: number }>(
     `SELECT SUM(i.done) AS done, COUNT(*) AS total FROM checklist_item i
      JOIN checklist c ON c.id = i.checklist_id AND c.deleted_at IS NULL AND c.kind = 'hospital_bag'
@@ -120,7 +139,7 @@ export async function pushCircle(householdId: string): Promise<number> {
   if (!setting) return 0;
   const { db, deviceId, clock } = getDatabase();
 
-  const items = buildCircleItems(await loadCircleSource(), setting.share);
+  const items = buildCircleItems(await loadCircleSource(), setting.share, Date.now(), setting.held);
   const sentRows = await db.getAllAsync<{ id: string; kind: string; hash: string }>('SELECT id, kind, hash FROM circle_sent');
   const sent = new Map(sentRows.map((r) => [r.id, { kind: r.kind, hash: r.hash }]));
   const plan = planCirclePush(householdId, items, sent, keyFingerprint(setting.key));

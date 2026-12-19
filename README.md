@@ -50,7 +50,7 @@ big day and the weeks after. Everything stays encrypted on the phone.
 | Weekly reminders (local notifications, no server) | ✅ |
 | Export all data (JSON) · Delete everything · Withdraw consent | ✅ |
 | Light / dark / automatic themes | ✅ |
-| Three looks to choose from: Classic, Little Jungle, Crayon Box (interactive scenes that grow with the weeks) | 🧪 0.3.0, in testing |
+| Four looks to choose from: Classic, Little Jungle, Little Sky, Crayon Box (interactive scenes that grow with the weeks) | 🧪 0.3.0, in testing |
 | Kick counter with movement type, strength, notes and weekly time-of-day heatmap | 🧪 0.2.0, in testing |
 | Contraction timer, doctor visits with question lists and reminders | 🧪 0.3.0, in testing |
 | Checklists: birth plan, hospital bag, baby essentials (with quantities and costs), paperwork, recovery, your own | 🧪 0.3.0, in testing |
@@ -75,10 +75,12 @@ big day and the weeks after. Everything stays encrypted on the phone.
 | Suggest an idea from More; richer opt-in usage statistics (screens, time, features, trial or signed up); gentle questions on Today about backup and statistics; the keyboard no longer covers text boxes; no blank screen after an update that changes the privacy notice | 🧪 0.14.0, next build |
 | Each parent their own: the joining parent answers “About you” (name on this phone, who they are, reminders); a confirm before joining replaces data; smaller QR camera; and the 0.14.0 QA fixes | 🧪 0.15.0 |
 | Family circle (Family plan): up to 6 relatives follow along read-only on their own phone, see only what the parents tick, and send a ❤️ or a blessing. Join by QR code, or from afar by link with a 4-digit check number. Separate end-to-end encrypted circle key | 🧪 0.15.0 |
-| Notifications you can answer: add a question, a diary line or a note, log a feed, mark medicine given, from the notification itself; six groups in More → Notifications; at most three gentle ones a day. “Needs you” on Today. 30 days of Family for new accounts, no card | 🧪 0.16.0 |
+| Notifications you can answer: add a question, a diary line or a note, log a feed, mark medicine given, from the notification itself; six groups in Profile → Notifications; at most three gentle ones a day. “Needs you” on Today. 30 days of Family for new accounts, no card | 🧪 0.16.0 |
 | Alerts from your partner and family circle by push: a new name idea, letter or visit, love from a relative, a request to join, and news for relatives. Fixed text only: the server can't read what was written. Each group can be turned off | 🧪 0.17.0 |
 | Buy the Family plan in Google Play (₹999 a year, ₹499 the first year at launch) through RevenueCat; one purchase covers the family and the server confirms it. A Free vs Family comparison opens from every limit, a Family card in More, Today now and then, and once when a trial ends | 🧪 0.18.0 |
+| Leave a family, remove the other parent, and a clear “delete for the entire family” where the other parent decides about their own copy. Full-screen QR scanner. Kick sessions that end by themselves. My lists and ready-made lists you change before adding. A profile with your picture | 🧪 0.19.0 |
 | End-to-end encrypted backup & partner sync (Supabase free tier, email link sign-in, QR pairing) | 🧪 0.2.0, in testing |
+| Tabs that follow the journey (Pregnancy before the birth; Mom/Dad and Baby after it), a parent's own mood, weight, activity, sleep and water (private unless shared), trends for pregnancy, baby and parent, and "Journey so far" from the pregnancy to today | 🧪 0.19.0, next build |
 
 ## Tech stack
 

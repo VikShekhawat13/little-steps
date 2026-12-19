@@ -15,6 +15,7 @@ import {
   type Position,
 } from '@/features/kicks/labels';
 import {
+  continueSession,
   deleteSession,
   updateSessionDetails,
   useSessionDetail,
@@ -59,6 +60,9 @@ function Detail({
   const [note, setNote] = useState(session.note ?? '');
   const [saving, setSaving] = useState(false);
   const running = !session.ended_at;
+  const [openedAt] = useState(() => Date.now());
+  // Only soon after it ended: later it would be a new session.
+  const canContinue = !!session.ended_at && !session.added_count && openedAt - Date.parse(session.updated_at) < 60 * 60_000;
 
   const total = movements.length + session.added_count;
   const toGoal = session.added_count ? null : timeToGoalMs(session.started_at, movements.map((m) => m.at));
@@ -127,6 +131,17 @@ function Detail({
         {session.paused_ms > 0 ? ` · paused ${formatDuration(session.paused_ms)}` : ''}
       </Text>
 
+      {canContinue ? (
+        <Button
+          label="Continue counting"
+          icon="play"
+          variant="secondary"
+          size="md"
+          onPress={() =>
+            void continueSession(session).then((ok) => (ok ? router.replace('/kick/session') : showToast('Another session is running', 'alert-circle')))
+          }
+        />
+      ) : null}
       {running ? null : (
         <Button
           label={session.added_count || movements.length === 0 ? 'Change time or number' : 'Change time or add missed ones'}

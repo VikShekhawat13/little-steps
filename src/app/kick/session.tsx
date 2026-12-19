@@ -2,12 +2,12 @@ import { Ionicons } from '@expo/vector-icons';
 import { useKeepAwake } from 'expo-keep-awake';
 import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { CoachTarget, useTour } from '@/components/coachmarks/Coachmarks';
-import { Button, ChipGroup, showToast, Text } from '@/components/ui';
+import { Button, Card, ChipGroup, showToast, Text } from '@/components/ui';
 import {
   INTENSITY_OPTIONS,
   SAFETY_LINE,
@@ -22,17 +22,19 @@ import {
   deleteSession,
   finishSession,
   getSessionMovements,
+  keepSession,
   logMovement,
   pauseSession,
   resumeSession,
   undoLastMovement,
   useActiveSession,
 } from '@/features/kicks/repo';
+import { holdWhileCounting } from '@/features/kicks/idle';
 import { KickSteps } from '@/features/kicks/KickSteps';
 import { KickWater } from '@/features/kicks/KickWater';
-import { activeDurationMs } from '@/features/kicks/stats';
+import { activeDurationMs, IDLE_MS, lastActivityMs } from '@/features/kicks/stats';
 import { useScreenStyle } from '@/features/settings/useScreenStyle';
-import { confirm } from '@/lib/confirm';
+import { askSave, confirm } from '@/lib/confirm';
 import { formatDuration, formatStopwatch, formatTime } from '@/lib/dates';
 import { haptic } from '@/lib/haptics';
 import { goBackOr } from '@/lib/nav';
@@ -61,6 +63,10 @@ export default function KickSessionScreen() {
   const now = useNow(1000, !!session && !paused);
   const [type, setType] = useState<MovementType | null>(null);
   const [intensity, setIntensity] = useState<Intensity | null>(null);
+  // The session this screen was counting, to say what happened when it ended by itself.
+  const [counted, setCounted] = useState<string | null>(null);
+  if (session && session.id !== counted) setCounted(session.id);
+  useEffect(() => holdWhileCounting(), []);
 
   useTour(
     'kick-session',
@@ -96,9 +102,17 @@ export default function KickSessionScreen() {
         {loading ? null : (
           <>
             <Text variant="title" align="center">
-              No session running
+              {counted ? 'This session ended' : 'No session running'}
             </Text>
-            <Button label="Back to Kicks" icon="arrow-back" onPress={leave} />
+            {counted ? (
+              <>
+                <Text tone="muted" align="center">
+                  There was nothing to count for 15 minutes, so it was saved up to your last tap.
+                </Text>
+                <Button label="See it or continue" icon="footsteps" onPress={() => router.replace({ pathname: '/kick/[id]', params: { id: counted } })} />
+              </>
+            ) : null}
+            <Button label="Back to Kicks" icon="arrow-back" variant={counted ? 'ghost' : 'primary'} onPress={leave} />
           </>
         )}
       </View>
@@ -108,6 +122,7 @@ export default function KickSessionScreen() {
   const count = movements.length;
   const last = movements[count - 1];
   const elapsed = activeDurationMs(session, now);
+  const quiet = !paused && now - lastActivityMs(session, movements.map((m) => m.at)) >= IDLE_MS;
 
   const onTap = async () => {
     if (paused) {
@@ -133,18 +148,25 @@ export default function KickSessionScreen() {
   };
 
   const onFinish = async () => {
-    if (count === 0) {
-      const discard = await confirm({
-        title: 'No movements counted',
-        message: 'Discard this session? Nothing will be saved.',
-        confirmLabel: 'Discard',
-        cancelLabel: 'Keep counting',
-        destructive: true,
-      });
-      if (discard) {
-        await deleteSession(session.id);
-        leave();
-      }
+    const answer = await askSave({
+      title: count ? `Finish with ${count} movement${count === 1 ? '' : 's'}?` : 'No movements counted yet',
+      message: count ? 'Save keeps this session. Discard deletes it. Cancel goes back to counting.' : 'Save keeps the time you counted. Discard deletes it. Cancel goes back to counting.',
+    });
+    if (!answer) return;
+    if (answer === 'discard') {
+      // A few taps are worth a second question; an empty session isn't.
+      if (
+        count &&
+        !(await confirm({
+          title: 'Delete what you counted?',
+          message: `This session and its ${count} movement${count === 1 ? '' : 's'} are deleted.`,
+          confirmLabel: 'Delete',
+          destructive: true,
+        }))
+      )
+        return;
+      await deleteSession(session.id);
+      leave();
       return;
     }
     await finishSession(session);
@@ -201,19 +223,31 @@ export default function KickSessionScreen() {
           )}
         </CoachTarget>
 
-        <View style={[styles.lastRow, { backgroundColor: c.surface, borderColor: c.border }]}>
-          <Text variant="small" tone="muted" style={styles.flex}>
-            {last
-              ? `Last: ${typeEmoji(last.type)} ${typeLabel(last.type) ?? 'Movement'} at ${formatTime(last.at)}`
-              : 'Your first movement will show here'}
-          </Text>
-          <Button label="Undo" icon="arrow-undo" variant="ghost" size="md" disabled={!last} onPress={() => void onUndo()} />
-        </View>
+        {quiet ? (
+          <Card tone="secondary" style={styles.quiet} accessibilityLiveRegion="polite">
+            <Text variant="bodyStrong">Still counting?</Text>
+            <Text variant="small" tone="muted">
+              Nothing for 15 minutes. In 5 more, this session ends by itself and is kept.
+            </Text>
+            <Button label="Yes, still counting" icon="checkmark" size="md" onPress={() => void keepSession(session.id)} />
+          </Card>
+        ) : (
+          <>
+          <View style={[styles.lastRow, { backgroundColor: c.surface, borderColor: c.border }]}>
+            <Text variant="small" tone="muted" style={styles.flex}>
+              {last
+                ? `Last: ${typeEmoji(last.type)} ${typeLabel(last.type) ?? 'Movement'} at ${formatTime(last.at)}`
+                : 'Your first movement will show here'}
+            </Text>
+            <Button label="Undo" icon="arrow-undo" variant="ghost" size="md" disabled={!last} onPress={() => void onUndo()} />
+          </View>
 
-        <CoachTarget id="session.chips" style={styles.chips}>
-          <ChipGroup label="Type (optional)" options={TYPE_OPTIONS} value={type} onChange={setType} compact />
-          <ChipGroup label="Strength (optional)" options={INTENSITY_OPTIONS} value={intensity} onChange={setIntensity} compact />
-        </CoachTarget>
+          <CoachTarget id="session.chips" style={styles.chips}>
+            <ChipGroup label="Type (optional)" options={TYPE_OPTIONS} value={type} onChange={setType} compact />
+            <ChipGroup label="Strength (optional)" options={INTENSITY_OPTIONS} value={intensity} onChange={setIntensity} compact />
+          </CoachTarget>
+          </>
+        )}
       </View>
 
       <CoachTarget
@@ -269,6 +303,7 @@ const styles = StyleSheet.create({
     paddingRight: space.xs,
     paddingVertical: space.xs,
   },
+  quiet: { gap: space.sm },
   chips: { gap: space.md },
   footer: { paddingHorizontal: space.lg, paddingTop: space.md, gap: space.sm, borderTopWidth: StyleSheet.hairlineWidth },
   footerRow: { flexDirection: 'row', gap: space.md },

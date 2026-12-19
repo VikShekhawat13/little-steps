@@ -5,7 +5,7 @@ import { getActivePregnancy, getHousehold } from '@/features/household/repo';
 import { listEventsBetween, startOfLocalDayIso } from '@/features/observations/repo';
 import { addDays, today } from '@/lib/dates';
 import type { Intensity, MovementType, Position } from './labels';
-import { addedTimes } from './stats';
+import { addedTimes, idleEnd, type IdleEnd } from './stats';
 import { track } from '@/features/analytics/usage';
 
 export type KickSession = {
@@ -21,6 +21,9 @@ export type KickSession = {
   note: string | null;
   /** Movements added afterwards, without an exact time. */
   added_count: number;
+  updated_at: string;
+  /** The phone that last changed it. */
+  device_id: string;
 };
 
 export type Movement = {
@@ -163,6 +166,32 @@ export async function finishSession(s: KickSession) {
   track('feature_used', { feature: 'kicks', action: 'finished' });
 }
 
+/**
+ * Closes a session nobody is using: it ends at the last thing that happened in it, so the empty time after it
+ * never counts. Without any movement it is only paused: the parent decides whether to keep it.
+ */
+export async function closeIdleSession(limitMs: number): Promise<{ id: string; what: IdleEnd['what'] } | null> {
+  const s = await getActiveSession();
+  if (!s) return null;
+  const movements = await getSessionMovements(s.id);
+  const end = idleEnd(s, movements.map((m) => m.at), Date.now(), limitMs, s.device_id === getDatabase().deviceId);
+  if (!end) return null;
+  if (end.what === 'pause') await updateRow('kick_session', s.id, { paused_at: end.at });
+  else await updateRow('kick_session', s.id, { ended_at: end.at, paused_at: null });
+  return { id: s.id, what: end.what };
+}
+
+/** "I'm still counting": the quiet time starts again. */
+export const keepSession = (id: string) => updateRow('kick_session', id, {});
+
+/** Goes on with a session that ended. The time in between is not counted. Not while another one runs. */
+export async function continueSession(s: KickSession): Promise<boolean> {
+  if (!s.ended_at || (await getActiveSession())) return false;
+  const gap = Math.max(0, Date.now() - Date.parse(s.ended_at));
+  await updateRow('kick_session', s.id, { ended_at: null, paused_at: null, paused_ms: s.paused_ms + gap });
+  return true;
+}
+
 export type SessionInput = {
   startedAt: string;
   lengthMs: number;
@@ -281,7 +310,7 @@ export function useSessionDetail(id: string) {
   );
 }
 
-/** Everything the Kicks tab shows: the running session, this week's movements and recent history. */
+/** What the Pregnancy tab shows about kicks: the running session, this week's movements and recent history. */
 export function useKickOverview() {
   const day = today();
   return useQuery(
@@ -298,6 +327,11 @@ export function useKickOverview() {
     },
     [day]
   );
+}
+
+/** Times of every movement since a day, for pregnancy trends. */
+export function useMovementTimes(fromDay: string) {
+  return useQuery(TABLES, () => listMovementTimesSince(fromDay), [fromDay]);
 }
 
 export function useKickHistory() {

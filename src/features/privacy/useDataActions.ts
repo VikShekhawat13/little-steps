@@ -43,14 +43,14 @@ export function useDataActions() {
   const onDelete = () => {
     haptic.warning();
     Alert.alert(
-      'Delete everything?',
+      status === 'on' ? 'Delete everything for the entire family?' : 'Delete everything?',
       status === 'on'
-        ? 'This permanently erases all your Little Steps data and settings from this phone, deletes your family’s cloud copy and your account. Your partner’s phone keeps its own data. It cannot be undone. Export first if you want a copy.'
-        : `This permanently erases all your Little Steps data and settings from this phone${status === 'signed_in' ? ', and deletes your account' : ''}. It cannot be undone. Export first if you want a copy.`,
+        ? 'This will delete all the details for the entire family and the family circle: the shared copy, what relatives can see, your account, and everything on this phone. The other parent is told, and decides about the copy on their own phone.\n\nIt can’t be undone. Export first if you want a copy. Only want to step out? Use Profile → Partner → Leave this family.\n\nDo you wish to proceed?'
+        : `This permanently erases all your Little Steps data and settings from this phone${status === 'signed_in' ? ', and deletes your account' : ''}. It can’t be undone. Export first if you want a copy.\n\nDo you wish to proceed?`,
       [
         { text: 'Cancel', style: 'cancel' },
         {
-          text: 'Delete everything',
+          text: 'Proceed',
           style: 'destructive',
           onPress: async () => {
             if (appLock && !(await authenticate('Confirm deletion'))) return;
@@ -58,7 +58,7 @@ export function useDataActions() {
               await wipe();
             } catch (e) {
               Alert.alert(
-                'Couldn’t delete your account',
+                'Couldn’t delete everything',
                 `${e instanceof Error ? e.message : String(e)}\n\nNothing was deleted. Connect to the internet and try again.`
               );
             }

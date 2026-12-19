@@ -19,7 +19,7 @@ import { useTheme } from '@/theme/useTheme';
 const DAYS_AHEAD = 14;
 const MAX_ROWS = 4;
 
-/** Where the Vaccines & tests half of the Calendar tab lives. */
+/** Where the Vaccines & tests part of Organise lives. */
 export const SCHEDULE_HREF: Href = { pathname: '/calendar', params: { tab: 'schedule' } };
 
 const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
@@ -123,7 +123,7 @@ export function Agenda({ hasBaby }: { hasBaby: boolean }) {
         />
       ))}
       {data.items.length > MAX_ROWS ? (
-        <Row icon="list" color={c.accent} title={`${data.items.length - MAX_ROWS} more to do`} body="See them in Lists" href="/lists" />
+        <Row icon="list" color={c.accent} title={`${data.items.length - MAX_ROWS} more to do`} body="See them in Organise" href={{ pathname: '/calendar', params: { tab: 'lists' } }} />
       ) : null}
 
       {nothing ? (

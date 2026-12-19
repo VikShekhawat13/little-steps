@@ -88,7 +88,7 @@ It runs every Monday at 03:17 UTC.
 
 ## Step 6: Try it
 
-1. Build and install 0.8.0. In the app: **More → Create your free account**.
+1. Build and install 0.8.0. In the app: **Profile → Create your free account**.
 2. Enter an email that is **not** in your Supabase team. The email should arrive within a minute or two.
 3. Tap the link on the phone, or type the code. You should see *You're signed in*.
 
@@ -109,7 +109,7 @@ select * from reports.gift_list;                                           -- wh
 ```
 
 - Use the email they sign in with. It also works before they have signed up.
-- It covers their whole family. The app notices when it is opened with internet, or straight away under **More → Your plan**.
+- It covers their whole family. The app notices when it is opened with internet, or straight away under **Profile → Your plan**.
 - Running `give_access` again for the same address changes the end date.
 - **Ask people before you add them.** Being on this list suggests a pregnancy or a baby. Never put the list in a file, a chat or a commit.
 - Somebody who deletes their account is taken off the list too.
