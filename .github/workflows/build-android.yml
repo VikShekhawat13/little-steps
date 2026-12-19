@@ -5,6 +5,8 @@
 #   EXPO_TOKEN = an access token from expo.dev → Account settings → Access tokens.
 #
 # Start it from the Actions tab → "Build Android" → Run workflow, and choose apk (phones) or aab (Google Play).
+# The file is scanned for viruses before it is uploaded. If the scan finds something or fails, the build stops
+# and there is no file to download.
 # The file is kept for one day: the repository is public, so anyone signed in to GitHub could download it.
 name: Build Android
 on:
@@ -48,6 +50,16 @@ jobs:
       # the one both profiles use, without printing them.
       - name: Build with EAS on this computer
         run: eas env:exec preview "eas build --local --platform android --profile $PROFILE --non-interactive --output little-steps.${{ inputs.kind }}" --non-interactive
+      # The size limits are raised because the app is larger than ClamAV scans by default;
+      # alert-exceeds-max fails the build if a limit is still passed, instead of skipping that part quietly.
+      - name: Scan the app for viruses
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq clamav
+          sudo systemctl stop clamav-freshclam || true
+          sudo freshclam
+          sha256sum little-steps.${{ inputs.kind }}
+          clamscan --max-filesize=1000M --max-scansize=2000M --max-files=50000 --max-scantime=900000 --alert-exceeds-max=yes little-steps.${{ inputs.kind }}
       - uses: actions/upload-artifact@v7
         with:
           name: little-steps-${{ inputs.kind }}-${{ github.run_number }}
